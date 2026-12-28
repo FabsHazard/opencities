@@ -452,9 +452,11 @@ export function checkJoins(place, scene) {
 /** The tracks, platforms and trains of a place. Lines are lists of changes in decimeters, so each has three numbers for every point. */
 export function checkRails(rails) {
   const out = [], say = (m) => out.push(m), whole = (v) => Array.isArray(v) && v.every(Number.isInteger), line = (v, least) => whole(v) && v.length % 3 === 0 && v.length >= least * 3, color = (v) => /^#[0-9a-f]{6}$/i.test(v);
-  const { period, cars, trains, tracks, platforms = [], roofs = [], masts = [], routes = [], trips = [] } = rails ?? {};
-  if (!Array.isArray(tracks) || !tracks.every((t) => whole(t) && [0, 1, 2, 3, 4, 5].includes(t[0]) && line(t.slice(1), 2))) return ["tracks must be lists of whole numbers: what kind it is, then east, north and up for each point"];
+  const { period, cars, trains, tracks, platforms = [], roofs = [], masts = [], routes = [], trips = [], viaducts = [] } = rails ?? {};
+  if (!Array.isArray(tracks) || !tracks.every((t) => whole(t) && [0, 1, 2, 3, 4, 5, 6].includes(t[0]) && line(t.slice(1), 2))) return ["tracks must be lists of whole numbers: what kind it is, then east, north and up for each point"];
   if (![platforms, roofs].every((list) => Array.isArray(list) && list.every((r) => line(r, 3)))) say("platforms and roofs need at least three points each, as whole numbers");
+  if (!Array.isArray(viaducts) || !viaducts.every((v) => line(v?.line, 2) && whole(v.raised) && v.raised.length === 2 && whole(v.posts) && v.posts.length % 3 === 0 && v.posts.every((n, i) => i % 3 < 2 || [0, 1, 2, 3].includes(n)) && Array.isArray(v.halls) && v.halls.every((h) => whole(h) && h.length === 2 && h[1] - h[0] >= 100))) say("a viaduct needs a line, where it is raised, its posts and its halls of at least 10 m, as whole numbers");
+  if (!viaducts.length && tracks.some((t) => t[0] === 6)) say("a track of kind 6 needs a viaduct to lie on");
   if (!whole(masts) || masts.length % 4) say("masts need four whole numbers each");
   if (rails.gondolas !== undefined) {
     const valid = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite) && [0, 1].includes(p[2]);

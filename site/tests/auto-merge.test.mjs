@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { resultOf } from "../scripts/claude-review.mjs";
-import { clearWords, joinMain, openHeads, mayClear, onlyMissing, mergers, mergersOf, ownReview, ownRuns, pullUrl, readOne, twinsFor, twinsNow, twinsOf, minutesLeft, readPull, reasonFor, broken, landed, smallOnes, still, stopped, toThank } from "../scripts/auto-merge.mjs";
+import { backWhy, clearWords, joinMain, openHeads, mayClear, onlyMissing, mergers, mergersOf, ownReview, ownRuns, pullUrl, readOne, twinsFor, twinsNow, twinsOf, minutesLeft, readPull, reasonFor, broken, landed, smallOnes, still, stopped, toThank } from "../scripts/auto-merge.mjs";
 
 const file = (path, more) => ({ path, change: "ADDED", mode: "100644", text: "{}", ...more });
 const good = { draft: false, conflicts: false, labels: [], touched: undefined, review: "SUCCESS", checks: ["places", "tests", "build"].map((name) => ({ name, app: "github-actions", from: "pull_request /william-wei-zhu/opencities/actions/workflows/check.yml", result: "SUCCESS" })), files: [file("places/pl/krakow/buildings/w1.json"), file("places/pl/krakow/SOURCES.md", { change: "MODIFIED", text: "Sources" })] };
@@ -21,6 +21,9 @@ test("links, programs, deleted and large files wait for a person", () => {
   assert.match(why({ files: [file("places/pl/krakow/buildings/w1.json", { text: JSON.stringify("x".repeat(2_000_001)) })] }), /large/);
   assert.match(why({ files: Array.from({ length: 41 }, (_, i) => file(`places/pl/krakow/buildings/w${i}.json`)) }), /41 files/);
   assert.match(why({ files: [] }), /0 files/);
+  // Taking back a merge that added a file deletes it, and nothing else may.
+  assert.equal(why({ back: true, files: [file("places/pl/krakow/buildings/w1.json", { change: "DELETED", mode: "", text: "" })] }), null);
+  for (const more of [{ change: "DELETED", mode: "100644" }, { change: "RENAMED" }, { mode: "120000" }]) assert.match(why({ back: true, files: [file("places/pl/krakow/buildings/w1.json", more)] }), /deletes or renames/);
 });
 test("closed maps and private details wait for a person", () => {
   const says = (data) => why({ files: [file("places/pl/krakow/buildings/w1.json", { text: JSON.stringify(data) })] });
@@ -58,6 +61,11 @@ test("everything is asked again right before the push", async () => {
   // What joining it changes has to be in the list that the rules looked at.
   for (const more of [{ path: "b.json", mode: "100644" }, { path: "a.json", mode: "000000" }, { path: "a.json", mode: "120000" }]) assert.match(await says({ sha: "a", why: null }, [{ path: "a.json", mode: "100644" }, more]), /isn't among its files/);
   assert.match(await still(pull, [], async () => { throw new Error("HTTP 502"); }), /502/);
+  // A take-back may delete a file only when it goes alone.
+  const gone = [{ path: "a.json", mode: "000000" }], back = async () => ({ files: ["a.json"], sha: "a", why: null, back: true });
+  assert.equal(await still(pull, gone, back, true), null);
+  assert.match(await still(pull, gone, back), /isn't among its files/);
+  assert.match(await still(pull, gone, async () => ({ ...(await back()), back: false }), true), /isn't among its files/);
 });
 /** What GitHub says about a pull request that changes code, cleared by ann. */
 const PAGE = "# Rules\n\n## Who can merge\n\n| Who | What they merge |\n| --- | --- |\n| **Ann** (`ann`) and **Ben** (`Ben-B`) | Cities and parks. Everything else goes to **Zed** (`zed`) |\n| **Cy** (`cy`) | Buildings |\n| **Bo** (`bo`) | Everything, also their own |\n\n## Next\n\n| **Eve** (`eve`) | Everything |\n";
@@ -162,6 +170,12 @@ test("who may clear comes from the exact main that is named, never from what is 
     assert.match(await says(cleared(), { table: null }), /it changes site/);
   } finally { rmSync(at, { recursive: true, force: true }); }
 });
+test("a mark never counts for one that takes a change back, and a cleared one never gets the take-back's leave to delete", async () => {
+  for (const more of [{ headRefName: "take-back/9" }, { body: '<!-- take-back {"of":9} -->' }]) { const r = await reads(cleared(), more); assert.equal(r.cleared, undefined); assert.notEqual(r.why, null); }
+  const pull = { number: 7, sha: "a" }, gone = [{ path: "a.json", mode: "000000" }], tool = [{ path: "a.json", mode: "100755" }];
+  assert.match(await still(pull, tool, async () => ({ files: ["a.json"], sha: "a", why: null, back: true }), true), /isn't among its files/);
+  assert.equal(await still(pull, gone, async () => ({ files: ["a.json"], sha: "a", why: null, cleared: true })), null);
+});
 test("a later mark takes it back, also for a small change", async () => {
   for (const state of ["FAILURE", "ERROR", "PENDING", undefined]) for (const path of ["site/x.mjs", "places/pl/krakow/buildings/w1.json"]) assert.match(await says(cleared({ state }), { files: list({ path, changeType: "ADDED" }) }), /took it off/);
 });
@@ -205,7 +219,7 @@ test("two mistakes stop everything", () => {
 });
 test("people are thanked once, and not for what was taken back", () => {
   const p = (number, more = {}) => ({ number, author: { login: "ann" }, mergeCommit: { oid: `c${number}` }, labels: { nodes: [{ name: "merged-by-itself" }] }, comments: { nodes: [] }, ...more }), by = (login, body) => ({ comments: { nodes: [{ author: { login }, body }] } }), link = "https://opencities.dev/contributors/ann/";
-  const list = [p(1), p(2), p(3, by("will", `Yours: ${link}3`)), p(4, by("github-actions", `Yours: ${link}4`)), p(5, by("ann", `Is it ${link}5?`)), p(6, { labels: { nodes: [{ name: "taken-back" }] } }), p(7, { author: null }), p(8, { author: { login: "william-wei-zhu" } })];
+  const list = [p(1), p(2), p(3, by("will", `Yours: ${link}3`)), p(4, by("github-actions", `Yours: ${link}4`)), p(5, by("ann", `Is it ${link}5?`)), p(6, { labels: { nodes: [{ name: "taken-back" }] } }), p(7, { author: null }), p(8, { author: { login: "william-wei-zhu" } }), p(9, { author: { __typename: "Bot", login: "take-back" } })];
   assert.deepEqual(toThank(list).map((x) => x.number), [1, 2, 5]);
 });
 test("a batch goes in with one push, never forces, and leaves out another commit or a conflict", async () => {
@@ -226,6 +240,9 @@ test("a batch goes in with one push, never forces, and leaves out another commit
     writeFileSync(join(far, "hooks/post-receive"), "#!/bin/sh\necho push >> pushes\n", { mode: 0o755 });
     const held = await joinMain(here, [{ number: 1, sha: pull, title: "x" }], () => "Claude hasn't passed it");
     assert.deepEqual([held.merged.size, held.out.get(1)], [0, "Claude hasn't passed it"]);
+    // A pull request that takes a change back lands only with a train, which asks first whether main still needs it.
+    const back = await joinMain(here, [{ number: 1, sha: pull, title: "Take back #9", back: true }], () => null);
+    assert.deepEqual([back.merged.size, back.out.get(1)], [0, "it takes a change back, and only a merge train lands that"]);
     const { merged, out } = await joinMain(here, [{ number: 1, sha: pull, title: "Add b" }, { number: 2, sha: clash, title: "x" }, { number: 3, sha: third, title: "Add c" }], () => null);
     assert.deepEqual([[...merged.keys()], [...out.keys()]], [[1, 3], [2]]);
     assert.equal(git(far, "rev-parse", "main"), merged.get(3));
@@ -287,6 +304,32 @@ test("Claude's yes counts only for this pull request, and when no other review o
   for (const list of [[], [start, yes], [{ ...yes, creator: { login: "ann" } }, start], [{ ...yes, creator: { login: "github-actions[bot]", id: 1 } }, start]]) assert.match(await says(...list), /hasn't passed/);
 });
 test("no answer about one pull request doesn't stop the others", async () => assert.deepEqual(await readOne(7, async () => { throw new Error("busy"); }), { number: 7, why: "GitHub couldn't say enough about it: busy" }));
+test("a pull request that takes a change back lands by itself only as the job made it, and while nothing on main may build on that change", async () => {
+  const home = mkdtempSync(join(tmpdir(), "auto-merge-")), main = join(home, "main"), here = join(home, "here");
+  const git = (cwd, ...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...a], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  const save = (file, text) => { mkdirSync(join(main, file, ".."), { recursive: true }); writeFileSync(join(main, file), text); git(main, "add", "."); git(main, "commit", "-q", "-m", file); return git(main, "rev-parse", "HEAD"); };
+  try {
+    mkdirSync(main); git(main, "init", "-q", "-b", "main");
+    // Quincy's map is 12 km from Boston's. The change made Boston's smaller, so taking it back makes the two overlap again.
+    save("places/us/boston/place.json", JSON.stringify({ center: [42.36, -71.06], reach: 12000 })); save("places/us/quincy/place.json", JSON.stringify({ center: [42.25, -71.0], reach: 3000 }));
+    save("places/fr/paris/place.json", JSON.stringify({ center: [48.86, 2.35], reach: 6000 }));
+    const sha = save("places/us/boston/place.json", JSON.stringify({ center: [42.36, -71.06], reach: 3000 }));
+    git(main, "checkout", "-q", "-b", "take-back/7"); git(main, "revert", "--no-edit", sha); const head = git(main, "rev-parse", "HEAD"); git(main, "checkout", "-q", "main");
+    execFileSync("git", ["clone", "-q", main, here]);
+    const pr = (more) => ({ headRefName: "take-back/7", headRefOid: head, lastEditedAt: null, commits: { totalCount: 1 }, body: `<!-- take-back ${JSON.stringify({ of: 7, sha, head })} -->\nText`, ...more });
+    assert.equal(await backWhy({ headRefName: "fix", body: "Other" }, here), null);
+    for (const more of [{ lastEditedAt: "2026-12-28T10:00:00Z" }, { commits: { totalCount: 2 } }, { headRefOid: "c".repeat(40) }, { body: "Text" }, { headRefName: "take-back/7/x" }]) assert.match(await backWhy(pr(more), here), /changed after the job made it/, JSON.stringify(more));
+    // The note and GitHub agree on a head that the branch no longer has.
+    const other = "c".repeat(40);
+    assert.match(await backWhy(pr({ headRefOid: other, body: `<!-- take-back ${JSON.stringify({ of: 7, sha, head: other })} -->` }), here), /changed after the job made it/);
+    assert.equal(await backWhy(pr(), here), null);
+    save("places/fr/paris/scene.json", "{}");
+    assert.equal(await backWhy(pr(), here), null);
+    // Main has moved on since the job looked: Quincy is apart from Boston on main, but not once Boston's larger map is back.
+    save("places/us/quincy/scene.json", "{}");
+    assert.match(await backWhy(pr(), here), /may build on it/);
+  } finally { rmSync(home, { recursive: true, force: true }); }
+});
 test("only a number that doesn't exist is left out of an answer, never an error", () => {
   const gone = { type: "NOT_FOUND", path: ["repository", "p9"] }, say = (errors, repository = { p1: { number: 1 }, p9: null }) => onlyMissing(JSON.stringify({ data: { repository }, errors }));
   assert.deepEqual(say([gone]), { repository: { p1: { number: 1 }, p9: null } });

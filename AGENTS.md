@@ -74,6 +74,7 @@ OpenCities takes no side on which country a place belongs to. The same rule hold
 | `npm run one-way -- places/us/boston` | Find which of a place's main roads are one-way, so its cars drive the right way. It changes nothing else. `npm run new` and `npm run roads` already do this |
 | `npm run road-facts -- places/us/boston` | Read what the map says about a place's streets again: names, one-way streets, lanes, speed limits, sidewalks and bike lanes. It changes nothing else. `npm run new` and `npm run roads` already do this |
 | `npm run trains -- places/us/boston` | Lay a place's railways again, with their platforms, lines and trains. It changes only `rails.json`. `npm run new` already does this. Run it again after `npm run roads` or a change of the ground. See "Tracks and trains" |
+| `npm run viaducts -- places/fr/paris` | Put a place's metro viaducts at the right height again after its ground has changed. `npm run trains` already does this. See "Tracks and trains" |
 | `npm run beaches -- places/us/honolulu` | Read a place's sandy beaches again. `npm run new` already does this |
 | `npm run landmark -- places/us/boston model.glb` | Put your own 3D model on the map, with full detail up close. See "Add a 3D model of a landmark" |
 | `npm run street -- places/us/boston` | Read a place's shops and introductions again. `npm run new` already does this |
@@ -284,6 +285,7 @@ A place with a `rails.json` has tracks with their beds, slopes, bridges, wires a
 - **What it estimates:** how high bridges and viaducts are, what the trains look like, and how often they run, unless the map gives a line's `interval`. So never call it a timetable that people can travel by.
 - **Trams aren't drawn,** because their tracks lie in the street with the cars.
 - **A place can have a script of its own instead,** and then the command leaves its file alone. `places/pl/warsaw` is the example. `site/scripts/art/warsaw-rails.mjs` makes its file from OpenStreetMap's tracks and the survey office's ground heights. What it can't read from a map is in `warsaw-rails.json` beside it: where the stations are, what the trains look like, and which stations each route calls at.
+- **A metro viaduct with stations on it,** like lines 2 and 6 in Paris, is described in `viaducts` in the city's file in `builder/cities/`: its middle line with heights above the street, its stations, and the plain blocks it replaces. `builder/viaducts.mjs` places its columns and `engine/viaducts.ts` draws it. Never write heights above the sea there, so it still fits when the ground changes.
 - `Rails` in `engine/rails.ts` describes the format, and `npm run check` tests it.
 - Run Warsaw's script again after the map's ground changes. With `--cut` it digs the cuttings into the ground first. Do that once, on a freshly built map, then run it without `--cut`, and then run the scripts of landmarks that stand beside the cuttings.
 - Trains stop at their stations and slow down for them. The timetable repeats every `period` seconds, and the command picks starting times at which no two trains meet on one track.

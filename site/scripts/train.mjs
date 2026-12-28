@@ -46,9 +46,9 @@ export async function joinsAs(cwd, base, number) {
   return { sha, changed: r.ok && SHA.test(tree) ? await changes(cwd, base, tree) : null };
 }
 
-/** Why what a pull request really changes isn't what the rules looked at, or null: only ordinary files that GitHub lists for it. One that a person `cleared` may also delete files, or make them programs, because they looked. */
-export function odd(changed, files, cleared = false) {
-  const plain = cleared ? /^(100644|100755|000000)$/ : /^100644$/, c = changed.find((x) => !plain.test(x.mode) || !files.includes(x.path));
+/** Why what a pull request really changes isn't what the rules looked at, or null: only ordinary files that GitHub lists for it. One that a person `cleared` may also delete files, or make them programs, because they looked. A pull request that takes a change `back` may only delete one, because taking back a merge that added a file deletes it. */
+export function odd(changed, files, how = false) {
+  const plain = how === "cleared" ? /^(100644|100755|000000)$/ : how === "back" ? /^(100644|000000)$/ : /^100644$/, c = changed.find((x) => !plain.test(x.mode) || !files.includes(x.path));
   return c ? `it would also change ${c.path}, which isn't among its files` : null;
 }
 /** The first of these files that also changed between two commits, if any. */
@@ -104,7 +104,7 @@ export async function joinCars(cwd, { base, cars, at }) {
     const [stray] = await strays(cwd, base, tip, tree, sha);
     if (stray) { out.set(number, `it would also change ${stray}, which isn't among its files`); continue; }
     // Landing would refuse it, so it mustn't hold up the others in every train.
-    const more = files ? odd(now, files) : cleared && odd(now, now.map((c) => c.path), true);
+    const more = files ? odd(now, files, car.back && cars.length === 1 && "back") : cleared && odd(now, now.map((c) => c.path), "cleared");
     if (more) { out.set(number, more); continue; }
     // A person read it without what an earlier one in this train does to the same file, and landing it after that one would end what they read.
     // By history, as landing asks: its own changes count, and an earlier one that changed a file and took it back counts too.

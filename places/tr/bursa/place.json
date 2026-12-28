@@ -110,10 +110,12 @@
     "recorded": 869,
     "floors": 455,
     "guessed": 13875,
-    "sections": 461,
+    "sections": 458,
     "bridges": 514,
-    "trees": 51294,
-    "mappedTrees": 572
+    "trees": 50862,
+    "mappedTrees": 572,
+    "joined": 39717,
+    "blocks": 24938
   },
   "relief": 1225,
   "built": "2026-12-28",
@@ -132,10 +134,22 @@
       "used": "Ground heights"
     },
     {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints",
+      "license": "ODbL-1.0",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Building footprints missing from OpenStreetMap"
+    },
+    {
       "name": "UrbanVoxel",
       "license": "CC-BY-4.0",
       "url": "https://github.com/UrbanVoxel/opencities/blob/1764920c7b2f7f207fdeeaaafd5efc84ebd3de14/edges/models/38.glb",
       "used": "Ulu Cami, Koza Han and Koza Han Mescidi meshes and vertex colors"
+    },
+    {
+      "name": "UrbanVoxel",
+      "license": "CC-BY-4.0",
+      "url": "https://github.com/UrbanVoxel/opencities/blob/1764920c7b2f7f207fdeeaaafd5efc84ebd3de14/edges/models/43.glb",
+      "used": "Yeşil Türbe mesh and vertex colors"
     }
   ]
 }

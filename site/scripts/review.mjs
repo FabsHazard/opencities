@@ -39,7 +39,7 @@ const pr = JSON.parse(await must("gh", ["pr", "view", number, "-R", REPO, "--jso
 console.log(`#${number} ${pr.title}, by ${pr.author.login} (${pr.state.toLowerCase()})`);
 await must("git", [...fetchMain, `refs/pull/${number}/head`], { cwd: root });
 /** Whether git's changes in `range` add a symbolic link, which no place needs. */
-const linksIn = async (range, cwd) => (await must("git", ["diff", "--raw", "-z", ...range], { cwd })).split("\0").some((l) => /^:\d+ 120000 /.test(l));
+const linksIn = async (range) => (await must("git", ["diff", "--raw", "-z", ...range], at)).split("\0").some((l) => /^:\d+ 120000 /.test(l));
 const LINK = "This pull request adds a symbolic link, which no place needs. Look at it by hand.";
 let readTree = null, r;
 if (train) {
@@ -54,7 +54,7 @@ if (train) {
   else if (!(await run("git", ["merge-base", "--is-ancestor", sha, "HEAD"], at)).ok) stop(`The pull request has newer commits than ${tree}. Merge ${sha.slice(0, 8)} there, or remove that worktree, then run this again.`);
   if (await must("git", ["status", "--porcelain"], at)) stop(`${tree} has changes that aren't in a commit, or a merge to finish. Commit them, then run this again.`);
   // A link is refused before anything writes files by what the pull request says.
-  if (await linksIn([`${base}...HEAD`], at)) stop(LINK);
+  if (await linksIn([`${base}...HEAD`])) stop(LINK);
   // Older pull requests add their city to lists that are now one file for each city.
   const sorted = await split(tree, base).catch((e) => stop(e.message));
   if (sorted?.moved.length) console.log(`Moved its lines into ${sorted.moved.join(", ")}`);
@@ -65,7 +65,7 @@ if (train) {
 
 const main = await must("git", ["rev-parse", base], at), changed = (await must("git", ["diff", "--no-renames", "--name-only", "-z", main, "HEAD"], at)).split("\0").filter(Boolean);
 // Data and words can't run. Everything else can, also a script or a symbolic link in a place's folder.
-const links = await linksIn([main, "HEAD"], at);
+const links = await linksIn([main, "HEAD"]);
 const code = changed.filter(isCode), places = [...new Set(changed.map((f) => /^places\/([^/]+\/[^/]+)\//.exec(f)?.[1]).filter((p) => p && existsSync(join(tree, "places", p, "place.json"))))];
 const diff = (how) => must("git", ["diff", "--no-renames", how, "-z", main, "HEAD"], at), shared = sharedOf(changesOf(await diff("--name-status"), await diff("--numstat")));
 const sharedList = shared.map((c) => `${cell(c.file)} (+${c.added} -${c.removed})`);

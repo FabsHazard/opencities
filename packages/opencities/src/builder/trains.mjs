@@ -8,6 +8,8 @@ import { timeline } from "../engine/timetable.ts";
 import { readExtract } from "./extract.mjs";
 import { inside, insideOf, METERS, project } from "./geo.mjs";
 import { overpass, RECENT } from "./net.mjs";
+import { viaductsIn } from "./records.mjs";
+import { clearBlocks, layViaducts, onMap } from "./viaducts.mjs";
 
 const { max, min, abs, round, hypot, floor, ceil } = Math;
 /** What is read from the map: tracks, lines, where trains stop, platforms, and the bridges of roads, to know which of two bridges is the upper one. */
@@ -572,4 +574,15 @@ export async function addTrains(folder, say, { extract, read } = {}) {
   const rails = layRails(elements, place, scene, (m) => say(`${folder}: ${m}`), { measured, models });
   if (!rails) return say(`${folder} has no railway above the ground.`);
   writeFileSync(file, `${JSON.stringify({ made: "npm run trains", ...rails })}\n`);
+  addViaducts(folder, say);
+}
+
+/** Puts the viaducts that a city describes into its `rails.json`, without reading the map again. Run it after the ground has changed. */
+export function addViaducts(folder, say) {
+  const read = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), { center } = read("place.json"), about = viaductsIn(center); if (!about) return;
+  const scene = read("scene.json"), lines = onMap(about.lines, scene, center); if (!lines.length) return;
+  const rails = layViaducts(read("rails.json"), lines, scene, center), next = clearBlocks(scene, lines.flatMap((v) => v.clear ?? []), Object.assign({}, ...lines.map((v) => v.low))), before = JSON.stringify(scene), after = JSON.stringify(next);
+  writeFileSync(join(folder, "rails.json"), `${JSON.stringify(rails)}\n`);
+  if (after !== before) writeFileSync(join(folder, "scene.json"), after);
+  say(`${folder}: ${rails.viaducts.length} viaducts on ${rails.viaducts.reduce((n, v) => n + v.posts.length / 3, 0)} supports.`);
 }

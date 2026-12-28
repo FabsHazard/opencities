@@ -45,6 +45,14 @@ export function partFacade(part: Part, height: number, style?: Look) {
   return LOOKS[look] ?? likely;
 }
 
+/** Whether someone on the street sees a cornice, attic windows and maybe a balcony on this mansard house, which `trim.ts` adds. `height` is its tallest part and `tall` its top above the ground. */
+export function trimsAttic(part: Part, height: number, tall: number, style: Look) {
+  const rise = part[3] / 2;
+  if (rise <= 0 || tall < 8 || tall > 38 || tall - rise < 6 || part[1]) return false;
+  const facade = partFacade(part, height, style);
+  return facade === FACADE.punched || facade === FACADE.ribbon;
+}
+
 /** Gives small, simple, low buildings a pitched tile roof. Typical of the place, not recorded for each building. `numbers` holds each building's number, which picks its roof, and comes back for the buildings that stay flat. */
 export function pitched(buildings: [id: string | 0, height: number, ...ring: number[]][], palette: TilePalette, numbers = buildings.map((_, i) => i)) {
   const tiles = Array.isArray(palette) ? palette : palette.colors;
@@ -75,7 +83,29 @@ const within = (p: THREE.Vector2, ring: THREE.Vector2[]) => { let on = false; ri
 type Spot = readonly [x: number, y: number, up: number];
 
 /** Real setbacks, tapers, domes and spires, in their real colors where someone recorded them. */
-export function partGeometry(parts: Part[], known: (id: string | 0) => number, ground: Ground, style?: Look, rest: Part[] = [], packed = false) {
+export function partGeometry(parts: Part[], known: (id: string | 0) => number, ground: Ground, style?: Look, beside: Part[] = [], packed = false) {
+  return partWriter(parts, known, ground, style, beside).finish(packed);
+}
+
+// Every slice shares the complete footing, paint and corner accumulator.
+// Only the finished geometry is published. A later collision rebuild starts from scratch.
+export function partSteps(parts: Part[], known: (id: string | 0) => number, ground: Ground, style?: Look, packed = false) {
+  const size = 260;
+  let writer: ReturnType<typeof partWriter> | undefined;
+  const prepare: (() => void)[] = [];
+  for (let end = size; end < parts.length; end += size) {
+    prepare.push(() => (writer ??= partWriter(parts, known, ground, style)).append(end));
+  }
+  const make = () => {
+    if (!writer) return partGeometry(parts, known, ground, style, [], packed);
+    const current = writer;
+    writer = undefined;
+    return current.finish(packed);
+  };
+  return { prepare, make };
+}
+
+function partWriter(parts: Part[], known: (id: string | 0) => number, ground: Ground, style?: Look, rest: Part[] = []) {
   const all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4, aPaint: 3 });
   const tops = new Map<number, number>();
   // `rest` holds the rest of the same buildings, when that is already drawn. They share its footing.
@@ -94,7 +124,10 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
 
   // Neighbors share a few colors, so each is read once.
   const colors = new Map<string, number[]>([["", [-1, -1, -1]]]), rgb = (c: string) => { let own = colors.get(c); if (!own) colors.set(c, (own = new THREE.Color(c).toArray())); return own; };
-  for (const p of parts) {
+  let cursor = 0;
+  const append = (end: number) => {
+    while (cursor < end) {
+    const p = parts[cursor++];
     const [top2, base2, roof, rise2, turn, , wallColor, roofColor, group, id] = p;
     const { foot, rise: lift } = feet.get(group)!;
     const ring = rings.get(p)!, top = top2 / 2 + lift, base = base2 ? base2 / 2 + lift : 0, rise = rise2 / 2, eaves = top - rise;
@@ -234,5 +267,6 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
       }
     });
   }
-  return all.done(packed);
+  };
+  return { append, finish(packed = false) { append(parts.length); return all.done(packed); } };
 }

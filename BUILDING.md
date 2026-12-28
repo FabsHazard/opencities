@@ -408,6 +408,7 @@ What we have learned so far about building cities, towns and national parks, and
 - **A platform follows the track beside it.** Beside a bank it has walls down to the ground. Beside a bridge it has posts, and people can walk under it.
 - **A scan sees the roof of a station, not the shops under it.** A kiosk on a platform then gets the height of the roof and stands there as a tower of 10 to 14 m. Look for them after `npm run measure`, and give each one a height of its own.
 - **Some maps have a railway but no line on it,** as in most of Thailand's towns and in Las Vegas. There, one train each way runs on the longest main track: a passenger train that calls at the station, or a freight train where there is no station. That they run at all is a guess. Adding the line to OpenStreetMap replaces them.
+- **A metro viaduct is one structure, not one bridge for each track.** By default every track gets a steel box of its own. For Paris, `fr-paris.mjs` lists the viaducts of lines 2 and 6, measured from the national laser scan, and `builder/viaducts.mjs` lays the tracks, platforms and trains on them. OpenStreetMap draws their stations as buildings, which would become blocks of flats across the tracks, so `clear` names those to leave out. The small buildings under and beside the rails need a look too: the map gives a newspaper kiosk no height, so it became a tower of 19 m against the viaduct, and the laser scan only sees the viaduct over it. `low` in `fr-paris.mjs` holds estimated heights for those, and `clear` takes away the ones that are pieces of a station.
 - **A railway with `usage=tourism` runs at 9 m/s** where the map gives no speed limit, as the Beach Train does through the streets of Santa Cruz.
 - **A place moves at most 900 cars with 14 looks,** because each look is drawn on its own. Lines past that share a plain look.
 
@@ -483,6 +484,14 @@ Older lessons that still hold:
 - **Share corners, and fill typed arrays.** `cornersOf` in `engine/corners.ts` reuses the corners that two triangles of a wall have in common, and writes numbers straight into a `Float32Array`. Every building, bridge, overpass and light landmark goes through it. That took about a quarter off the memory in every city, and the shapes stayed the same. Use it for any new geometry, and read shapes through `shapes()`, which handles shared corners.
 - **Simplify what stands in for many.** Tokyo first took 359 MB of graphics memory against 220 MB for London. Its joined blocks had about eight corners each and rooftop machinery that small houses don't have, and raised roads kept every corner loose. Outlines may now stray 4 m from the houses, `joinedFrom` in `scene.json` tells the viewer to leave those roofs bare, and raised roads and flat roofs share their corners too. That took it to 274 MB, and it opens and runs as fast as London.
 - **A very long landmark is simplified until it fits.** `npm run landmark` removes more small detail from the light shape of a palace such as the Louvre, and keeps the detail up close.
+
+### Compare what appears first
+
+For a change to walls, roofs or streets, keep the map data, daylight and camera the same on both branches. Record from the moment the viewer starts. Check the far edge of the picture for missing blocks, try to drag while the details arrive, then walk to a corner. Look both ways along the curb and check the join at the crossing.
+
+Keep the time to the first draw separate from the time a person can see the city and move it. The viewer can draw behind a fade. Record the slowest run as well as the median, and check graphics memory again after entering the street.
+
+When a photo guides a detail, link the exact openly licensed photo in the pull request. Say which feature it shows, where you saw it and which parts you estimated. A repeated shopfront or dormer is an illustration. It cannot tell us what business or building is really there.
 
 ### Loading squares as people move
 
