@@ -162,6 +162,36 @@
       "license": "MIT",
       "url": "https://github.com/rajivjc/singaride",
       "used": "Shapes of landmarks such as Lau Pa Sat, Saint Andrew's Cathedral and the Armenian Church"
+    },
+    {
+      "name": "Marcin Konsek / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:2016_Singapur,_Downtown_Core,_Most_Cavenagha_%2804%29.jpg",
+      "used": "Photo that Cavenagh Bridge is drawn after"
+    },
+    {
+      "name": "Terence Ong / Wikimedia Commons",
+      "license": "GFDL or CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Cavenagh_Bridge_2.JPG",
+      "used": "Photo that Cavenagh Bridge is drawn after"
+    },
+    {
+      "name": "Zairon / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Singapore_Cavenagh_Bridge_1.jpg",
+      "used": "Photo that Cavenagh Bridge is drawn after"
+    },
+    {
+      "name": "Dudva / Wikimedia Commons",
+      "license": "CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Cavenagh_Bridge_%28Singapore%29.JPG",
+      "used": "Photo that Cavenagh Bridge is drawn after"
+    },
+    {
+      "name": "William Cho / Wikimedia Commons",
+      "license": "CC BY-SA 2.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Cavenagh_Bridge,_Singapore_-_20070324.jpg",
+      "used": "Photo that Cavenagh Bridge is drawn after"
     }
   ]
 }
