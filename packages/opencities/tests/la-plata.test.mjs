@@ -12,6 +12,14 @@ test("La Plata's stadium stands level with the land around it, without the hill 
   for (let d = 0; d < 260; d += 10) assert.ok(at(ground, d, 0) < 12, `${d} m away is ${at(ground, d, 0)} m high`);
 });
 
+test("the big halls of La Plata stand level too, each at the height of its own surroundings", () => {
+  const [lat, lon] = [-34.854331, -57.9409], kx = 111320 * Math.cos((lat * Math.PI) / 180);
+  const land = (a, o) => (a > -34.88 ? 5 : 22), hall = (a, o) => Math.abs(a - lat) * 111320 < 255 && Math.abs(o - lon) * kx < 75;
+  const ground = leveled((a, o) => land(a, o) + (hall(a, o) ? 17 : 0));
+  for (const [east, north] of [[0, 0], [0, 230], [50, -200]]) assert.ok(Math.abs(ground(lat + north / 111320, lon + east / kx) - 5) < 0.01);
+  assert.equal(ground(-34.944579, -57.977389), 22);
+});
+
 test("the land away from La Plata's stadium keeps its own height", () => {
   const land = (lat, lon) => 10 + (lon - LON) * 500, ground = leveled(land);
   for (const [east, north] of [[215, 0], [0, 400], [-3000, 1000]]) assert.equal(at(ground, east, north), at(land, east, north));
