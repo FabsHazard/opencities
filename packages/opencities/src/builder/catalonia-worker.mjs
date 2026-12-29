@@ -4,7 +4,7 @@ import { createLazPerf } from "laz-perf";
 import { AGENT } from "./net.mjs";
 import { placer } from "./catalonia.mjs";
 
-const { center, half, ground, roof, plant, deck, top, color } = workerData, n = half * 2, EMPTY = -32768, L = await createLazPerf(), PIECE = 16_000_000;
+const { center, half, ground, roof, plant, deck, top, color } = workerData, n = half * 2, EMPTY = -32768, L = await createLazPerf(), PIECE = 16_000_000, MOST = 1_500_000_000;
 // 8 are spots of ground that the survey picked out for its own terrain model, and 9 is water.
 const KIND = { 2: ground, 8: ground, 9: ground, 3: plant, 4: plant, 5: plant, 6: roof, 17: deck };
 // Several workers write to the same grid, so each change is made in one step.
@@ -27,6 +27,8 @@ async function get(url) {
   const first = await piece(url, 0);
   if (!first) return null;
   if (String.fromCharCode(...first.bytes.subarray(0, 4)) !== "LASF") throw new Error("Catalonia's laser scan came back in another form");
+  // A square is about 250 MB. The server says how large it is, so an answer that makes no sense never takes the memory.
+  if (!(first.size >= first.bytes.length && first.size <= MOST)) throw new Error(`Catalonia's laser scan server says that a file has ${first.size} bytes`);
   const file = new Uint8Array(first.size);
   file.set(first.bytes);
   for (let at = PIECE; at < first.size; at += PIECE) {

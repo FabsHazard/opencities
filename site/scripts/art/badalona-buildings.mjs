@@ -1,5 +1,5 @@
-// Three landmarks of Badalona as sections: the monastery of Sant Jeroni de la Murtra, the Anís del Mono factory and the Palau Olímpic.
-// Their sizes and heights come from the laser scan of the ICGC, read along each building's own axes, and their outlines from OpenStreetMap. The Palau Olímpic is a recent design, so it stays a few plain shapes.
+// Four landmarks of Badalona as sections: the monastery of Sant Jeroni de la Murtra, the Anís del Mono factory, the Museu de Badalona and the Palau Olímpic.
+// Their sizes and heights come from the laser scan of the ICGC, read along each building's own axes, and their outlines from OpenStreetMap. The museum's front and the Palau Olímpic are recent designs, so they stay a few plain shapes.
 // Writes places/es/badalona/buildings/<map id>.json. Run with: node site/scripts/art/badalona-buildings.mjs
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -61,6 +61,19 @@ const under = ({ read }, boxes) => { const seen = []; for (const [a0, a1, b0, b1
   gable(box(-0.5, 9, -17, 6.5), 12, 14); gable(box(-31, -22.5, -6.5, 7), 12.6, 14); add(box(-22.5, -13, -7, 5), 10.8); add(box(-17, -0.5, -18, -10), 12.6);
   gable(box(-31, -18, -29.5, -17.8), 12, 15.4, { ridge: "short" });
   save("r12359909", "Fàbrica d'Anís del Mono", out, top(19.2), "Every hall and its roof is measured in the laser scan, and the colors of the roofs come from its photo. The colors of the walls and the windows are estimates.", ["https://www.openstreetmap.org/relation/12359909"]);
+}
+
+// The museum: a round front of pale stone over a glass ground floor, with a glass top floor set back under the edge of the roof.
+{
+  const at = axes([41.4521724, 2.2477176], 43.5), { spot } = at, low = under(at, [[-12, 5, -5, 9]]), STONE = "#d9d4c8", GLASS = "#5f7078", top = (h) => round(h - low), out = [];
+  const wall = [[6.9, 8.8], [7, 6.8], [6.6, 3], [5.8, -0.4], [3.5, -3.6], [1.2, -6.5], [-3.2, -8.8], [-9.1, -10.1], [-12.9, -10.3], [-12.9, 10.4], [7, 10.7]], inset = (k) => wall.map(([a, b]) => [-12.9 + (a + 12.9) * k, 10.4 + (b - 10.4) * k]);
+  const add = (ring, h, more) => out.push({ outline: ring.map(spot), top: top(h), wall: STONE, roofColor: "#b9b2a5", windows: "none", ...more });
+  add(inset(0.97), 15.6, { wall: GLASS, windows: "glass" }); add(wall, 34.6, { base: top(15.6), windows: "separate" });
+  add(inset(0.96), 38, { base: top(34.6), wall: GLASS, windows: "glass" }); add(wall, 39, { base: top(38) });
+  // The metal canopy over the corner, and what stands on the roof.
+  add([[6.4, 1.8], [-4.4, -9.2], [-4.4, -11.4], [9.3, -11.4]], 16.8, { base: top(15.6), wall: "#8b8579", roofColor: "#8b8579" });
+  add(box(-12, -8.6, 2.6, 10), 41.3, { base: top(39) }); add(box(-8.6, -4, 2.6, 10), 43.9, { base: top(39) });
+  save("w615390879", "Museu de Badalona", out, top(43.9), "The round front, the canopy and the blocks on the roof are measured in the laser scan, and the height is that of the tallest block. Plain shapes, because the front is a recent design. Colors, windows and the two glass floors are estimated from openly licensed photos.", ["https://commons.wikimedia.org/wiki/File:Badalona_-_Edifici_del_Museu_de_Badalona_(Dalt_de_la_Vila).jpg", "https://www.openstreetmap.org/way/615390879"]);
 }
 
 // The sports hall: an oval drum under a saw-toothed roof.

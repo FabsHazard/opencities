@@ -108,7 +108,7 @@
     "floors": 1404,
     "guessed": 121,
     "sections": 62445,
-    "bridges": 727,
+    "bridges": 677,
     "trees": 90000,
     "mappedTrees": 113119
   },
@@ -169,6 +169,12 @@
       "license": "CC BY 4.0",
       "url": "https://www.icgc.cat/ca/Geoinformacio-i-mapes/Dades-i-productes/Imatge/Ortofoto-Territorial",
       "used": "Aerial photos"
+    },
+    {
+      "name": "OpenCities, drawn in code from published measurements",
+      "license": "MIT",
+      "url": "https://areabadalona.com/diario/2026/10/07/el-pont-del-petroli-entra-en-la-fase-final-de-reconstruccio-amb-la-instal%C2%B7lacio-de-la-nova-plataforma/",
+      "used": "Shape of Pont del Petroli"
     }
   ]
 }

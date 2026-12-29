@@ -31,10 +31,10 @@ test("a town's own file gives every kind of measurement", () => {
 
 test("Badalona and Barcelona don't share a spot", () => assert.ok(barcelona.box[2] <= badalona.box[0]));
 
-test("no street in Badalona has a step where a bridge meets the next piece of road", () => {
-  // Every deck is its width and then x, y and height, in half meters. Those of 5 m and less are for walking.
+test("no street or path in Badalona has a step where a bridge meets the next piece of road", () => {
+  // Every deck is its width and then x, y and height, in half meters.
   const { decks } = JSON.parse(readFileSync(new URL("../../../places/es/badalona/scene.json", import.meta.url), "utf8"));
-  for (const [width, ...p] of decks) for (let i = 0; width > 5 && i + 5 < p.length; i += 3) {
+  for (const [, ...p] of decks) for (let i = 0; i + 5 < p.length; i += 3) {
     const far = Math.hypot(p[i + 3] - p[i], p[i + 4] - p[i + 1]), up = Math.abs(p[i + 5] - p[i + 2]);
     assert.ok(up <= 1 || up / far < 0.3, `${up / 2} m in ${far / 2} m at ${p[i] / 2}, ${p[i + 1] / 2}`);
   }
