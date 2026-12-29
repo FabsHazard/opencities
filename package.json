@@ -2,11 +2,7 @@
   "name": "opencities-repo",
   "private": true,
   "type": "module",
-  "workspaces": [
-    "packages/*",
-    "live",
-    "site"
-  ],
+  "workspaces": ["packages/*", "live", "site"],
   "scripts": {
     "new": "node packages/opencities/bin/opencities.mjs new",
     "measure": "node packages/opencities/bin/opencities.mjs measure",
@@ -35,8 +31,8 @@
     "ready": "node site/scripts/ready.mjs",
     "split": "node site/scripts/split.mjs",
     "review": "node site/scripts/review.mjs",
-    "finish": "node --experimental-strip-types site/scripts/finish.mjs",
-    "thank": "node --experimental-strip-types site/scripts/thank.mjs",
+    "finish": "node site/scripts/finish.mjs",
+    "thank": "node site/scripts/thank.mjs",
     "maps": "node site/scripts/clean-maps.mjs",
     "tune": "node site/scripts/tune.mjs",
     "check": "node packages/opencities/bin/opencities.mjs check",
@@ -45,8 +41,5 @@
     "live": "npm run dev -w opencities-live",
     "build": "npm run build -w site",
     "test": "npm test -w opencities && npm test -w opencities-live && npm test -w site"
-  },
-  "dependencies": {
-    "sharp": "^0.35.6"
   }
 }

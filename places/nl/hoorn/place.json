@@ -109,37 +109,70 @@
     "recorded": 36380,
     "floors": 37,
     "guessed": 1750,
-    "sections": 28104,
+    "sections": 28113,
     "bridges": 121,
     "trees": 33626,
     "mappedTrees": 33626
   },
   "relief": 6,
-  "built": "2026-12-28",
+  "built": "2026-12-29",
   "added": "2026-12-28",
   "view": {
     "at": [
-      52.6348,
-      5.0568
+      52.642,
+      5.06
     ],
-    "facing": 173,
-    "distance": 2400,
-    "rise": 0.2
+    "facing": 20,
+    "distance": 700,
+    "rise": 0.3
   },
   "walk": {
     "at": [
-      52.64509,
-      5.05465
+      52.6425,
+      5.0595
     ],
-    "facing": 173,
-    "rise": -0.05
+    "facing": 40,
+    "rise": -0.1
   },
   "landmarks": [
-    {"id":"w274859396","name":"Hoofdtoren","wikidata":"Q2197183","names":{"de":"Hoofdtoren"}},
-    {"id":"w274347934","name":"Grote Kerk","wikidata":"Q2054097","names":{"de":"Grote Kerk","hi":"ग्रोते केर्क, हूर्न"}},
-    {"id":"w274347820","name":"Oosterpoort","wikidata":"Q2657800","names":{}},
-    {"id":"w271438840","name":"De Grote Molen","wikidata":"Q2721081","names":{}},
-    {"id":"w274859409","name":"Oosterkerk","wikidata":"Q2024858","names":{"de":"Oosterkerk","hi":"ओस्टरकर्क"}}
+    {
+      "id": "w274859396",
+      "name": "Hoofdtoren",
+      "wikidata": "Q2197183",
+      "names": {
+        "de": "Hoofdtoren"
+      }
+    },
+    {
+      "id": "w274347934",
+      "name": "Grote Kerk",
+      "wikidata": "Q2054097",
+      "names": {
+        "de": "Grote Kerk",
+        "hi": "ग्रोते केर्क, हूर्न"
+      }
+    },
+    {
+      "id": "w274347820",
+      "name": "Oosterpoort",
+      "wikidata": "Q2657800",
+      "names": {}
+    },
+    {
+      "id": "w271438840",
+      "name": "De Grote Molen",
+      "wikidata": "Q2721081",
+      "names": {}
+    },
+    {
+      "id": "w274859409",
+      "name": "Oosterkerk",
+      "wikidata": "Q2024858",
+      "names": {
+        "de": "Oosterkerk",
+        "hi": "ओस्टरकर्क"
+      }
+    }
   ],
   "sources": [
     {
