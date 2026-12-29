@@ -32,6 +32,8 @@ export function inflate64(b, size) {
     held >>>= k; have -= k;
     return v;
   };
+  /** Reading ahead goes past the end by a few bits. Using bits from there means that the end is missing. */
+  const allThere = () => { if (at - (have >> 3) > b.length) throw new Error("The packed file arrived cut off"); };
   const symbol = ({ table, wide }) => {
     while (have < wide) { held |= (b[at++] ?? 0) << have; have += 8; }
     const v = table[held & ((1 << wide) - 1)], l = v & 31;
@@ -45,8 +47,11 @@ export function inflate64(b, size) {
     if (kind === 0) {
       // Whole bytes that were read ahead belong to what follows.
       bits(have % 8);
-      const long = bits(16); bits(16);
+      const long = bits(16), turned = bits(16);
       at -= have / 8; held = 0; have = 0;
+      // The length stands there twice, the second time with every bit turned around.
+      if (at + long > b.length) throw new Error("The packed file arrived cut off");
+      if ((long ^ turned) !== 0xffff) throw new Error("The packed file is damaged");
       if (n + long > size) throw new Error("The packed file is longer than its list says");
       b.copy(out, n, at, at + long); at += long; n += long;
       continue;
@@ -69,6 +74,7 @@ export function inflate64(b, size) {
       for (let i = 0; i < long; i++) out[n + i] = out[from + i];
       n += long;
     }
+    allThere();
   }
   if (n !== size) throw new Error("The packed file arrived cut off");
   return out;

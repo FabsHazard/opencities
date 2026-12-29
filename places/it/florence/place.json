@@ -169,6 +169,12 @@
       "license": "CC BY 4.0",
       "url": "https://www502.regione.toscana.it/geoscopio/geometa/html/r_toscan_66ca3807-815a-4bd1-b626-98ca240d72a2.htm",
       "used": "Aerial photos"
+    },
+    {
+      "name": "Comune di Firenze, Alberi pubblici, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://dati.toscana.it/dataset/42cd1073-521f-4040-9491-e993d03663a4",
+      "used": "Species of the trees that the city looks after"
     }
   ]
 }

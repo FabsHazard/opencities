@@ -357,13 +357,13 @@ const draw = {
     k.turned("metal #6f7a5e", ...T, [[0.5, 72.5], [0.75, 71.9], [0.62, 72.9], [0.2, 73.4]], 12);
     k.lathe("copper #7b9682", T, 8, [[1.7, 82.4], [1.55, 83.4], [0.28, 89.6]]); ballOf(k, GOLD, T, 90, 0.5); s.bar("metal #6d6a5c", up(T, 90.4), up(T, 94), 0.09); s.bar(GOLD, up([T[0] - 0.5, T[1] + 0.3], 91.6), up([T[0] + 0.5, T[1] - 0.3], 92.3), 0.3, 0.5); k.turned(GOLD, ...T, [[0.05, 93.3], [0.32, 93.7], [0.05, 94.2]], 6);
 
-    // The later wings behind, with their courts. Every wing is [two corners on the street, two on the court, eaves, ridge, eaves].
+    // The later wings behind, with their courts. Every wing is [two corners on the street, two on the court, eaves, ridge, eaves]. The street falls away behind the palace, so their walls start 4 m down.
     const REAR = "ashlar #b79e78", q = ([x, y]) => [x / 6 - 30, 48 - y / 6];
     const wing = (a, b, c, d, h1, top, h2) => {
       const [A, D, C, E] = [a, b, c, d].map(q), m1 = mix(A, E, 0.5), m2 = mix(D, C, 0.5), f1 = side(A, D), f2 = side(C, E), over = (p, v, t) => [p[0] + (p[0] - v[0]) * t, p[1] + (p[1] - v[1]) * t];
       s.quad(TILE, up(over(A, m1, 0.07), h1 - 0.15), up(over(D, m2, 0.07), h1 - 0.15), up(m2, top), up(m1, top)); s.quad(TILE, up(over(C, m2, 0.07), h2 - 0.15), up(over(E, m1, 0.07), h2 - 0.15), up(m1, top), up(m2, top));
-      for (const [f, h] of [[f1, h1], [f2, h2]]) { const L = f.long / 2; k.pane(REAR, f, -L, L, -0.8, h, 0); k.block(DEEP, f, -L, L, h - 0.5, h - 0.15, 0, 0.55); const n = near(f.long / 5); for (let i = 0; i < n; i++) { const u = -L + (f.long * (i + 0.5)) / n; for (const y of [3, 9.6, 16.4, 22.6].filter((v) => v + 4 < h)) { k.block(TRIM, f, u - 1, u + 1, y - 0.3, y + 3.2, 0, 0.12); k.pane(GLASS, f, u - 0.7, u + 0.7, y, y + 2.8, 0.14); } } }
-      for (const [p, r, m, hp, hr] of [[D, C, m2, h1, h2], [E, A, m1, h2, h1]]) { s.quad(REAR, up(p, -0.8), up(r, -0.8), up(r, hr), up(p, hp)); s.tri(REAR, up(p, hp), up(r, hr), up(m, top)); }
+      for (const [f, h] of [[f1, h1], [f2, h2]]) { const L = f.long / 2; k.pane(REAR, f, -L, L, -4, h, 0); k.block(DEEP, f, -L, L, h - 0.5, h - 0.15, 0, 0.55); const n = near(f.long / 5); for (let i = 0; i < n; i++) { const u = -L + (f.long * (i + 0.5)) / n; for (const y of [3, 9.6, 16.4, 22.6].filter((v) => v + 4 < h)) { k.block(TRIM, f, u - 1, u + 1, y - 0.3, y + 3.2, 0, 0.12); k.pane(GLASS, f, u - 0.7, u + 0.7, y, y + 2.8, 0.14); } } }
+      for (const [p, r, m, hp, hr] of [[D, C, m2, h1, h2], [E, A, m1, h2, h1]]) { s.quad(REAR, up(p, -4), up(r, -4), up(r, hr), up(p, hp)); s.tri(REAR, up(p, hp), up(r, hr), up(m, top)); }
     };
     wing([340, 163], [300, 492], [418, 532], [480, 160], 30.4, 34.2, 30.6);
     wing([800, 187], [480, 160], [480, 292], [615, 315], 27.4, 30.8, 28.6); wing([560, 635], [800, 187], [615, 315], [560, 462], 27.4, 29.8, 28); wing([418, 532], [560, 635], [560, 462], [446, 392], 27.8, 34, 32.6);
@@ -426,6 +426,7 @@ const draw = {
     const ORIGIN = [681350.7, 4848574.43], TURN = -115.38, spotAt = ([x, y]) => { const a = (TURN * PI) / 180, [lon, lat] = fromGrid(ORIGIN[0] + x * cos(a) - y * sin(a), ORIGIN[1] + x * sin(a) + y * cos(a)); return [lat, lon].map((v) => near(v * 1e6) / 1e6); }, zero = JSON.parse(fs.readFileSync(`${PLACE}/scene.json`, "utf8")).hills.low;
     const up = (z) => near((z - zero) * 100) / 100;
     await save(k, "ponte-vecchio", "Ponte Vecchio", "r2302812", ORIGIN, TURN, "Its street, corridor, shop roofs and length are measured in the city's laser scan of 2023. The scan can't see under it, so the three arches and the piers are placed from openly licensed photos. The rooms over the river, their colors and the shop fronts are typical ones, not each real shop.", {
+      hollow: true,
       replaces: ["w1570365121", "r2302811"], road: { height: up(road(0)), width: 6, across: 9, ends: [spotAt([-48.5, -1]), spotAt([48.5, -1])], along: [-56, -47, -36, -24, -12, 0, 12, 24, 36, 47, 56].map((x) => [...spotAt([x, -1]), up(road(x))]) },
     });
   },

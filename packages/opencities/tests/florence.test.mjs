@@ -21,6 +21,20 @@ test("the scan's own way of packing is unpacked", () => {
   assert.throws(() => inflate64(packed, 2000), /cut off/);
 });
 
+test("a packed piece that was cut off is never taken for a whole one", () => {
+  const zeros = Buffer.alloc(5000), text = Buffer.from(Array.from({ length: 4000 }, (_, i) => `${((i * 7919) % 9973) / 100} `).join("")), cut = (b, n) => b.subarray(0, b.length - n);
+  // Bytes stored as they are, whose end is missing although their length says that they are there.
+  const stored = deflateRawSync(zeros, { level: 0 });
+  assert.deepEqual(inflate64(stored, 5000), zeros);
+  for (const n of [1, 100, 4999, 5003]) assert.throws(() => inflate64(cut(stored, n), 5000), /cut off/);
+  const wrong = Buffer.from(stored); wrong[3] ^= 1;
+  assert.throws(() => inflate64(wrong, 5000), /damaged/);
+  for (const strategy of [constants.Z_DEFAULT_STRATEGY, constants.Z_FIXED, constants.Z_HUFFMAN_ONLY]) {
+    const packed = deflateRawSync(text, { strategy });
+    for (const n of [1, 2, 3, 50, packed.length >> 1]) assert.throws(() => inflate64(cut(packed, n), text.length), /cut off|damaged|longer/);
+  }
+});
+
 test("a square of the scan gives its heights, row by row from the north", () => {
   const head = "NCOLS 3\r\nNROWS 2\r\nXLLCENTER 681500.25\r\nYLLCENTER 4849000.25\r\nCELLSIZE 0.5\r\nNODATA_VALUE -9999\r\n", { up, ...rest } = readGrid(Buffer.from(`${head}48.25 49 -9999\r\n50.5 51.125 52\r\n`));
   assert.deepEqual(rest, { cols: 3, rows: 2, cell: 0.5, east: 681500.25, north: 4849000.25 });
@@ -37,7 +51,8 @@ test("a spot goes to the scan's grid and back", () => {
 
 test("Florence has its own scan and photo, and Rome and Milan keep theirs", () => {
   assert.equal(photoKey("it", [43.77, 11.25]), "florence");
-  for (const spot of [[41.89, 12.49], [45.46, 9.19]]) assert.notEqual(photoKey("it", spot), "florence");
+  // Rome and Milan, and then the nearest cities: Prato, Pistoia, Siena, Pisa, Arezzo and Bologna.
+  for (const spot of [[41.89, 12.49], [45.46, 9.19], [43.88, 11.1], [43.93, 10.92], [43.32, 11.33], [43.72, 10.4], [43.46, 11.88], [44.49, 11.34]]) assert.notEqual(photoKey("it", spot), "florence");
   assert.ok(wholeGround([43.77, 11.25]));
   assert.equal(groundStep([43.77, 11.25]), 12);
   assert.ok(!wholeGround([41.89, 12.49]));

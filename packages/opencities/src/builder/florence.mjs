@@ -50,13 +50,16 @@ export function readGrid(text) {
   return { cols, rows, cell, east, north, up };
 }
 
+/** A piece of one of the city's large files, which is kept only when all of it arrived. */
+const pieceOf = (url, from, long, timeout) => getBytes(url, { range: [from, long], timeout, whole: (b) => b.length === long });
+
 /** Heights above the sea on a square meter grid around a center, in decimeters, row by row from the northwest. Of the four heights in each square meter the highest counts, so thin towers stay. Kept on disk. */
 async function heights(layer, [lat0, lon0], half) {
   const n = half * 2, file = join(cacheDir, `florence-${createHash("sha256").update(JSON.stringify([layer, lat0, lon0, half])).digest("hex").slice(0, 20)}`);
   if (existsSync(file)) { const b = readFileSync(file); return { up: new Int16Array(b.buffer, b.byteOffset, n * n), n, half }; }
   const up = new Int16Array(n * n).fill(EMPTY), kx = METERS * Math.cos((lat0 * Math.PI) / 180), [url, long] = FILES[layer];
   const spot = (east, north) => { const [lon, lat] = fromGrid(east, north); return [(lon - lon0) * kx + half, half - (lat - lat0) * METERS]; };
-  const jobs = listed(await getBytes(url, { range: [long - TAIL, TAIL], timeout: 120_000 })).filter(({ name }) => {
+  const jobs = listed(await pieceOf(url, long - TAIL, TAIL, 120_000)).filter(({ name }) => {
     const [, e, s] = /(\d{6})_(\d{7})\.ASC$/i.exec(name)?.map(Number) ?? [];
     const [x0, y0, x1, y1] = e ? boxOf([[e, s], [e + SIDE, s], [e, s + SIDE], [e + SIDE, s + SIDE]].map((q) => spot(...q))) : [n];
     return x0 < n && x1 > 0 && y0 < n && y1 > 0;
@@ -64,7 +67,7 @@ async function heights(layer, [lat0, lon0], half) {
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let f; (f = jobs.pop()); ) {
       // The name is written again before the file, with a length of its own.
-      const got = await getBytes(url, { range: [f.from, 30 + f.name.length + 64 + f.size], timeout: 300_000 }), start = 30 + got.readUInt16LE(26) + got.readUInt16LE(28);
+      const got = await pieceOf(url, f.from, 30 + f.name.length + 64 + f.size, 300_000), start = 30 + got.readUInt16LE(26) + got.readUInt16LE(28);
       const { cols, rows, cell, east, north, up: from } = readGrid(inflate64(got.subarray(start, start + f.size), got.readUInt32LE(22)));
       // Straight lines between a square's corners are right to within a centimeter.
       const [a, b, c, d] = [[0, 0], [cols - 1, 0], [0, rows - 1], [cols - 1, rows - 1]].map(([i, j]) => spot(east + i * cell, north + j * cell));
@@ -215,8 +218,8 @@ export async function florenceTrees(box, options) {
   return treesIn(grid, center, { ...options, worth: (lat, lon) => (!treeless(lat, lon) && green(Math.floor((lon - center[1]) * kx + half), Math.floor(half - (lat - center[0]) * METERS)) ? 1 : 0) });
 }
 
-/** The city's list of the trees it looks after, with the shape of each species. */
-export async function florenceSpecies([south, west, north, east]) {
+/** The city's list of the trees it looks after, with the shape of each species. The builder asks for all of them, without a box. */
+export async function florenceSpecies([south, west, north, east] = FLORENCE) {
   const { features } = JSON.parse((await getBytes("https://datigis.comune.fi.it/json/alberi_pubblici.json", { timeout: 120_000 })).toString("utf8")), out = [];
   if (!features?.[0]?.properties?.SPECIE) throw new Error("Florence's list of trees came back in another form.");
   for (const { geometry, properties } of features) {
