@@ -9,6 +9,7 @@ import { demandFor, prepareDemand } from "./demand.ts";
 import { stream, type Mounted } from "./tiles.ts";
 import { zeroOf } from "./sea.mjs";
 import { squaresFrom, unpack } from "./pack.ts";
+import { eyeOf, fovFor, homeOf } from "./opening.ts";
 import { bringIn, cut, listed, turnOf, type Rows, type Spot, type Squares } from "./squares.ts";
 import { type Framed, framedOn } from "./summit.ts";
 import type { Part } from "./parts.ts";
@@ -64,6 +65,8 @@ export type Options = {
   requireSquares?: boolean;
   /** Open at a particular geographic camera pose. */
   camera?: CameraPose;
+  /** The page may have asked for `place.json` already, with a preload link. Browsers only use that for an ordinary request, so the server itself has to say that nobody may keep an old copy. */
+  preloaded?: boolean;
   /** What screen readers call the map. */
   label?: string;
   /** `tapped` is true when someone clicked it on the map, and false when a search, a link or the page chose it. */
@@ -102,22 +105,12 @@ export function mountCity(target: string | HTMLElement, options: Options) {
   return () => { life.abort(); stop(); };
 }
 
-/** Where the camera starts: the place's own opening view. */
-const homeOf = (place: Place) => {
-  const [x, y] = place.view?.at ? flatten(place.center)(place.view.at) : [0, 0];
-  return { angle: (-(place.view?.facing ?? 0) * Math.PI) / 180, rise: place.view?.rise ?? 0.34, distance: place.view?.distance ?? Math.min(2400, place.reach * 0.55), x: x / 2, z: -y / 2 };
-};
 const viewOf = (place: Place, pose: CameraPose) => {
   const [lat, lon] = pose.at, center = place.center[1];
   const turn = ((lon - center + 180) % 360 + 360) % 360 - 180;
   const [x, y] = flatten(place.center)([lat, center + turn]);
   return { angle: -pose.facing * Math.PI / 180, rise: pose.rise, distance: pose.distance, x: x / 2, z: -y / 2 };
 };
-/** How wide the camera sees up and down, in degrees. Tall screens get more. */
-const fovFor = (width: number, height: number) => (width < 640 && width / height < 0.8 ? 54 : 38);
-/** Where the camera is over the ground, for choosing which squares come first. */
-const eyeOf = (at: ReturnType<typeof homeOf>, width: number, height: number) => ({ x: at.x + Math.sin(at.angle) * Math.cos(at.rise) * at.distance, z: at.z + Math.cos(at.angle) * Math.cos(at.rise) * at.distance, angle: at.angle, half: Math.atan((Math.tan((fovFor(width, height) * Math.PI) / 360) * width) / height) });
-
 const integrityOf = /^sha256-[A-Za-z0-9+/]{43}=$/;
 const validPlan = (plan: Squares) => /^[a-zA-Z0-9_-]+$/.test(plan.made) && Array.isArray(plan.spots)
   && [plan.sceneIntegrity, plan.baseIntegrity].every((hash) => hash === undefined || integrityOf.test(hash))
@@ -165,21 +158,24 @@ export function landingChecks(resolve: () => void) {
   };
 }
 
-async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", trafficUrl, label, onPick, onStop, onTileError, streamBuildings, requireSquares, camera: initialPose, onEdge }: Options, life: AbortController) {
+async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", trafficUrl, label, onPick, onStop, onTileError, streamBuildings, requireSquares, camera: initialPose, onEdge, preloaded }: Options, life: AbortController) {
   const started = performance.now();
   const gone = () => life.signal.aborted;
   const folder = `${base}/${id}`;
-  const get = async <T>(name: string, fallback?: T, request?: RequestInit, at = folder): Promise<T> => {
+  const get = async <T>(name: string, fallback?: T, request?: RequestInit, at = folder, arrived?: () => void): Promise<T> => {
     const r = await fetch(`${at}/${name}`, { signal: life.signal, ...request });
     if (!r.ok) { if (fallback !== undefined) return fallback; throw new Error(`${id} could not be loaded (${r.status}).`); }
-    return r.json() as Promise<T>;
+    if (!arrived) return r.json() as Promise<T>;
+    const text = await r.text();
+    arrived();
+    return JSON.parse(text) as T;
   };
   /** What contributors wrote, with every shape. Only cutting the whole map needs the shapes, and the squares already hold them. */
   const allEdits = () => get<Edits>("edits.json", { buildings: {}, businesses: [] });
   const editsHere = get<Edits | null>("edits-light.json", null).then((e) => e ?? allEdits());
-  const placeAsked = get<Place>("place.json", undefined, { cache: "no-cache" });
+  const placeAsked = get<Place>("place.json", undefined, preloaded ? undefined : { cache: "no-cache" });
   /** The large files may be on a server of their own, which place.json names. */
-  const large = async <T>(name: string, fallback?: T, request?: RequestInit) => get<T>(name, fallback, request, (await placeAsked).files);
+  const large = async <T>(name: string, fallback?: T, request?: RequestInit, arrived?: () => void) => get<T>(name, fallback, request, (await placeAsked).files, arrived);
   const canonical = (integrity?: string) => requireSquares
     ? Promise.reject(new Error("This viewer requires streamed squares."))
     : large<SceneData>("scene.json", undefined, { integrity });
@@ -200,9 +196,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   // Only a missing file means that there is nothing to know. Anything else may work next time.
   const readStreets = async () => { const [{ roadFactsOf }, r] = await Promise.all([import("./road-facts.ts"), fetch(`${files}/road-facts.json`, { signal: life.signal })]); if (!r.ok && r.status !== 404) throw new Error(`road-facts.json could not be loaded (${r.status}).`); return roadFactsOf(r.ok ? await r.json() : null, data); };
   const roadFacts = () => (streetsAsked ??= readStreets().catch((error) => { streetsAsked = null; throw error; }));
-  // The files of the first view are asked for along with the streets and the ground, not after them.
+  // The files of the first view are asked for as soon as the streets and the ground are here, before those are built. Nothing can be built without them, and among 50 squares they came last.
   const early = new Map<string, Promise<Rows>>(), square = squaresFrom(plan?.spots ?? [], (name) => large<Rows>(`${within}/${name}.json`));
-  if (plan && !plan.stream) for (const { key } of plan.spots.filter((s) => turnOf(s, eyeOf(initialPose ? viewOf(place, initialPose) : homeOf(place), Math.max(1, el.clientWidth), Math.max(1, el.clientHeight))) < 0)) { const file = square(key); file.catch(() => {}); early.set(key, file); }
+  const askFirst = () => { if (plan && !plan.stream) for (const { key } of plan.spots.filter((s) => turnOf(s, eyeOf(initialPose ? viewOf(place, initialPose) : homeOf(place), Math.max(1, el.clientWidth), Math.max(1, el.clientHeight))) < 0)) { const file = square(key); file.catch(() => {}); early.set(key, file); } };
   let local: Promise<ReturnType<typeof cut>> | null = null;
   /** The whole map in one file, cut here when squares are unavailable. */
   const fromWhole = async (streaming = false) => {
@@ -223,7 +219,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     early.clear();
     return all.base;
   };
-  const data = plan ? await large<SceneData>(`${within}/${plan.packed ? "base-packed" : "base"}.json`, undefined, plan.stream ? { integrity: plan.baseIntegrity } : undefined).then(unpack).then((data) => {
+  const data = plan ? await large<SceneData>(`${within}/${plan.packed ? "base-packed" : "base"}.json`, undefined, plan.stream ? { integrity: plan.baseIntegrity } : undefined, askFirst).then(unpack).then((data) => {
     if (plan.stream && (!data || data.reach !== place.reach || !["buildings", "stadiums", "roads", "green", "water", "land", "piers", "islands"].every((k) => Array.isArray(data[k as keyof SceneData])))) throw new Error("This map's base is invalid.");
     return data;
   }).catch((error) => {

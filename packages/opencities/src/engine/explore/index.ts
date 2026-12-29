@@ -29,7 +29,7 @@ import { type BoxFile, postboxesOf } from "./postboxes.ts";
 import { postsOf } from "./posts.ts";
 import { FLYING, heldFor, ON_FOOT, rushOf, gearOf } from "./rush.ts";
 import { roadsOf } from "./roads.ts";
-import { type ShopFile, shopsOf } from "./shops.ts";
+import { type ShopFile, shopsOf, shopStreets } from "./shops.ts";
 import type { Look } from "../shaders.ts";
 import { thingsOf } from "./things.ts";
 import { streetNear } from "./street-near.ts";
@@ -341,7 +341,8 @@ export async function explorer({ mappedSidewalks, fineGround, furniture, fonts, 
       if (style.post) posts.named(plates.posts);
     }
     if (!f) return;
-    shops = shopsOf(city.scene, walls, net, f, spot, surface, city.closeUp.small, plates?.around, city.upstairs);
+    // Where a place paves its walking streets, they are no streets for cars, and shops face them all the same. `setts` says that it does. Any other place keeps its streets as they are.
+    shops = shopsOf(city.scene, walls, f.paths?.setts ? shopStreets(streetsNow, f.paths) : net, f, spot, surface, city.closeUp.small, plates?.around, city.upstairs);
     if (f.paths) {
       streets.paths(f.paths);
       const net = roadsOf([...f.paths.walk, ...f.paths.cycles, ...f.paths.blue]);

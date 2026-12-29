@@ -30,6 +30,8 @@ function newShaders(n) {
     return old.call(this, shader, next);
   };
 }
+// Playwright closes its browser on its way out, also after `npm run review` or `npm run ready` stopped this because it froze.
+process.on("SIGTERM", () => process.exit(1));
 const browser = await chromium.launch({ channel: process.env.CHANNEL, args: [...(process.env.SIZES ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-dev-shm-usage"] : ["--use-angle=metal", "--enable-gpu"]), "--ignore-gpu-blocklist", "--enable-precise-memory-info", "--js-flags=--expose-gc"] });
 for (const place of process.argv.slice(2)) {
   const context = await browser.newContext(desktop ? { viewport: { width: 1200, height: 750 } } : { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

@@ -5,7 +5,7 @@ import { frontsOf, inside, reach, SEEN, TALL } from "./fronts.ts";
 import { cardOf, nowIn, openNow, readHours, type State, type Week } from "./hours.ts";
 import type { Plate } from "./plates.ts";
 import type { Paths } from "./streets.ts";
-import type { Roads } from "./roads.ts";
+import { roadsOf, type Roads } from "./roads.ts";
 import { COLORS, LONG, OUT, sortOf } from "../open.ts";
 
 export type Shop = { id: string; name: string; kind: string; at: [lat: number, lon: number]; address?: string; website?: string; hours?: string; level?: string; checked?: string };
@@ -22,6 +22,10 @@ const GROUPS: [RegExp, string][] = [
   [/^(bank|dry_cleaning|laundry|copyshop|travel_agency|ticket|storage_rental|car_repair|car|tailor|optician|hairdresser|beauty|massage|tattoo|cosmetics)$/, "#31404c"],
 ];
 const colorOf = (kind: string) => GROUPS.find(([r]) => r.test(kind))?.[1] ?? "#1f5273";
+/** The streets that shops face where a place paves its walking streets, which are then no streets for cars: those for cars, the walking streets, and the edges of the paved squares.
+ * People walk under an awning there, so a walking street counts as its middle line, without width. */
+export const shopStreets = (streets: [width: number, ...line: number[]][], paths: Paths) => roadsOf([...streets, ...paths.walk.map(([, ...line]): [number, ...number[]] => [0, ...line]), ...paths.plazas.map((ring): [number, ...number[]] => [0, ...ring, ring[0], ring[1]])]);
+
 /** A shop on another floor has no sign on the street. */
 const onStreet = (s: Shop) => !s.level || s.level.split(";").some((v) => v.trim() === "0");
 const wallCell = (x: number, z: number) => `${Math.floor(x / 12)},${Math.floor(z / 12)}`;
