@@ -1,0 +1,32 @@
+{
+  "id": "w267756655",
+  "name": "Monumento al Marinaio d'Italia",
+  "by": "Razdnut",
+  "facts": {
+    "height": {
+      "value": 54,
+      "source": "https://www.comune.brindisi.it/vivere-il-comune/luoghi/monumento-al-marinaio-ditalia/",
+      "checked": "2026-12-29"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/267756655",
+    "https://commons.wikimedia.org/wiki/File:Monumento_al_Marinaio_Brindisi.jpg",
+    "https://commons.wikimedia.org/wiki/File:Monumento_al_marinaio_nel_porto_di_Brindisi.jpg"
+  ],
+  "notes": "The city and the mapped height agree on 54 m from the upper terrace. The Province quotes 53 m. The curved back of the rudder, lookout opening and stone colour are estimates from harbour photographs. Only the tower is in this footprint.",
+  "sections": [
+    {"outline":[[40.644515,17.9470913],[40.6444934,17.9470301],[40.6445768,17.9469858],[40.6445984,17.9470469]],"top":42,"wall":"#c6a674","windows":"lit"},
+    {"outline":[[40.6445417,17.9470771],[40.64452,17.9470159],[40.6445768,17.9469858],[40.6445984,17.9470469]],"base":42,"top":49,"wall":"#c6a674","windows":"lit"},
+    {"outline":[[40.644515,17.9470913],[40.6444934,17.9470301],[40.6445768,17.9469858],[40.6445984,17.9470469]],"base":49,"top":53.35,"wall":"#c6a674","windows":"lit"},
+    {"outline":[[40.6445146,17.9470915],[40.6444929,17.9470304],[40.6445772,17.9469856],[40.6445988,17.9470467]],"base":53.35,"top":54,"wall":"#c6a674","windows":"lit","roofColor":"#94846b"},
+    {"outline":[[40.6445984,17.9470469],[40.6445768,17.9469858],[40.6445805,17.9469838],[40.6446022,17.9470449]],"top":48,"wall":"#c6a674","windows":"lit","roof":"slope","roofHeight":6,"slopeToward":338,"roofColor":"#c6a674"},
+    {"outline":[[40.6446022,17.9470449],[40.6445805,17.9469838],[40.6445876,17.94698],[40.6446093,17.9470412]],"top":42,"wall":"#c6a674","windows":"lit","roof":"slope","roofHeight":4,"slopeToward":338,"roofColor":"#c6a674"},
+    {"outline":[[40.6446093,17.9470412],[40.6445876,17.94698],[40.6446018,17.9469725],[40.6446234,17.9470336]],"top":38,"wall":"#c6a674","windows":"lit","roof":"slope","roofHeight":4.5,"slopeToward":338,"roofColor":"#c6a674"},
+    {"outline":[[40.6446234,17.9470336],[40.6446018,17.9469725],[40.6446252,17.94696],[40.6446468,17.9470212]],"top":33.5,"wall":"#c6a674","windows":"lit","roof":"slope","roofHeight":6.5,"slopeToward":338,"roofColor":"#c6a674"},
+    {"outline":[[40.6446468,17.9470212],[40.6446252,17.94696],[40.644646,17.946949],[40.6446677,17.9470101]],"top":27,"wall":"#c6a674","windows":"lit","roof":"slope","roofHeight":7,"slopeToward":338,"roofColor":"#c6a674"},
+    {"outline":[[40.6446677,17.9470101],[40.644646,17.946949],[40.644661,17.946941],[40.6446827,17.9470021]],"top":20,"wall":"#c6a674","windows":"lit","roof":"slope","roofHeight":7,"slopeToward":338,"roofColor":"#c6a674"},
+    {"outline":[[40.6446827,17.9470021],[40.644661,17.946941],[40.6446694,17.9469365],[40.644691,17.9469977]],"top":13,"wall":"#c6a674","windows":"lit","roof":"slope","roofHeight":6,"slopeToward":338,"roofColor":"#c6a674"},
+    {"outline":[[40.644691,17.9469977],[40.6446694,17.9469365],[40.6446744,17.9469339],[40.644696,17.946995]],"top":7,"wall":"#c6a674","windows":"lit","roof":"slope","roofHeight":7,"slopeToward":338,"roofColor":"#c6a674"}
+  ]
+}

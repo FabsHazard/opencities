@@ -1,0 +1,97 @@
+{
+  "id": "r14680797",
+  "name": "Terrazza del Monumento al Marinaio",
+  "by": "Razdnut",
+  "shapeSources": [
+    "https://www.openstreetmap.org/relation/14680797",
+    "https://commons.wikimedia.org/wiki/File:Monumento_al_marinaio_nel_porto_di_Brindisi.jpg",
+    "https://commons.wikimedia.org/wiki/File:Vista_dal_Monumento_al_Marinaio_di_Brindisi.jpg"
+  ],
+  "notes": "The arms of the stone terrace form a separate outline around the rudder. Its height above the sloping ground, parapet and colours are estimated from harbour views. The gardens and stairs are outside this outline.",
+  "sections": [
+    {
+      "outline": [
+        [
+          40.6444665,
+          17.9469649
+        ],
+        [
+          40.6444511,
+          17.9469142
+        ],
+        [
+          40.6444484,
+          17.9469056
+        ],
+        [
+          40.6447782,
+          17.946733
+        ],
+        [
+          40.6447841,
+          17.9467534
+        ],
+        [
+          40.6447918,
+          17.94678
+        ],
+        [
+          40.6447522,
+          17.946799
+        ],
+        [
+          40.6447857,
+          17.9469088
+        ],
+        [
+          40.6448133,
+          17.9470075
+        ],
+        [
+          40.6448505,
+          17.946991
+        ],
+        [
+          40.6448633,
+          17.9470354
+        ],
+        [
+          40.6445425,
+          17.9472001
+        ],
+        [
+          40.6445319,
+          17.9471536
+        ],
+        [
+          40.6447115,
+          17.9470536
+        ],
+        [
+          40.6447037,
+          17.9470277
+        ],
+        [
+          40.644694,
+          17.9469954
+        ],
+        [
+          40.6446757,
+          17.9469342
+        ],
+        [
+          40.6446644,
+          17.9468975
+        ],
+        [
+          40.6446545,
+          17.946865
+        ]
+      ],
+      "top": 8,
+      "wall": "#c9b188",
+      "roofColor": "#d0bfa4",
+      "windows": "none"
+    }
+  ]
+}
