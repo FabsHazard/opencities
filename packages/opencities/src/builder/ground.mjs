@@ -299,6 +299,12 @@ export const PHOTOS = {
     at: satellite(["S2B_MSIL2A_20240823T183919_R070_T11UNS_20240824T000559", "S2B_MSIL2A_20240823T183919_R070_T11UPS_20240824T000559"], { range: "1000,7000", gamma: 1.7 }),
     source: { name: "Contains modified Copernicus Sentinel data 2024", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
   },
+  // Only around Abisko, for the birch woods, the bare fells and the lake. July 27, 2019 had no clouds, a high sun and little snow left. Pictures from before 2022 start at 0, not at 1000. A pixel is as wide as the main road, so the roads are painted in.
+  abisko: {
+    country: "se", area: [68.2, 18.4, 68.5, 19.3], snowy: true, roads: { color: "#47494c", strength: 0.85 },
+    at: satellite(["S2B_MSIL2A_20190727T104029_R008_T33WXS_20201106T033138", "S2B_MSIL2A_20190727T104029_R008_T33WXR_20201106T033134"], { range: "0,2900", gamma: 1.85 }),
+    source: { name: "Contains modified Copernicus Sentinel data 2019", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
+  },
   // Only around Lagos, for the color of the ground. May 5, 2023 had almost no clouds here and none of the dust that the dry season brings.
   ng: {
     area: [6.35, 3.28, 6.6, 3.55],
