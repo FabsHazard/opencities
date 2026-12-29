@@ -93,7 +93,7 @@ The order matters: when two of them pull against each other, the higher one wins
 
 | Who | What they merge |
 | --- | --- |
-| **Ben** (`Grimnoth`), **Boxuan** (`zhou-boxuan`), **Rafael** (`kovashikawa`), **AnushkCoder** (`AnushkCoder`), **szewong** (`szewong`) and **derlewis** (`derlewis`) | Cities and parks, buildings that can't merge by themselves, and shared changes that come with them when the recommendation is very clear |
+| **Ben** (`Grimnoth`), **Boxuan** (`zhou-boxuan`), **Rafael** (`kovashikawa`), **AnushkCoder** (`AnushkCoder`), **szewong** (`szewong`), **derlewis** (`derlewis`) and **smukh0** (`smukh0`) | Cities and parks, buildings that can't merge by themselves, and shared changes that come with them when the recommendation is very clear |
 | **Andy** (`andyszy`) | Everything, without asking William: their own pull requests, everybody else's, and changes to how the whole app looks. Andy decides everything that William does, and his yes counts the same, also where this page says to ask William (William, December 27, 2026). He reviews the app-level pull requests about how the map itself looks and feels, such as light, water, trees, facades and ground. Those with new buttons or features go to William's sessions. The checks and every speed limit stay |
 | **William** (`william-wei-zhu`) | Everything. Obvious screen changes and new gear go to him or Andy, and so do close calls that the six principles don't settle. Only he and Andy decide about licenses, privacy, secrets, costs and who may merge |
 
@@ -346,6 +346,7 @@ Every ten minutes and whenever `main` changes, a job on GitHub lets Claude read 
 - **When it stops a city or a building, you don't need to look at it.** Claude's comment tells the contributor what to change, and the pull request comes off your list, unless you started on it or claimed it. It comes back when a new version passes, when Claude isn't sure, or when the contributor answers that Claude is wrong. It is never closed for this
 - **When it passes or isn't sure, it is a second pair of eyes.** You still review it, and you decide. When Claude is wrong, say so in a comment and go on
 - **It reads text only,** so it never replaces a look at the map
+- **It can write a decision card too,** for pull requests that a person decides about, while the repository variable `DECISION_CARDS` is `on`. The card is marked as Claude's on `/dev/decisions` and changes nothing about the check or what may merge. See [decision-cards.md](decision-cards.md#cards-by-claude)
 - **To run it again,** open "Claude review" under Actions and type the number
 - **When it can't answer,** nothing breaks: the pull request waits for a person
 
@@ -408,6 +409,20 @@ An inside is reviewed like the outside, under the [six principles](#our-six-prin
 - [ ] It looks like the real room, with nothing plainly wrong
 
 **Ask William** when the building's ownership, history or use is disputed or politically sensitive, when a place of worship or memorial may not welcome this, or when you aren't sure about a right or a source.
+
+## A pull request that waits for its contributor
+
+A place stays claimed while its pull request is open, so one that stands still keeps everyone else from it.
+
+- **When the next step is the contributor's,** add the label `waiting-on-contributor`, and say in a comment what you need. Don't add it while the next step is yours, such as a speed test or a look at the map.
+- **Any answer takes the label off:** a comment, a review reply, a push, an edit of what they wrote before, or opening the pull request again. Once it is your turn to wait again, add it again, and the week starts over.
+- **A push by somebody else counts too,** so add the label again after you push to their branch.
+- **After 5 days** without an answer, a comment reminds them. **After 7 days,** and never less than 2 days after the reminder, the pull request is closed with a comment, and the place is free. Nothing is deleted, and they can reopen it if nobody else has started.
+- **It only closes a pull request of a city or building:** one whose files are all in `places/`, `site/scripts/art/` or `packages/opencities/src/builder/cities/`.
+- **When GitHub doesn't say when the newest commit was pushed,** as with a push while the branch conflicts with `main`, it never closes by itself. The log of the run says "unsure", and a person decides.
+- **To stop the clock,** remove the label.
+
+`site/scripts/stale.mjs` does this once a day, while the repository variable `STALE` is `on`. Otherwise it only says in the log of its run what it would do, and `node site/scripts/stale.mjs` shows the same on your computer.
 
 ## Do each thing once
 
