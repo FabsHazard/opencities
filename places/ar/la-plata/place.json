@@ -108,8 +108,8 @@
     "bridges": 110,
     "trees": 60907,
     "mappedTrees": 907,
-    "joined": 413261,
-    "blocks": 128955,
+    "joined": 413260,
+    "blocks": 128953,
     "canopy": 2232000
   },
   "relief": 28,
@@ -228,7 +228,7 @@
       "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",
       "license": "CC BY 4.0",
       "url": "https://zenodo.org/records/18887460",
-      "used": "Ground heights, with the football stadium laid level with the land around it"
+      "used": "Ground heights, with the football stadium and four big halls laid level with the land around it"
     },
     {
       "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings, with heights from Google Open Buildings 2.5D Temporal (2023)",
