@@ -93,6 +93,8 @@ export const roofedIn = (center) => cityAt(center)?.roofed ?? [];
 export const joinsHouses = (center) => Boolean(cityAt(center)?.joins);
 /** Whether the smallest of those blocks keep four corners. Without it, some come out as thin triangles. */
 export const squareBlocks = (center) => Boolean(cityAt(center)?.square);
+/** How far those blocks may be made plainer, for a wide city that would take too much graphics memory. */
+export const lighterBlocks = (center) => cityAt(center)?.lighter;
 
 /** How many mapped trees are drawn, where that is more than usual. */
 export const mostTreesIn = (center) => cityAt(center)?.mostTrees;
