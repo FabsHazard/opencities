@@ -1,4 +1,4 @@
-{"source":"OpenStreetMap contributors","license":"ODbL","read":"2026-12-28","timeZone":"Europe/Madrid","raised":{"w47044925":0,"w302998824":0,"w429043006":"bridge","w1030806859":3.4},"buried":["w584890579","w638723127","w911405187","w1055053730"],"shops":[
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2026-12-29","timeZone":"Europe/Madrid","raised":{"w47044925":0,"w302998824":0,"w429043006":"bridge","w1030806859":3.4},"buried":["w584890579","w638723127","w911405187","w1055053730"],"shops":[
 {"id":"n10009224979","name":"ONCE","kind":"lottery","at":[41.43797,2.22211]},
 {"id":"n10009224980","name":"Les millors fruites i verdures","kind":"greengrocer","at":[41.43819,2.22552]},
 {"id":"n10039732418","name":"Farmàcia Dra. Anna Jiménez","kind":"pharmacy","at":[41.43769,2.20641],"hours":"Mo-Fr 09:00-14:00, 15:30-20:00"},

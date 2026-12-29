@@ -107,10 +107,10 @@ export function catalonia({ area }) {
       const { ground, roof, color, n, half, center } = await once(box, say);
       return lowered(buildings, fitRoofs(buildings, { up: above(roof, ground), n, half, center, drawn, say, paint: (spots) => roofColor(spots.map(([c, r]) => color[r * n + c])), whose: "laser scan", newer: true, stepped: true }));
     },
-    /** How high raised roads stand, for `bridges` in a city's file, in meters above the sea. Null where the survey saw no bridge. */
+    /** How high raised roads stand, for `bridges` in a city's file, in meters above the sea. Null where the survey saw no bridge. Beside a short bridge it can see the road above or the edge of another one, which `doubt` says. */
     async decks(box, say = () => {}) {
       const grid = await once(box, say);
-      return (lat, lon) => { const { seen, up } = middle(grid.deck, grid.n, ...spotOf(grid, lat, lon), 2, 1); return seen >= 8 ? up : null; };
+      return Object.assign((lat, lon) => { const { seen, up } = middle(grid.deck, grid.n, ...spotOf(grid, lat, lon), 2, 1); return seen >= 8 ? up : null; }, { doubt: true, every: true });
     },
     /** Trees at the tops of their crowns. The survey marks plants, so roofs and masts need no guessing. */
     trees: (how) => async (box, say) => { const { ground, plant, n, half, center } = await once(box, say); return treesIn({ up: above(plant, ground), n, half }, center, { rough: 0, ...how }); },

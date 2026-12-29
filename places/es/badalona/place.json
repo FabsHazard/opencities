@@ -108,12 +108,12 @@
     "floors": 1404,
     "guessed": 121,
     "sections": 62445,
-    "bridges": 758,
+    "bridges": 727,
     "trees": 90000,
     "mappedTrees": 113119
   },
   "relief": 218,
-  "built": "2026-12-28",
+  "built": "2026-12-29",
   "added": "2026-12-28",
   "view": {
     "at": [
@@ -129,7 +129,7 @@
       41.44118,
       2.24688
     ],
-    "facing": 122,
+    "facing": 122.7,
     "rise": -0.02
   },
   "landmarks": [
