@@ -27,7 +27,7 @@ const known = old.filter((t) => shapeIn(t[2])).map(([x, y, t]) => Object.assign(
 
 /** The survey at a pixel of about 2 m, which is enough for a wood and a small part of the download. */
 const layers = await Promise.all(FILES.map(async (name) => {
-  const read = (at, length) => getBytes(`${BASE}/${name}.tif`, { range: [at, length], timeout: 75_000 }), layer = (await levelsOf(await read(0, 131072), read)).find((l) => l.width === 8192), tiles = new Map();
+  const read = (at, length) => getBytes(`${BASE}/${name}.tif`, { range: [at, length], timeout: 75_000, whole: (b) => b.length === length }), layer = (await levelsOf(await read(0, 131072), read)).find((l) => l.width === 8192), tiles = new Map();
   if (layer.packing !== 8) throw new Error("The canopy grid came in another format.");
   return { ...layer, async at(i, j) { const k = i + j * (layer.width / layer.tile); if (!tiles.has(k)) tiles.set(k, layer.sizes[k] ? inflateSync(await read(layer.starts[k], layer.sizes[k])) : null); return tiles.get(k); } };
 }));

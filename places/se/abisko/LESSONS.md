@@ -8,5 +8,5 @@
 - **The birches are low.** The builder fills a park with trees of 12 to 24 m. `site/scripts/art/abisko-trees.mjs` takes their places and heights from an open map of tree heights instead. Half of the trees are 5 m or lower.
 - **The tree line fits two sources.** The research station's page about Nuolja says that the birch forest ends at about 680 to 720 m. In the map of tree heights, 47 % of the land at 400 to 500 m has trees of 2 m or more, 20 % at 600 to 700 m, and 3 % above 700 m.
 - **The usual reader of that map skips trees under 5 m,** which is most of the birches here. The script reads the heights itself.
-- **A model may reach 500 m from its own spot.** The chairlift is 1.9 km long, so it is two models.
+- **A model may reach 500 m from its own spot.** The chairlift is 1.9 km long, so it is two models. They belong to the same map id, so each needs `partly`, or saving the second one replaces the first. On a slope they also need `terrainFit`, or the map pushes their low corners into the ground, here by up to 10 m.
 - **To improve next:** the canyon of Abiskojåkka is shallow, because the ground has a height only about every 22 m. Kungsleden's gate, the Sami camp and the chairs' movement are missing.
