@@ -5,7 +5,7 @@ import { area, boxOf, inside, insideOf, middle, project, simplify, tidy } from "
 import { groundFrom, knownBridges, shapeBridge } from "./bridges.mjs";
 import { readExtract, wholeWater } from "./extract.mjs";
 // What only some cities ask for is looked up here, so a new option never touches the long lines below.
-import { arcadesIn, drawsPaths, everyTreeIn, joinsHouses, lawnsIn, mostTreesIn, raisesRails, squareBlocks, stonesIn, stonyGraves, treePlacementIn } from "./records.mjs";
+import { arcadesIn, drawsPaths, everyTreeIn, joinsHouses, lawnsIn, mostTreesIn, raisesRails, serviceStreetsIn, squareBlocks, stonesIn, stonyGraves, treePlacementIn } from "./records.mjs";
 import { lighterBlocks } from "./records.mjs";
 import { lighter } from "./blocks.mjs";
 import { floodedIn, roofedIn } from "./records.mjs";
@@ -37,7 +37,7 @@ import { measuredPaths, pathsAlong } from "./records.mjs";
 import { spreadsTrees } from "./records.mjs";
 import { raisesPeaks } from "./records.mjs";
 import { onRoads, standing, within } from "./standing.mjs";
-import { asAccess } from "./ways.mjs";
+import { asAccess, NAMED, namedStreets } from "./ways.mjs";
 
 /** Most green areas a map can hold before it opens too slowly. London has 9,800, and Warsaw's mappers drew every lawn, 32,000 in all. */
 const LAWNS = 12000;
@@ -101,6 +101,8 @@ export async function readMap(center, reach, kind, { trees = true, extract, lush
   if (extract) ground[0] = await wholeWater(ground[0], (ids) => overpass(`[out:json][timeout:180];relation(id:${ids.join(",")});out body geom;`));
   // Private and service roads, such as the one to a power station, only where a place asks for them. Driveways and the lanes of car parks stay out.
   if (access && !extract) ways.push(...asAccess(await overpass(`[out:json][timeout:180];way["highway"="service"][!"service"][!"tunnel"](${box.map((n) => n.toFixed(5)).join(",")});out body geom;`), ways));
+  const named = serviceStreetsIn(center);
+  if (named && !access && !extract) ways.push(...namedStreets(await overpass(`[out:json][timeout:180];${NAMED}(${box.map((n) => n.toFixed(5)).join(",")});out body geom;`), named));
   ground.unshift(paths ? copenhagenWays(ways) : bridgesIn(ways, kind, p));
   return { buildings, parts, ground: ground.flat(), beyond: Boolean(extract) };
 }

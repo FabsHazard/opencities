@@ -9,8 +9,9 @@
 - **Mappers drew nearly every house.** With 237,000 small houses and room for 44,200 buildings, `joins: true` turns the small ones into blocks.
 - **The aerial photo's seams are just past the edges.** Kyoto's way of coloring the ground, from one clear satellite day, works here too, because both cities are in the same picture.
 - **Signs are left out.** The big signs of Dotonbori and those on Tsutenkaku are trademarks and artworks. Tsutenkaku has plain dark panels where they hang.
-- **Three landmarks north of the river are plain shapes for now:** Umeda Sky Building, Grand Front Osaka and Osaka Station.
+- **Four heights around the station were far too low.** The map had the South Gate Building at 92 m instead of 122, Grand Front's tower A at 166 instead of 179, its Owners Tower at 100 instead of 174, and One Dojima at 167 instead of 195. Look up tall buildings by name after a build.
+- **This place is close to the 10 MB limit.** The landmarks around the station were 0.3 MB over it at first. `osaka-umeda-far.mjs` draws a light shape from only their big faces, about 3 KB each, and `plain` in `addLandmark` takes it.
 - **Photos show crowns over the edges of the walls.** Trees planted there grew out of the stones, so `osaka-ground.mjs` takes away those within 3 m of a wall or a moat, about 970 of them.
 - **The map raised only half of Gokuraku-bashi,** the bridge north of the castle, and it ran into the moat. `osaka-ground.mjs` gives it both ends. Its slope is a straight line between them, which is a guess.
-- **Station buildings are solid blocks, so trains vanish inside them.** At Osaka Station and Kyobashi the tracks go in on one side and come out on the other. About 1 in 14 points of the tracks lie inside a building, mostly stations and shops under the railway.
+- **Station buildings are solid blocks, so trains vanish inside them.** At Kyobashi the tracks go in on one side and come out on the other. Osaka Station's model is only its roof, so trains show there. Before that, about 1 in 14 points of the tracks lay inside a building, mostly stations and shops under the railway.
 - **Homes named after a family are hidden.** The words for a residence, 邸 and 家住宅, find them in `facts.json`. Three are listed under `private` in `place.json`.

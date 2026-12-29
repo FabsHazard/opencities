@@ -13,7 +13,7 @@ import { COLOGNE_PHOTO } from "./cologne.mjs";
 import { DUBLIN, DUBLIN_PHOTO, dublinPhoto } from "./dublin.mjs";
 import { METERS } from "./geo.mjs";
 import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
-import { KYOTO, KYOTO_PHOTO, kyotoPhoto } from "./kyoto.mjs";
+import { KYOTO, KYOTO_PHOTO, kyotoPhoto, photoOn } from "./kyoto.mjs";
 import { HACHIJO, HACHIJO_PHOTO, hachijoPhoto } from "./hachijo.mjs";
 import { SAINT_MARTIN, SAINT_MARTIN_PHOTO, saintMartinPhoto } from "./saintmartin.mjs";
 import { getBytes } from "./net.mjs";
@@ -217,6 +217,11 @@ export const PHOTOS = {
   kyoto: { country: "jp", area: KYOTO, fine: true, read: kyotoPhoto, source: KYOTO_PHOTO },
   // Osaka lies in the same satellite picture, and its aerial photos have the same kind of seams. They run just past the map's south and east edges.
   osaka: { country: "jp", area: [34.58, 135.36, 34.78, 135.6], fine: true, read: kyotoPhoto, source: KYOTO_PHOTO },
+  // Kobe is in that picture too.
+  kobe: { country: "jp", area: [34.6, 135.1, 34.78, 135.3], fine: true, read: kyotoPhoto, source: KYOTO_PHOTO },
+  // Hiroshima and Sapporo, made the same way. Neither day had a cloud over its city, and the woods were in full leaf.
+  hiroshima: { country: "jp", area: [34.3, 132.34, 34.49, 132.57], fine: true, read: photoOn("S2A_MSIL2A_20240510T015651_R060_T53SKU_20240510T051405"), source: KYOTO_PHOTO },
+  sapporo: { country: "jp", area: [42.98, 141.24, 43.145, 141.47], fine: true, read: photoOn("S2A_MSIL2A_20240908T012701_R074_T54TWN_20240908T043648"), source: KYOTO_PHOTO },
   // Only around Hachijō.
   hachijo: { country: "jp", area: HACHIJO, fine: true, read: hachijoPhoto, source: HACHIJO_PHOTO },
   saintMartin: { country: "mf", area: SAINT_MARTIN, fine: true, read: saintMartinPhoto, source: SAINT_MARTIN_PHOTO },

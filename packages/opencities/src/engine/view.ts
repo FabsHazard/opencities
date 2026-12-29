@@ -13,8 +13,9 @@ import { bringIn, cut, listed, turnOf, type Rows, type Spot, type Squares } from
 import { type Framed, framedOn } from "./summit.ts";
 import type { Part } from "./parts.ts";
 import { applyEdits, type Business, type Edits, type Facts, flatten, howKnown, type Landmark, type Place, type Sight } from "./data.ts";
+import { readFacts } from "./facts.ts";
 import type { Time } from "./light.ts";
-import { apart, beside, blocksOf, holds, pick, seenOf, shell, type Solid, solidsOf, wallsInSteps } from "./pick.ts";
+import { apart, beside, blocksOf, holds, only, pick, seenOf, shell, type Solid, solidsOf, wallsInSteps } from "./pick.ts";
 import { prepare as prepareFor } from "./prepare.ts";
 import { type Car, drivesLeft } from "./traffic.ts";
 import { tilesOf } from "./house-roofs.ts";
@@ -194,7 +195,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const facts: Record<string, Facts> = {};
   let factsAsked: Promise<void> | null = null, factsHere = false;
   /** What the map says about each building. Nothing on the screen needs it, so it comes after the first view. */
-  const factsLoaded = () => (factsAsked ??= get<Record<string, Facts>>("facts.json", {}).then((f) => { Object.assign(facts, f); }, () => {}).then(() => { factsHere = true; }));
+  const factsLoaded = () => (factsAsked ??= fetch(`${folder}/facts.json`, { signal: life.signal }).then(async (r) => { if (r.ok) await readFacts(await r.text(), facts, () => new Promise((next) => setTimeout(next, 0)), gone); }).catch(() => {}).then(() => { factsHere = true; }));
   let streetsAsked: Promise<ReturnType<typeof import("./road-facts.ts").roadFactsOf>> | null = null;
   // Only a missing file means that there is nothing to know. Anything else may work next time.
   const readStreets = async () => { const [{ roadFactsOf }, r] = await Promise.all([import("./road-facts.ts"), fetch(`${files}/road-facts.json`, { signal: life.signal })]); if (!r.ok && r.status !== 404) throw new Error(`road-facts.json could not be loaded (${r.status}).`); return roadFactsOf(r.ok ? await r.json() : null, data); };
@@ -307,12 +308,24 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     return solidsOf({ ...data, ...listed(rows) }, city.ground, all, all ? { flat: rows.b, ordinary } : undefined);
   };
   const blocks = blocksOf(place.landmarks, flat), known: Solid[] = [...blocks];
+  const found = new Map<string, { upTo: number; list: Solid[] }>();
   let counted = 0, every: Solid[] | null = null;
   /** What can be tapped so far. Worked out when someone taps. */
   const solids = () => {
     while (counted < here.length) known.push(...solidIn(here[counted++]));
     return streaming ? [...blocks, ...Array.from(held.values()).flatMap((square) => (square.solids ??= solidIn(square.rows)))] : known;
   };
+  /** What can be tapped of a few buildings, without working out all others. A pin on every landmark once froze London for most of a second on a slow phone. */
+  const solidsOfThese = (ids: Set<string>) => {
+    if (streaming || !ids.size) return ids.size ? solids().filter((s) => ids.has(s.id)) : [];
+    const key = [...ids].join(), own = found.get(key) ?? { upTo: 0, list: blocks.filter((s) => ids.has(s.id)) };
+    while (own.upTo < here.length) own.list.push(...solidIn(only(here[own.upTo++], ids)).filter((s) => ids.has(s.id)));
+    found.set(key, own);
+    return own.list;
+  };
+  let readying = false;
+  /** Works out the other buildings a square at a time, so the first tap finds them ready. */
+  const readySolids = async () => { if (readying) return; readying = true; while (!gone() && counted < here.length) { known.push(...solidIn(here[counted++])); await breath(); } readying = false; };
   /** Street taps need unnamed walls too. Only a whole map can keep the same walls forever. */
   const walls = streaming ? mapWalls : () => (every ??= here.flatMap((rows) => solidIn(rows, true)));
   let wallVersion = 0;
@@ -562,6 +575,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const pins = new Map<string, Tag>();
   /** Puts a pin over each stop of the tour. A peak or a waterfall already has its name on the map, so its number joins that. */
   const pinTour = () => {
+    const theirs = solidsOfThese(new Set(marks.filter((m) => !parkSights[m.id]).map((m) => m.id)));
     marks.forEach((m, i) => {
       let tag = pins.get(m.id);
       const s = parkSights[m.id], said = `${i + 1}. ${m.name}`;
@@ -575,7 +589,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         Object.assign(tag.node.style, { pointerEvents: "none", borderRadius: "999px", padding: "0", minWidth: "30px", height: "30px", font: "700 15px/30px system-ui,sans-serif", textAlign: "center", border: "2px solid #fff", boxSizing: "content-box" });
         pins.set(m.id, tag);
       }
-      const mine = s ? [] : solids().filter((o) => o.id === m.id);
+      const mine = s ? [] : theirs.filter((o) => o.id === m.id);
       // A bridge's towers stand far from its middle, so only the part under the pin counts.
       const here = mine.filter((o) => holds(o.ring, tag!.at.x, -tag!.at.z)), under = m.shape && here.length ? here : mine;
       if (mine.length) {
@@ -594,10 +608,12 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       tag.ring?.cancel();
       tag.ring = calls ? tag.node.animate(still ? [{ boxShadow: "0 0 0 5px rgba(243,197,107,.75)" }, { boxShadow: "0 0 0 5px rgba(243,197,107,.75)" }] : [{ boxShadow: "0 0 0 0 rgba(243,197,107,.95)" }, { boxShadow: "0 0 0 20px rgba(243,197,107,0)" }], { duration: 1300, iterations: Infinity, easing: "ease-out" }) : undefined;
     });
+    // People tap the map where there is a tour, so the other buildings get ready too once all squares are here.
+    if (marks.length && coming && !coming.busy()) void readySolids();
   };
   const businessTags = new Map<Business, Tag>();
   const nameBusinesses = () => {
-    const all = edits.businesses.some((b) => b.building) ? solids() : [];
+    const all = solidsOfThese(new Set(edits.businesses.flatMap((b) => b.building ?? [])));
     for (const b of edits.businesses) {
       const [x, y] = flat(b.at), host = b.building ? all.filter((s) => s.id === b.building) : [], ground = city.ground(x / 2, -y / 2);
       const high = host.length ? Math.min(ground + 14, Math.max(...host.map((s) => s.high)) + 3) : ground + 6;
@@ -1572,7 +1588,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         const own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
         select(null);
         const high = stop && approach(stop);
-        const version = wallVersion, next = await explorer({ furniture, fonts: `${base}/../viewer/`, signs, tunnels: data.hills?.tunnels, pits: data.hills?.pits, city, renderer, solids: streaming ? [] : walls(), useOf: (b) => facts[b]?.use, landmarks, street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], floors: data.floors, deckPaths: data.deckPaths, green: data.green, roads: data.roads, reach: place.reach, highest: highestOf(data.hills), left: drivesLeft(place.id), urban: place.kind === "city", id: place.id, roadFacts, shops: shopsLoaded(), postboxes: place.postboxes ? (postboxes ??= get<BoxFile | null>("postboxes.json", null).catch(() => null)) : undefined, gardens: place.gardens ? (gardens ??= get<GardenFile | null>("gardens.json", null).catch(() => null)) : undefined, spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, where && spot ? { x: Math.max(-place.reach, Math.min(place.reach, spot[0] / 2)), z: Math.max(-place.reach, Math.min(place.reach, -spot[1] / 2)), facing: where.facing, exact: true, high: where.y - zeroOf(data.hills, place), hold: true } : high ? { ...high, exact: true } : spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
+        const version = wallVersion, next = await explorer({ mappedSidewalks: place.mappedSidewalks, fineGround: !!data.hills?.fine, furniture, fonts: `${base}/../viewer/`, signs, tunnels: data.hills?.tunnels, pits: data.hills?.pits, city, renderer, solids: streaming ? [] : walls(), useOf: (b) => facts[b]?.use, landmarks, street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], floors: data.floors, deckPaths: data.deckPaths, green: data.green, roads: data.roads, reach: place.reach, highest: highestOf(data.hills), left: drivesLeft(place.id), urban: place.kind === "city", id: place.id, roadFacts, shops: shopsLoaded(), postboxes: place.postboxes ? (postboxes ??= get<BoxFile | null>("postboxes.json", null).catch(() => null)) : undefined, gardens: place.gardens ? (gardens ??= get<GardenFile | null>("gardens.json", null).catch(() => null)) : undefined, spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, where && spot ? { x: Math.max(-place.reach, Math.min(place.reach, spot[0] / 2)), z: Math.max(-place.reach, Math.min(place.reach, -spot[1] / 2)), facing: where.facing, exact: true, high: where.y - zeroOf(data.hills, place), hold: true } : high ? { ...high, exact: true } : spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
         if (cancelled()) { next?.leave(); return null; }
         if (!next) return null;
         person = next;

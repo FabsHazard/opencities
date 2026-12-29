@@ -3,6 +3,7 @@
 //   SLOW=1 node site/scripts/speed.mjs fr/paris         and on a phone connection, 9 megabits a second
 //   DESKTOP=1 node site/scripts/speed.mjs fr/paris      as this computer
 //   FIRST=1 node site/scripts/speed.mjs fr/paris        as someone's first visit, when the graphics chip knows none of the shaders yet
+//   TOUR=1 node site/scripts/speed.mjs fr/paris        with a pin on each landmark, as the site itself has them
 //   SIZES=out.json node site/scripts/speed.mjs fr/paris  writes only the numbers to a file, on a computer without a graphics card. sizes.mjs uses it
 // One page at a time, so the numbers are fair. Compare two versions on the same computer, never two computers.
 import { existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -51,13 +52,13 @@ for (const place of process.argv.slice(2)) {
   await page.goto(`${site}/places/index.json`);
   if (process.env.SLOW) await wire.send("Network.emulateNetworkConditions", { offline: false, latency: 85, downloadThroughput: 9e6 / 8, uploadThroughput: 1.5e6 / 8 });
   if (!desktop) await wire.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  await page.evaluate(async (place) => {
+  await page.evaluate(async ([place, tour]) => {
     document.body.innerHTML = '<div id="city" style="position:fixed;inset:0"></div>';
     const { mountCity } = await import("/opencities.js"), m = window.measured;
     m.from = performance.now();
-    await new Promise((done, fail) => mountCity("#city", { place, base: "/places", onReady: (c) => { m.city = c; done(); }, onError: fail }));
+    await new Promise((done, fail) => mountCity("#city", { place, base: "/places", onReady: (c) => { m.city = c; done(); if (tour) c.tour(c.place.landmarks ?? []); }, onError: fail }));
     m.ready = performance.now() - m.from;
-  }, place);
+  }, [place, Boolean(process.env.TOUR)]);
   const opening = bytes;
   const r = await page.evaluate(async () => {
     const m = window.measured, wait = (ms) => new Promise((r) => setTimeout(r, ms));
