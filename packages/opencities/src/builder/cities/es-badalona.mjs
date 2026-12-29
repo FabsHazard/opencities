@@ -19,7 +19,7 @@ function roadSurvey(p, low) {
 }
 
 export default {
-  box: [41.4275, 2.19, 41.51, 2.3], ground: scan.ground, whole: true, step: 16, hilly: true, roofs: scan.roofs, bridges: scan.decks, roadSurvey,
+  box: [41.4275, 2.19, 41.51, 2.3], ground: scan.ground, whole: true, step: 24, hilly: true, roofs: scan.roofs, bridges: scan.decks, roadSurvey,
   groundSource: { ...ICGC, used: "Bare ground, and heights, shapes and colors of roofs" },
   source: { ...ICGC, used: "Bare ground, and heights, shapes and colors of roofs" },
   // The map calls the Palau Olímpic a stadium and doesn't mention its roof.
