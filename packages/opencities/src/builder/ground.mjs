@@ -24,6 +24,7 @@ import { DUTCH_PHOTO } from "./netherlands.mjs";
 import { PRAGUE_PHOTO } from "./prague.mjs";
 import { VIENNA_PHOTO } from "./austria.mjs";
 import { HESSEN_PHOTO } from "./hessen.mjs";
+import { FLORENCE_PHOTO } from "./florence.mjs";
 import { HOLSTEIN_PHOTO } from "./schleswigholstein.mjs";
 import { TURKU_PHOTO } from "./turku.mjs";
 
@@ -262,6 +263,8 @@ export const PHOTOS = {
   munich: MUNICH_PHOTO,
   // Only Vienna's own.
   at: VIENNA_PHOTO,
+  // Only around Florence, from the summer in which the city was scanned.
+  florence: FLORENCE_PHOTO,
   // Only Prague's own.
   cz: PRAGUE_PHOTO,
   // Only around Wedel, near Hamburg.
