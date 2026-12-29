@@ -144,86 +144,11 @@
     "rise": -0.05
   },
   "landmarks": [
-    {
-      "id": "w158211313",
-      "name": "Lapporten",
-      "wikidata": "Q734943",
-      "shape": [
-        {
-          "ends": [
-            [
-              68.281,
-              18.958
-            ],
-            [
-              68.258,
-              19.005
-            ]
-          ],
-          "width": 300,
-          "low": 560,
-          "high": 760
-        },
-        {
-          "ends": [
-            [
-              68.28263,
-              18.96381
-            ],
-            [
-              68.25963,
-              19.01081
-            ]
-          ],
-          "width": 300,
-          "low": 560,
-          "high": 760
-        },
-        {
-          "ends": [
-            [
-              68.27937,
-              18.95219
-            ],
-            [
-              68.25637,
-              18.99919
-            ]
-          ],
-          "width": 300,
-          "low": 560,
-          "high": 760
-        }
-      ],
-      "names": {
-        "es": "Lapporten",
-        "fr": "Lapporten",
-        "de": "Lapporten",
-        "pt": "Lapporten",
-        "fi": "Lapporten"
-      }
-    },
-    {
-      "id": "w150291452",
-      "name": "Abisko Tourist Station"
-    },
-    {
-      "id": "w150243079",
-      "name": "Aurora Sky Station"
-    },
-    {
-      "id": "n510337249",
-      "name": "Nuolja",
-      "names": {
-        "fr": "Nuolja",
-        "de": "Nuolja"
-      }
-    },
-    {
-      "id": "n26864923",
-      "name": "Tjåmuhas",
-      "names": {}
-    }
+    {"id":"w158211313","name":"Lapporten","wikidata":"Q734943","shape":[{"ends":[[68.281,18.958],[68.258,19.005]],"width":300,"low":560,"high":760},{"ends":[[68.28263,18.96381],[68.25963,19.01081]],"width":300,"low":560,"high":760},{"ends":[[68.27937,18.95219],[68.25637,18.99919]],"width":300,"low":560,"high":760}],"names":{"es":"Lapporten","fr":"Lapporten","de":"Lapporten","pt":"Lapporten","fi":"Lapporten"}},
+    {"id":"w150291452","name":"Abisko Tourist Station"},
+    {"id":"w150243079","name":"Aurora Sky Station"},
+    {"id":"n510337249","name":"Nuolja","names":{"fr":"Nuolja","de":"Nuolja"}},
+    {"id":"n26864923","name":"Tjåmuhas","names":{}}
   ],
   "sources": [
     {
