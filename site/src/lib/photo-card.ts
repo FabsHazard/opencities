@@ -1,5 +1,5 @@
 /** A photo from photo mode as a postcard: a paper frame, a greeting, a stamp and a postmark. It is drawn in the browser, and nothing is sent anywhere. */
-const PAPER = "#faf7f0", PEN = "#16140f", INK = "#143a6b";
+const PAPER = "#faf7f0", PEN = "#16140f", INK = "#143a6b", ADDRESS = "opencities.dev";
 
 const load = (src: string) => new Promise<HTMLImageElement | null>((done) => { const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = src; });
 
@@ -52,9 +52,12 @@ export async function postcard(photo: Blob, { greeting, day, font }: { greeting:
   }
   c.restore();
 
-  // The greeting shrinks until it fits beside the logo.
-  const middle = l.height - foot / 2, size = foot * 0.56, room = l.width - edge * 3 - size;
-  if (logo) c.drawImage(logo, l.width - edge - size, middle - size / 2, size, size);
+  // Our address stands below the logo, so that whoever gets only the picture still finds us. The greeting shrinks until it fits beside them.
+  const middle = l.height - foot / 2, size = foot * 0.46, right = l.width - edge, small = u * 1.75;
+  c.fillStyle = PEN; c.textBaseline = "alphabetic"; c.textAlign = "right"; c.font = `500 ${small}px system-ui,sans-serif`;
+  const top = middle - (size + small * 1.25) / 2, room = right - Math.max(size, c.measureText(ADDRESS).width) - edge * 2;
+  if (logo) c.drawImage(logo, right - size, top, size, size);
+  c.fillText(ADDRESS, right, top + size + small * 1.2);
   c.fillStyle = PEN; c.textBaseline = "middle"; c.textAlign = "left";
   let big = u * 5.6;
   for (c.font = `${big}px ${font}`; c.measureText(greeting).width > room && big > u * 2; c.font = `${big}px ${font}`) big *= 0.95;
