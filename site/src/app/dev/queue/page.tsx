@@ -17,6 +17,7 @@ export default async function Queue() {
         <h1 className="text-[clamp(2.25rem,5vw,3.5rem)] leading-none"><T k="dev.queue" /></h1>
         <p className="max-w-3xl"><T k="dev.queue.about" /></p>
         <Other to="metrics" />
+        <Other to="decisions" />
         {q ? <QueueView q={q} /> : <Down k={process.env.GITHUB_TOKEN ? "dev.down" : "dev.token"} />}
         <Footer />
       </main>
