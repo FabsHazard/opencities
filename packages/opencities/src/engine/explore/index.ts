@@ -39,7 +39,7 @@ import { leavesOf } from "./leaves.ts";
 import { streetFrame } from "../prepare.ts";
 import { armsOf, mappedSidewalk, streetsOf } from "./streets.ts";
 import { takesTrim, trimOf } from "./trim.ts";
-import { homesOf } from "./homes.ts";
+import type { homesOf } from "./homes.ts";
 import { PACE, type Roam, strideOf } from "./headset.ts";
 import { backOf, EYES, pulled, type Spin, spinFrom, tilted, turned, type View } from "./views.ts";
 
@@ -320,7 +320,11 @@ export async function explorer({ mappedSidewalks, fineGround, furniture, fonts, 
   // Traffic follows the same lights that people see.
   city.obey({ stops: streetsNow.map((_, i) => (met.has(i) && !city.country ? stopsOf(met.get(i)!, long.get(i)!) : [])), round: posts.round, who });
   const trim = trimOf(city.scene, walls, net, city.look, surface, city.closeUp.small);
-  const homes = homesOf(city.scene, walls, net, city.look, surface, city.closeUp.small, city.look.homes?.town ? spot(city.look.homes.town.at) : null);
+  let homes: ReturnType<typeof homesOf> = null;
+  // Only a place whose style asks for them loads the code.
+  if (city.look.homes || city.look.street?.awnings) void import("./homes.ts").then(({ homesOf }) => {
+    if (!closed()) homes = homesOf(city.scene, walls, net, city.look, surface, city.closeUp.small, city.look.homes?.town ? spot(city.look.homes.town.at) : null);
+  }).catch((e) => { if (!closed()) console.warn("Small houses:", e); });
   let shops: ReturnType<typeof shopsOf> | null = null, plates: ReturnType<typeof platesOf> | null = null, lens: THREE.PerspectiveCamera | null = null;
   // Signs go up when the list arrives. Without it, the streets work as before.
   const plated = PLATED[id];

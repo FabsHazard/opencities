@@ -301,7 +301,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const landmarks = new Set(place.landmarks?.flatMap((l) => [l.id, ...(l.also ?? [])]));
   const solidIn = (rows: Rows, all = false) => {
     const ordinary = (id: string | 0) => !id || (!landmarks.has(id) && !edits.buildings[id] && rows.k?.[id] !== 3);
-    return solidsOf({ ...data, ...listed(rows) }, city.ground, all, all ? { flat: rows.b, ordinary } : undefined);
+    return solidsOf({ ...data, ...listed(rows) }, city.ground, all, all ? { flat: rows.b, ordinary, houses: Boolean(city.look.homes) } : undefined);
   };
   const blocks = blocksOf(place.landmarks, flat), known: Solid[] = [...blocks];
   const found = new Map<string, { upTo: number; list: Solid[] }>();

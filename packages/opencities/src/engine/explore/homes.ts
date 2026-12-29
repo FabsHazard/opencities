@@ -115,11 +115,11 @@ export function dressOf(s: Solid, world: World, roads: Roads, look: Look, town: 
       for (const y of [low + 0.12, mid, high - 0.12]) put(fine, w, [u, y, 0.13, half * 2, 0.035, 0.035, iron]);
     }
     if (!main || joined) continue;
-    // What stands in front of a house stops well short of where people walk.
-    const width = roads.near(w.x, w.z, 40), main9 = [...width].some((p) => p.width >= 9 && roads.away(p, w.x, w.z) - p.width / 2 < w.room + 0.1);
-    const pavement = sidewalkWidth(main9 ? 9 : 0), yard = Math.min(4.2, w.room - pavement - 0.4), clear = (d: number) => [-0.4, 0, 0.4].every((t) => {
+    // What stands in front of a house leaves the whole sidewalk of every street around it free, also of a wider one at the corner.
+    const beyond = (x: number, z: number) => [...roads.near(x, z, 40)].reduce((least, p) => Math.min(least, roads.away(p, x, z) - p.width / 2 - sidewalkWidth(p.width)), 40);
+    const yard = Math.min(4.2, beyond(w.x, w.z) - 0.4), clear = (d: number) => [-0.5, -0.25, 0, 0.25, 0.5].every((t) => {
       const x = w.x + w.nz * w.long * t + w.nx * d, z = w.z - w.nx * w.long * t + w.nz * d;
-      return roads.edge(x, z) >= pavement && Math.abs(world.ground(x, z) - ground) < 0.35 && !world.near(x, z, 1).some((o) => o !== s && holds(o.ring, x, -z));
+      return beyond(x, z) >= 0.15 && Math.abs(world.ground(x, z) - ground) < 0.35 && !world.near(x, z, 1).some((o) => o !== s && holds(o.ring, x, -z));
     });
     if (yard >= 1.7 && roll(39) < share.porches && clear(1.7)) {
       const y = foot + Math.min(2.75, tall - 0.3), pw = Math.max(3, w.long * (0.55 + 0.4 * roll(40))), u = (roll(41) - 0.5) * (w.long - Math.min(w.long, pw));
@@ -173,11 +173,11 @@ export function stripOf(sign: Sign, others: readonly Sign[]): [from: number, to:
 }
 
 /**
- * Small houses up close, in a place whose style asks for them with `homes`: a coping along the roof, a painted foot, a metal door, a car gate, iron over the windows, a water tank, a porch and a front fence.
+ * The painted strips behind shop signs, in a place whose style has `awnings`, and small houses up close, where it has `homes`: a coping along the roof, a painted foot, a metal door, a car gate, iron over the windows, a water tank, a porch and a front fence.
  * They are typical of the place, not a record of one house. Like the trim, they never stop anyone, and nothing here is made until someone walks.
  */
 export function homesOf(scene: THREE.Scene, world: World, roads: Roads, look: Look, uniforms: Record<string, THREE.IUniform>, small: boolean, town: readonly [x: number, z: number] | null) {
-  if (!look.homes) return null;
+  if (!look.homes && !look.street?.awnings) return null;
   const limit = small ? 1400 : 5200, tanksMost = small ? 40 : 120, material = new THREE.ShaderMaterial({ vertexShader: trimVertex, fragmentShader: trimFragment, uniforms });
   const boxes = new THREE.InstancedMesh(new THREE.BoxGeometry(), material, limit);
   // A ribbed plastic tank with a round shoulder and a lid.
@@ -220,7 +220,7 @@ export function homesOf(scene: THREE.Scene, world: World, roads: Roads, look: Lo
         px = x; pz = z; before = contact;
         if (revision !== signs) { signs = revision; taken = new Set(shops!.up().map((s) => s.wall)); }
         const far = new Map<Solid, number>();
-        for (const s of world.near(x, z, FADE)) if (!taken.has(s) && takesHome(s)) far.set(s, Math.hypot(Math.max(s.box.min.x - x, 0, x - s.box.max.x), Math.max(s.box.min.z - z, 0, z - s.box.max.z)));
+        if (look.homes) for (const s of world.near(x, z, FADE)) if (!taken.has(s) && takesHome(s)) far.set(s, Math.hypot(Math.max(s.box.min.x - x, 0, x - s.box.max.x), Math.max(s.box.min.z - z, 0, z - s.box.max.z)));
         wanted = [...far.keys()].filter((s) => far.get(s)! < FADE).sort((a, b) => far.get(a)! - far.get(b)!);
         next = 0; boxes.count = 0; tanks.count = 0;
         const up = shops?.up() ?? [];

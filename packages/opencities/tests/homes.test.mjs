@@ -12,15 +12,15 @@ import { STYLES } from "../src/engine/styles.ts";
 import { checkStyle } from "../src/look.mjs";
 
 const palette = {"walls": ["#eee8da", "#e3d6bc", "#d9c3a0", "#f3efe6", "#cf9f7c", "#d6b36f", "#c4917f", "#d8c9b6", "#dcb6a4", "#b9c7c8", "#c9b8a4"], "roofs": ["#c9c4b8", "#b4aea2", "#dcd8ce", "#ebe8e0"], "ground": "#a8a196", "road": "#68676a", "green": "#5f8145", "wild": "#6b7f4a", "glass": 0.25};
-/** A city of small houses with a town of its own on the map, as Culiacán has. */
-const culiacan = { about: "A test", ...palette, front: {"bay": 3.4, "inset": 0.3, "sill": 0.32, "frame": 0.1, "brick": 2.6}, ...{"homes": {"bars": 0.8, "gates": 0.55, "tanks": 0.5, "porches": 0.2, "fences": 0.35, "coping": ["#a9583f", "#f1ece1", "#c9b28c", "#8c8f8d"], "iron": ["#f0efea", "#2f3234", "#5b4032", "#2f3234"], "doors": ["#e9e7e0", "#4a3428", "#33373a", "#7a2f27", "#8b8f90"], "tankColors": ["#2c2d2f", "#c9b48f", "#2c2d2f"], "town": {"at": [24.777, -107.5085], "reach": 1300, "bars": 0.75, "gates": 0.3, "tanks": 0.6, "porches": 0.6, "fences": 0.6}}, "street": {"curb": "#d9a62e", "median": "#64834a", "twinLamps": true, "awnings": ["#e2b32c", "#2b66a8", "#b8322b", "#e07a2c", "#2f7f56", "#f1ede4", "#9c2f5f"]}} };
+/** A city of small houses, with a smaller town on the same map. */
+const dressed = { about: "A test", ...palette, front: {"bay": 3.4, "inset": 0.3, "sill": 0.32, "frame": 0.1, "brick": 2.6}, "homes": {"bars": 0.8, "gates": 0.55, "tanks": 0.5, "porches": 0.2, "fences": 0.35, "coping": ["#a9583f", "#f1ece1", "#c9b28c", "#8c8f8d"], "iron": ["#f0efea", "#2f3234", "#5b4032", "#2f3234"], "doors": ["#e9e7e0", "#4a3428", "#33373a", "#7a2f27", "#8b8f90"], "tankColors": ["#2c2d2f", "#c9b48f", "#2c2d2f"], "town": {"at": [10.05, 20.05], "reach": 1300, "bars": 0.75, "gates": 0.3, "tanks": 0.6, "porches": 0.6, "fences": 0.6}}, "street": {"curb": "#d9a62e", "median": "#64834a", "twinLamps": true, "awnings": ["#e2b32c", "#2b66a8", "#b8322b", "#e07a2c", "#2f7f56", "#f1ede4", "#9c2f5f"]} };
 const all = { bars: 1, gates: 1, tanks: 1, porches: 1, fences: 1 }, none = { bars: 0, gates: 0, tanks: 0, porches: 0, fences: 0 };
-const styled = (shares) => ({ ...culiacan, homes: { ...culiacan.homes, town: undefined, ...shares } });
+const styled = (shares) => ({ ...dressed, homes: { ...dressed.homes, town: undefined, ...shares } });
 const ground = () => 0, road = roadsOf([[6, -200, -40, 200, -40]]);
 /** Houses without a map id, as small ones from open outlines are. Coordinates are in half meters. */
 function houses(rings, height = 4) {
   const rows = rings.map((ring) => [0, height * 2, ...ring]);
-  return solidsOf({ buildings: rows, joinedFrom: 0 }, ground, true, { flat: rows.map((r, i) => [i + 1, ...r]), ordinary: () => true });
+  return solidsOf({ buildings: rows, joinedFrom: 0 }, ground, true, { flat: rows.map((r, i) => [i + 1, ...r]), ordinary: () => true, houses: true });
 }
 const one = [0, 0, 24, 0, 24, 20, 0, 20];
 function walk(walls, look, small = false, shops = null, roads = road) {
@@ -35,6 +35,18 @@ test("a place without homes gets nothing at all", () => {
   const { scene, homes } = walk(houses([one]), STYLES.city);
   assert.equal(homes, null);
   assert.equal(scene.children.length, 0);
+});
+
+test("a place without homes keeps no rows of its joined houses", () => {
+  const rows = [[0, 8, ...one]], street = { flat: [[1, ...rows[0]]], ordinary: () => true };
+  const [wall] = solidsOf({ buildings: rows, joinedFrom: 0 }, ground, true, street);
+  assert.ok(!("house" in wall));
+});
+
+test("a place can have painted strips behind its signs without dressing its houses", () => {
+  const walls = houses([[0, 0, 40, 0, 40, 20, 0, 20], [60, 0, 84, 0, 84, 20, 60, 20]], 6), sign = { shop: { id: "n1" }, wall: walls[0], x: 10, y: 4.1, z: 0, nx: 0, nz: 1, wide: 4 };
+  const { boxes, tanks } = walk(walls, { ...dressed, homes: undefined }, false, { revision: () => 1, up: () => [sign] });
+  assert.deepEqual([boxes.count, tanks.count], [1, 0]);
 });
 
 test("only small ordinary houses are dressed, and joined blocks may be larger", () => {
@@ -93,7 +105,7 @@ test("the batch never overflows on a phone", () => {
 });
 
 test("a town on the same map has its own shares", () => {
-  const homes = { ...culiacan.homes };
+  const homes = { ...dressed.homes };
   assert.equal(sharesAt(homes, [0, 0], 100, 100), homes.town);
   assert.equal(sharesAt(homes, [0, 0], homes.town.reach + 1, 0), homes);
   assert.equal(sharesAt(homes, null, 0, 0), homes);
@@ -144,10 +156,19 @@ test("a fence leaves the whole sidewalk free on a small and on a main street", (
   }
 });
 
+test("a fence at a corner leaves the wider sidewalk of the side street free too", () => {
+  // The front street is 7 m away and small. The side street is 14 m wide, 6.6 m from the house, and its sidewalk is 7 m.
+  const roads = roadsOf([[6, -200, -20, 200, -20], [14, 51.2, -200, 51.2, 200]]);
+  const yard = bounds(walk(houses([one]), styled(all), false, null, roads).boxes).filter((b) => b.max.z > 1);
+  assert.ok(yard.every((b) => b.max.x <= 25.6 - 7 - sidewalkWidth(14)));
+  const alone = bounds(walk(houses([one]), styled(all), false, null, roadsOf([[6, -200, -20, 200, -20]])).boxes);
+  assert.ok(alone.some((b) => b.max.z > 1), "without the side street there is room");
+});
+
 test("the checks name what is wrong with homes and streets", () => {
-  assert.deepEqual(checkStyle({ ...culiacan }), []);
-  assert.match(checkStyle({ ...culiacan, homes: { ...culiacan.homes, bars: 2 } }).join(), /homes: "bars" must be a number from 0 to 1/);
-  assert.match(checkStyle({ ...culiacan, homes: { ...culiacan.homes, town: { ...culiacan.homes.town, at: [200, 0] } } }).join(), /homes, town: "at"/);
-  assert.match(checkStyle({ ...culiacan, homes: 1 }).join(), /"homes" must be an object/);
-  assert.match(checkStyle({ ...culiacan, street: { curb: "yellow", lamps: 1 } }).join(), /street: "curb" must be a color.*street: has "lamps"/);
+  assert.deepEqual(checkStyle({ ...dressed }), []);
+  assert.match(checkStyle({ ...dressed, homes: { ...dressed.homes, bars: 2 } }).join(), /homes: "bars" must be a number from 0 to 1/);
+  assert.match(checkStyle({ ...dressed, homes: { ...dressed.homes, town: { ...dressed.homes.town, at: [200, 0] } } }).join(), /homes, town: "at"/);
+  assert.match(checkStyle({ ...dressed, homes: 1 }).join(), /"homes" must be an object/);
+  assert.match(checkStyle({ ...dressed, street: { curb: "yellow", lamps: 1 } }).join(), /street: "curb" must be a color.*street: has "lamps"/);
 });
