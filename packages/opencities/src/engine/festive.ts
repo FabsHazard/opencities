@@ -127,7 +127,7 @@ type Shared = Record<"uFestive" | "uFar" | "uTime" | "uScale", THREE.IUniform<nu
 
 /** `squares` gives what stands on each square of the map, and `posts` the street lamps: east, up, south and the street's width. */
 export function festive(plan: Christmas, center: readonly [number, number], ground: Ground, shared: Shared, city: { squares: () => Iterable<Rows>; posts: readonly (readonly [number, number, number, number])[]; roads: readonly number[][]; small: boolean }) {
-  const group = new THREE.Group(), own: { dispose(): void }[] = [], view = { value: new THREE.Vector2(1, 1) }, lens = bloom();
+  const group = new THREE.Group(), own: { dispose(): void }[] = [], view = { value: new THREE.Vector2(1, 1) }, lens = bloom(true);
   group.visible = false;
   // One row of colors for each kind.
   const hues = new Uint8Array(NAMES.length * ROWS * 4);

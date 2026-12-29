@@ -16,7 +16,7 @@ const VIEWER = [
   /^packages\/opencities\/package\.json$/,
   /^package(-lock)?\.json$/,
   /^site\/package\.json$/,
-  /^site\/scripts\/(prepare|scenery|shared-decks)\.mjs$/,
+  /^site\/scripts\/(kept|place|prepare|scenery|shared-decks)\.mjs$/,
   /^site\/public\/drive\//,
 ];
 const TYPES = new Set([".bin", ".jpg", ".js", ".json", ".webp", ".woff2"]);

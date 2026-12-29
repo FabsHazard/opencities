@@ -46,7 +46,10 @@ export async function joinsAs(cwd, base, number) {
   return { sha, changed: r.ok && SHA.test(tree) ? await changes(cwd, base, tree) : null };
 }
 
-/** Why what a pull request really changes isn't what the rules looked at, or null: only ordinary files that GitHub lists for it. One that a person `cleared` may also delete files, or make them programs, because they looked. A pull request that takes a change `back` may only delete one, because taking back a merge that added a file deletes it. */
+/** Why what a pull request really changes isn't what the rules looked at, or null: only ordinary files that GitHub lists for it. One that a person `cleared` may also delete files, or make them programs, because they looked. A pull request that takes a change `back` may only delete one, because taking back a merge that added a file deletes it.
+ *  @param {{ mode: string, path: string }[]} changed
+ *  @param {string[]} files
+ *  @param {string | false} [how] */
 export function odd(changed, files, how = false) {
   const plain = how === "cleared" ? /^(100644|100755|000000)$/ : how === "back" ? /^(100644|000000)$/ : /^100644$/, c = changed.find((x) => !plain.test(x.mode) || !files.includes(x.path));
   return c ? `it would also change ${c.path}, which isn't among its files` : null;
@@ -56,9 +59,32 @@ export async function alsoChanged(cwd, from, to, changed) {
   const there = new Set((await changes(cwd, from, to)).map((c) => c.path));
   return changed.find((c) => there.has(c.path))?.path;
 }
-/** The first of these files that anything on main ever changed and this version doesn't have, if any, even when it was taken back since. Its checks could have run in between. */
+/** The first of these files that main ever held in another way since this version left it, if any, even when it was taken back since. Its checks could have run in between.
+ *  Main only ever moves forward, so everything it held since then comes after the point where the two parted. Each version after that point is compared with it, whatever way it was made. So a branch
+ *  that took in the newest main and then landed doesn't count for what it took in, and neither parents, conflicts nor git's own reading of the history can hide anything. A step on a branch that never
+ *  was main by itself counts too when it came after that point: that asks for one reading too many, never one too few. */
 export async function everChanged(cwd, sha, main, changed) {
-  for (const { path } of changed) if (await git(cwd, "--literal-pathspecs", "rev-list", "--full-history", "-n", "1", `${sha}..${main}`, "--", path)) return path;
+  const all = [...new Set(changed.map((c) => c.path))], lots = [];
+  if (all.some((f) => f.includes("\ufffd"))) throw new Error("A file has a name that isn't text.");
+  // A person may clear a pull request with thousands of files, more than one command can take.
+  let room = 0;
+  for (const f of all) { const size = Buffer.byteLength(f) + 16; if (size > room) { lots.push([]); room = 100_000; } lots.at(-1).push(f); room -= size; }
+  for (const from of (await git(cwd, "merge-base", "--all", sha, main)).split("\n")) {
+    const was = await git(cwd, "rev-parse", "--verify", `${from}^{tree}`), trees = new Set((await git(cwd, "log", "--ancestry-path", "--format=%T", `${from}..${main}`)).split("\n").filter(Boolean));
+    if (trees.size === 0) continue;
+    const pairs = [...trees].map((t) => `${was} ${t}\n`), input = pairs.join("");
+    for (const lot of lots) {
+      // Git repeats each pair. Behind it, each file that differs has a record that starts with a colon, a zero, its name and a zero. Git leaves out a pair that it can't read and still ends well, so all must be there.
+      const said = `${await must("git", args(["--literal-pathspecs", "diff-tree", "--stdin", "-r", "-z", "--no-renames", "--raw", "--", ...lot]), { cwd, env: PLAIN, input })}\n`;
+      let at = 0, hit; const next = () => { const from = at; at = said.indexOf("\0", from) + 1; if (at === 0) throw new Error("Git's answer about main can't be read."); return said.slice(from, at - 1); };
+      for (const p of pairs) {
+        if (!said.startsWith(p, at)) throw new Error("Git didn't compare every version of main.");
+        for (at += p.length; said[at] === ":";) { next(); const name = next(); hit ??= name; }
+      }
+      if (said.slice(at).trim()) throw new Error("Git's answer about main can't be read.");
+      if (hit !== undefined) return hit;
+    }
+  }
 }
 
 /** Why a pull request that a person read on main `read`, as its mark names it, can't go on `main`, or null. `read` must name exactly one commit that `main` holds. Main mustn't have changed a file
@@ -67,7 +93,7 @@ export async function sinceRead(cwd, read, main, sha, changed = []) {
   try {
     const at = /^[0-9a-f]{12,40}$/.test(read ?? "") && main ? await run("git", args(["rev-parse", "-q", "--verify", `${read}^{commit}`]), { cwd, env: PLAIN }) : null;
     if (!at?.ok || !SHA.test(at.said) || !at.said.startsWith(read) || !(await run("git", args(["merge-base", "--is-ancestor", at.said, main]), { cwd, env: PLAIN })).ok) return "the main that someone read isn't on main";
-    const own = await changes(cwd, await git(cwd, "merge-base", at.said, sha), sha), path = await everChanged(cwd, at.said, main, [...changed, ...own]);
+    const own = await changes(cwd, await git(cwd, "merge-base", at.said, sha), sha), files = [...changed, ...own], path = await alsoChanged(cwd, at.said, main, files) ?? await everChanged(cwd, at.said, main, files);
     return path ? `main has changed ${path} since someone read it` : null;
   } catch { return "git couldn't compare it with the main that someone read"; }
 }
@@ -157,7 +183,7 @@ export function nextTrain(ready, history, now = Date.now()) {
   const last = new Map(left.map((p) => [keyOf(p), history.find((t) => t.cars.includes(keyOf(p)))]));
   const suspect = (p) => { const t = last.get(keyOf(p)); return Boolean(t && t.result !== "passed"); };
   // Those that passed but didn't land go after the ones that haven't had a train yet, so ten that keep missing it never hold up the rest.
-  const fresh = left.filter((p) => !suspect(p)).sort((a, b) => Boolean(last.get(keyOf(a))) - Boolean(last.get(keyOf(b)))), suspects = left.filter(suspect);
+  const fresh = left.filter((p) => !suspect(p)).sort((a, b) => +Boolean(last.get(keyOf(a))) - +Boolean(last.get(keyOf(b)))), suspects = left.filter(suspect);
   // They take turns, so neither waits for the other forever. The last train was a second try when one in it had gone wrong before that.
   const again = history[0]?.cars.some((k) => { const before = history.slice(1).find((t) => t.cars.includes(k)); return before && before.result !== "passed"; });
   const turn = suspects.length && (!fresh.length || (!again && suspects.some((p) => !history[0]?.cars.includes(keyOf(p)))));

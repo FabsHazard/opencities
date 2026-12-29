@@ -57,6 +57,7 @@ jobs:
     outputs:
       train: ${{ steps.train.outputs.train }}
       cars: ${{ steps.train.outputs.cars }}
+      text: ${{ steps.train.outputs.text }} # Whether it changes only text that the site never reads
     steps:
       - uses: actions/checkout@v4
         with:
@@ -89,13 +90,16 @@ jobs:
         include:
           - part: places
             minutes: 25
+            node: 22
             run: npm run check && npm run neighbors
           - part: tests
             minutes: 15
+            node: 22
             run: npm test
           - part: build
             minutes: 30
-            run: npm run build && npm run typecheck -w site
+            node: 26
+            run: MAPS_URL=https://maps.opencities.dev npm run build && npm run typecheck -w site # That address is public. It only reads the places that Vercel made
     steps:
       - uses: actions/checkout@v4
         with:
@@ -105,6 +109,7 @@ jobs:
         with:
           node-version: 22
       - name: Build the same train again
+        if: matrix.part != 'build' || needs.compose.outputs.text != 'true'
         run: |
           git clone -q --filter=blob:none --no-checkout "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/train"
           node site/scripts/run-train.mjs confirm "$RUNNER_TEMP/train"
@@ -114,17 +119,23 @@ jobs:
           TIP: ${{ fromJSON(needs.compose.outputs.train).tip }}
       # From here on, only the container touches that folder. It can't reach the runner, whose tokens could change a cache that main uses.
       - name: Install
+        if: matrix.part != 'build' || needs.compose.outputs.text != 'true'
         run: |
           echo "::stop-commands::$(openssl rand -hex 16)"
-          docker run --name train -d --user "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges -e HOME=/tmp -e CI=true -e ONLY=changed -e "BASE=$BASE" -v "$RUNNER_TEMP/train:/train" -w /train node:22 sleep infinity
+          # --init clears away programs that have stopped. Without it they count as still running, and tests that stop a browser fail.
+          docker run --name train -d --init --user "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges -e HOME=/tmp -e CI=true -e ONLY=changed -e "BASE=$BASE" -v "$RUNNER_TEMP/train:/train" -w /train "node:$NODE" sleep infinity
           docker exec train npm ci
         env:
           BASE: ${{ fromJSON(needs.compose.outputs.train).base }}
+          NODE: ${{ matrix.node }}
       - name: Check the train # train.mjs looks for this name. Whatever fails before it says nothing about the pull requests
         run: |
+          if [ "$PART" = build ] && [ "$TEXT" = true ]; then echo "Only text changed that the site never reads, so there is nothing to build."; exit 0; fi
           echo "::stop-commands::$(openssl rand -hex 16)"
           docker exec train sh -c "$RUN"
         env:
+          PART: ${{ matrix.part }}
+          TEXT: ${{ needs.compose.outputs.text }}
           RUN: ${{ matrix.run }}
   report: # What would go on main now. It has no key
     needs: [compose, check]

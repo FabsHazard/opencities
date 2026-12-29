@@ -24,8 +24,8 @@ const isTown = (r) => (TOWNS.has(r.addresstype) || /^(city|town)$/.test(r.extrat
 const people = (r) => parseInt((r.extratags?.population ?? "").replace(/[ ,.]/g, ""), 10) || null;
 const search = (q) => getJson(`https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q, format: "jsonv2", limit: "8", extratags: "1", addressdetails: "1", "accept-language": "en" })}`);
 
-/** Hong Kong, Macau and the U.S. Virgin Islands have country codes of their own, which the map leaves out. The code decides the folder, the side of the road and the name in each language. */
-const OWN = { "CN-HK": { code: "hk", country: "Hong Kong SAR, China", region: null }, "CN-MO": { code: "mo", country: "Macau SAR, China", region: null }, "US-VI": { code: "vi", country: "U.S. Virgin Islands", region: null } };
+/** Hong Kong, Macau, the U.S. Virgin Islands and the two halves of Saint Martin have country codes of their own, which the map leaves out. The code decides the folder, the side of the road and the name in each language. The island is one place, so search finds it under both of its names. */
+const OWN = { "CN-HK": { code: "hk", country: "Hong Kong SAR, China", region: null }, "CN-MO": { code: "mo", country: "Macau SAR, China", region: null }, "US-VI": { code: "vi", country: "U.S. Virgin Islands", region: null }, "FR-MF": { code: "mf", country: "Saint Martin and Sint Maarten", region: null }, "NL-SX": { code: "sx", country: "Saint Martin and Sint Maarten", region: null } };
 export const countryOf = (a) => (OWN[a["ISO3166-2-lvl3"]] ?? OWN[a["ISO3166-2-lvl4"]] ?? { code: a.country_code ?? "xx", country: a.country ?? null, region: a.state ?? a.province ?? a.region ?? null });
 
 /** A protected area of another class, such as an archaeological park, counts as a park only once a maintainer has approved it. */

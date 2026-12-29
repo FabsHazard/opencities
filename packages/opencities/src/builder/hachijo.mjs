@@ -45,14 +45,14 @@ export async function hachijoPhoto(box, size) {
 /** The width of a piece of the photo in which roofs are read, by zoom level. A pixel is about 1 m. */
 const ROOFS_AT = 17;
 
-/** Reads the color of each roof from the aerial photo: the middle one of the spots inside its outline. The answer is a list as long as `rings`, with red, green and blue from 0 to 1, or null for a roof too small to tell. */
-export async function roofColors(rings, say = () => {}) {
+/** Reads the color of each roof from the aerial photo: the middle one of the spots inside its outline. The answer is a list as long as `rings`, with red, green and blue from 0 to 1, or null for a roof too small to tell. Another photo needs its own address, haze and white. */
+export async function roofColors(rings, say = () => {}, { address = tile, veil = VEIL, white = WHITE } = {}) {
   const all = 256 * 2 ** ROOFS_AT, px = ([lon, lat]) => [((lon + 180) / 360) * all, ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * all], pieces = new Map();
   const flat = rings.map((r) => r.map(px)), boxes = flat.map(boxOf);
   for (const [a, b, c, d] of boxes) for (let x = Math.floor(a / 256); x <= Math.floor(c / 256); x++) for (let y = Math.floor(b / 256); y <= Math.floor(d / 256); y++) pieces.set(`${x}/${y}`, [x, y]);
   say(`Reading ${pieces.size} pieces of the aerial photo for the colors of the roofs...`);
   const queue = [...pieces];
-  await Promise.all(Array.from({ length: 6 }, async () => { for (let t; (t = queue.pop()); ) pieces.set(t[0], await sharp(await pieceOf(tile(ROOFS_AT, ...t[1]), { timeout: 45_000 })).toColourspace("srgb").removeAlpha().raw().toBuffer()); }));
+  await Promise.all(Array.from({ length: 6 }, async () => { for (let t; (t = queue.pop()); ) pieces.set(t[0], await sharp(await pieceOf(address(ROOFS_AT, ...t[1]), { timeout: 45_000 })).toColourspace("srgb").removeAlpha().raw().toBuffer()); }));
   const middle = (list) => list.sort((p, q) => p - q)[list.length >> 1];
   return flat.map((ring, k) => {
     const [a, b, c, d] = boxes[k], seen = [[], [], []];
@@ -61,6 +61,6 @@ export async function roofColors(rings, say = () => {}) {
       const piece = pieces.get(`${Math.floor(x / 256)}/${Math.floor(y / 256)}`), i = ((y % 256) * 256 + (x % 256)) * 3;
       for (let n = 0; n < 3; n++) seen[n].push(piece[i + n]);
     }
-    return seen[0].length < 12 ? null : seen.map((list, n) => Math.min(1, Math.max(0, (middle(list) - VEIL[n]) / (WHITE[n] - VEIL[n]))));
+    return seen[0].length < 12 ? null : seen.map((list, n) => Math.min(1, Math.max(0, (middle(list) - veil[n]) / (white[n] - veil[n]))));
   });
 }

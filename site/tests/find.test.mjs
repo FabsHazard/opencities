@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { closest, entry, find, nearPlaces, shopList, shopRows, slips } from "../src/lib/find.ts";
+import { closest, destinations, entry, find, nearPlaces, shopList, shopRows, slips } from "../src/lib/find.ts";
 
 const root = new URL("../../places/", import.meta.url), names = (dir) => readdirSync(dir).filter((f) => !f.startsWith("."));
 const places = names(root).flatMap((c) => names(new URL(`${c}/`, root)).map((p) => new URL(`${c}/${p}/`, root))).filter((d) => existsSync(new URL("place.json", d))).map((d) => JSON.parse(readFileSync(new URL("place.json", d), "utf8")));
@@ -28,6 +28,15 @@ test("places are found with a mistake, by their own names only", () => {
   const ids = (q) => nearPlaces(places, q).map((p) => p.id);
   for (const [q, id] of [["bostn", "us/boston"], ["Chigaco", "us/chicago"], ["Reykjavk", "is/reykjavik"], ["san fransisco", "us/san-francisco"], ["newyork", "us/new-york"]]) if (places.some((p) => p.id === id)) assert.equal(ids(q)[0], id, q);
   assert.deepEqual(ids("germny"), []);
+});
+test("a destination that fits comes alone, and a landmark or shop leaves room for its list", () => {
+  const listed = [["fr/paris", "Paris", "France"], ["us/brookline", "Brookline", "United States"]].map(([id, name, country]) => ({ id, name, country, region: null, kind: "city" }));
+  const look = (q) => { const { cards, exact } = destinations(listed, q); return [cards.map((p) => p.name), exact]; };
+  for (const q of ["Paris", "par", "France"]) assert.deepEqual(look(q), [["Paris"], true], q);
+  // Only a guess, so what fits as typed, such as Brooklyn Bridge, is still listed.
+  assert.deepEqual(look("Brooklyn"), [["Brookline"], false]);
+  for (const q of ["coffee", "Eiffel Tower", "Atlantis"]) assert.deepEqual(look(q), [[], false], q);
+  assert.equal(look("")[1], true);
 });
 test("scripts without spaces fit in the middle of a name", () => {
   const list = [entry("tower", ["東京タワー"])];

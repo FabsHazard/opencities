@@ -1,5 +1,5 @@
 /** Each contributed file, by its path without `places/` and `.json`, as prepare.mjs lists them. */
-export type Works = Record<string, { name: string; /** The same thing in two files, such as a building's facts and its 3D model, counts once. */ id: string; /** How much detail it has. */ size: number }>;
+export type Works = Record<string, { name: string; /** The same thing in two files, such as a building's facts and its 3D model, counts once. */ id: string; /** How much detail it has. */ size: number; /** Who made it. */ by?: string }>;
 export type Changed = { filename: string; status: string };
 type Place = { id: string; name: string };
 /** The words on one pull request's certificate, and the place it shows. */

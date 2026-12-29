@@ -6,6 +6,7 @@ import { appendFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { must, REPO, run } from "./pull-request.mjs";
 import { touch } from "./check-neighbors.mjs";
 import { ahead, api, checkOf, decide, link, look, MARK as STUCK, pages } from "./release.mjs";
@@ -20,7 +21,7 @@ export const same = (first, last) => {
   return failed(first).filter((f) => now.includes(f));
 };
 /** Signs that the machine failed rather than the code: a process that was stopped by a signal or ran out of time or memory, the network, or a runner that went away. */
-const MACHINE = /\bsignal: '|\bSIG(KILL|TERM|ABRT|SEGV|BUS|INT)\b|\bE(TIMEDOUT|NOMEM|CONNRESET|CONNREFUSED|NOTFOUND|AI_AGAIN|PIPE|NETUNREACH|NETDOWN|HOSTUNREACH)\b|fetch failed|timed out|cancelledByParent|testTimeoutFailure|out of memory|socket hang up|lost communication with the server|shutdown signal|exit code 1(3[4-9]|4[0-3])\b/i, PLAIN = ["AssertionError", "TypeError", "ReferenceError", "RangeError", "SyntaxError"];
+const MACHINE = /\bsignal: '|\bSIG(KILL|TERM|ABRT|SEGV|BUS|INT)\b|\bE(TIMEDOUT|NOMEM|CONNRESET|CONNREFUSED|NOTFOUND|AI_AGAIN|PIPE|NETUNREACH|NETDOWN|HOSTUNREACH)\b|fetch failed|timed out|cancelledByParent|testTimeoutFailure|out of memory|socket hang up|lost communication with the server|shutdown signal|exit code 1(3[4-9]|4[0-3])\b/i, CODE = /\x1b\[[0-?]*[ -/]*[@-~]/g, PLAIN = ["AssertionError", "TypeError", "ReferenceError", "RangeError", "SyntaxError"];
 /** What the details of a failed test show: true when its own code failed, with an assertion or a plain error, false when it failed only because a test inside it did, and null for anything else, such as a signal, a time limit or an error of the system. */
 const fault = (b) => {
   const key = (k) => new RegExp(`^\\s*${k}: '?([^'\\n]*)'?$`, "m").exec(b)?.[1], type = key("failureType"), name = key("name");
@@ -29,12 +30,18 @@ const fault = (b) => {
 };
 /** What a log names as broken, only from lines that show that the code failed: tests that failed an assertion or threw a plain error, the errors of `npm run check` and `npm run neighbors`, and those of the compiler. Nothing at all when anything else failed or the machine may have, so a person looks. */
 export function marks(log) {
+  // A color or a move of the cursor can hide a word or make one, so a log with them names something only when it says the same as it is, without any, and with a space for each that is no color.
+  const [found, ...others] = [log, log.replace(CODE, ""), log.replace(/\x1b\[[\d;]*m/g, "").replace(CODE, " ")].map(failures);
+  return others.every((o) => isDeepStrictEqual(o, found)) ? found : [];
+}
+function failures(log) {
   if (MACHINE.test(log)) return [];
   const all = lines(log).map((l) => l.replace(/^\d{4}-\S+Z /, "")), out = [], error = (l) => /^(?:::error::|##\[error\])(.*)$/.exec(l)?.[1];
   // Every error line counts, also one inside what a test printed, because the runner can stop in the middle of it.
   if (all.some((l) => { const e = error(l); return e !== undefined && !/^places\/[^/]+\/[^/]+: /.test(e) && !/^Process completed with exit code [12]\.?$/.test(e); })) return [];
+  let last = -1;
   for (let i = 0; i < all.length; i++) {
-    const t = /^(\s*)not ok \d+ - (.+?)(?:\s+#.*)?$/.exec(all[i]), e = error(all[i]);
+    const t = /^(\s*)not ok \d+ - (.+?)(?:\s+#.*)?$/.exec(all[i]), e = error(all[i]), had = out.length;
     if (t) {
       // A test whose details never end was cut off, so it shows nothing.
       const end = all.indexOf(`${t[1]}  ...`, i), seen = end < 0 ? null : fault(all.slice(i + 1, end).join("\n"));
@@ -46,14 +53,18 @@ export function marks(log) {
       const m = /^\s*✗ (.+)$/.exec(all[i]) ?? /^(.*(?:error TS\d+|Type error):.+)$/.exec(all[i]);
       if (m) out.push(m[1].trim());
     }
+    if (out.length > had) last = i;
   }
-  return [...new Set(out)].sort();
+  // A log that doesn't say at its end that the step ended was cut off, so what came after is unknown.
+  return all.findLastIndex((l) => /^Process completed/.test(error(l) ?? "")) > last ? [...new Set(out)].sort() : [];
 }
 /** What failed the first and the last time, only when every job ended by itself and every failed job names the same failures in its log both times. `logs` has the log of each job by its id. Anything else, like a job that ran out of time or a build that breaks without a clear error, blames nobody. */
 export function alike(first, last, logs) {
   if ([...first, ...last].some((j) => !["success", "failure", "skipped"].includes(j.conclusion))) return [];
   const sign = (jobs) => jobs.filter((j) => j.conclusion === "failure").map((j) => [j.name, marks(logs[j.id] ?? "")]), a = sign(first), b = sign(last);
   if (!a.length || a.some(([, m]) => !m.length) || JSON.stringify(a.sort()) !== JSON.stringify(b.sort())) return [];
+  // A log doesn't say which of two failed steps its lines belong to.
+  if ([...first, ...last].some((j) => j.conclusion === "failure" && j.steps.filter((s) => s.conclusion === "failure").length > 1)) return [];
   return same(first, last);
 }
 /** The checks of one version that this script asked for while it looks into the failure `first`, which has a `sha`, an `id`, an `attempt` and an `at`. A run that anybody else started, an older one, or one for another failure or an earlier attempt of it says nothing. */
@@ -205,6 +216,13 @@ export async function standing(cwd, pushes = () => api("activity?ref=refs/heads/
     return blocked;
   };
 }
+/** The log of one job. A newer `gh` refuses to print a log with codes that color it unless it is told to, and an older one doesn't know that option. A log that can't be read is an error, never an empty log. */
+export async function logOf(id) {
+  const from = ["api", `repos/${REPO}/actions/jobs/${id}/logs`], option = "--allow-escape-sequences", r = await run("gh", [...from, option]);
+  const old = !r.ok && r.out.startsWith(`unknown flag: ${option}`);
+  if (!r.ok && !old) throw new Error(`gh ${from.join(" ")}\n${r.out}`);
+  return old ? must("gh", from) : r.said;
+}
 /** What the checks on main say now, from GitHub's records alone: the newest version `good` that passed, the first failure `blocked` after it, and the next `step`, as `next` gives it. `many` says that GitHub lists too many checks of single versions to read. Each round of this job asks it, and so does a train that would take a change back while main fails. */
 export async function blame(cwd) {
   const { from, tip, list, whole } = await look(cwd);
@@ -219,7 +237,7 @@ export async function blame(cwd) {
   for (const c of checks) {
     if (!c.failed || c.attempt < 2) continue;
     const [one, two] = [await jobs(c, 1), await jobs(c, c.attempt)], logs = {};
-    for (const j of [...one, ...two]) if (j.conclusion === "failure") logs[j.id] = await must("gh", ["api", `repos/${REPO}/actions/jobs/${j.id}/logs`]);
+    for (const j of [...one, ...two]) if (j.conclusion === "failure") logs[j.id] = await logOf(j.id);
     c.again = alike(one, two, logs);
   }
   return { tip, good, blocked, step: next(path, checks) };

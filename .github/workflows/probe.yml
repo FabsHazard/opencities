@@ -58,7 +58,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26 # As in check.yml
       - run: npm ci
       - run: npm run build
       - run: npm run typecheck -w site

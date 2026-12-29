@@ -44,11 +44,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25 # Builds took 10 to 15 minutes on December 27, 2026, and grow with every place
     steps:
+      # A pull request that changes only text, such as a page in docs, has nothing to build. The job still runs and passes, because merging asks for its answer.
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+        if: github.event_name == 'pull_request'
         with:
-          node-version: 22
+          path: small
+          fetch-depth: 2
+          filter: blob:none # The names of the files are enough
+          sparse-checkout: site/scripts
+      - id: only
+        if: github.event_name == 'pull_request'
+        working-directory: small
+        run: node site/scripts/only-text.mjs HEAD^1 HEAD
+      - uses: actions/checkout@v4
+        if: steps.only.outputs.text != 'true'
+      - uses: actions/setup-node@v4
+        if: steps.only.outputs.text != 'true'
+        with:
+          node-version: 26 # The same as on Vercel, so the places that it made can be used here
           cache: npm
       - run: npm ci
+        if: steps.only.outputs.text != 'true'
       - run: npm run build
+        if: steps.only.outputs.text != 'true'
+        env: # A pull request makes only the places that it changes, and reads the others as Vercel made them. Main makes every place, so nothing hides behind a saved one
+          MAPS_URL: ${{ github.event_name == 'pull_request' && 'https://maps.opencities.dev' || '' }}
       - run: npm run typecheck -w site
+        if: steps.only.outputs.text != 'true'

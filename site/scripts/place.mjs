@@ -1,0 +1,109 @@
+// Makes one place's files for the site, from its own folder and what `prepare.mjs` hands in, and nothing else.
+// `kept.mjs` relies on that: it reuses a place's files until one of these changes. So never read anything else here, such as another place, the clock or the environment.
+// Every file that this imports is a part of every place: a change to one makes all of them again, which takes a build about 16 minutes. So never import the site's words or pages. `kept.test.mjs` checks that.
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { piecesOf } from "../../packages/opencities/src/builder/about.mjs";
+import { addSites } from "../../packages/opencities/src/builder/sites.mjs";
+import { placeLandmarks } from "../../packages/opencities/src/builder/tour.mjs";
+import { applyEdits, flatten, howKnown, withoutBuildings } from "../../packages/opencities/src/engine/data.ts";
+import { smallOnes } from "../../packages/opencities/src/engine/heavy.ts";
+import { groundOf } from "../../packages/opencities/src/engine/hills.ts";
+import { tilesOf } from "../../packages/opencities/src/engine/house-roofs.ts";
+import { planLights } from "../../packages/opencities/src/engine/open-plan.ts";
+import { pack, packRows } from "../../packages/opencities/src/engine/pack.ts";
+import { zeroOf } from "../../packages/opencities/src/engine/sea.mjs";
+import { cut } from "../../packages/opencities/src/engine/squares.ts";
+import { lookOf } from "../../packages/opencities/src/engine/styles.ts";
+import { withLook } from "../../packages/opencities/src/look.mjs";
+import { STREAMED } from "../../packages/opencities/src/streamed.mjs";
+import { sizeOf } from "../../packages/opencities/src/weight.mjs";
+import { shopList } from "../src/lib/shops.ts";
+import { shareDecks } from "./shared-decks.mjs";
+
+const json = (f) => JSON.parse(readFileSync(f, "utf8"));
+const integrity = (data) => `sha256-${createHash("sha256").update(data).digest("base64")}`;
+
+/** The files that a place adds to its own folder, by name, and what the other places and lists need to know about it.
+ *  `near` are the contributed buildings of the maps it touches, `spans` the decks it shares, and `touches` says whether another map is close. */
+export async function makePlace({ id, folder, near, spans, touches, preview, sharp, makeScenery }) {
+  const files = new Map(), place = withLook(folder, json(join(folder, "place.json")));
+  const read = (kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => json(join(folder, kind, f))) : []);
+  const edits = { buildings: Object.fromEntries(read("buildings").map((b) => [b.id, b])), businesses: read("businesses") };
+  let raw = readFileSync(join(folder, "scene.json"));
+  const facts = existsSync(join(folder, "facts.json")) ? json(join(folder, "facts.json")) : {};
+  // The older Market Street map drew underground station halls across the sidewalks.
+  const buried = id === "us/san-francisco" ? json(join(folder, "street.json")).buried.filter((key) => facts[key]?.use === "train_station") : [];
+  const original = JSON.parse(raw.toString("utf8")), data = buried.length ? withoutBuildings(original, new Set(buried)) : original;
+  // A park can have distant terrain without aerial imagery. Keep the relief
+  // but skip the missing texture in both the squares and the full scene.
+  if (data.beyond && !data.beyond.bare && !existsSync(join(folder, "beyond.webp"))) {
+    data.beyond.bare = true;
+    raw = Buffer.from(JSON.stringify(data));
+    files.set("scene.json", raw);
+  }
+  // Draw and drive on the same road in both the squares and the whole-map fallback.
+  const sites = addSites(folder, place, data, groundOf);
+  const scene = shareDecks(id, data, flatten(place.center), spans, zeroOf(data.hills, place)) || sites || buried.length ? JSON.stringify(data) : raw;
+  if (scene !== raw) files.set("scene.json", scene);
+  if (near.length) {
+    const here = new Set([...data.buildings.map((b) => b[0]), ...(data.parts ?? []).map((p) => p[9])]);
+    for (const b of near) if (here.has(b.id)) edits.buildings[b.id] ??= b;
+  }
+  files.set("edits.json", JSON.stringify(edits));
+  // The map already has their shapes in its squares, so it loads the facts alone.
+  files.set("edits-light.json", JSON.stringify({ ...edits, buildings: Object.fromEntries(Object.entries(edits.buildings).map(([k, { sections, ...b }]) => [k, b])) }));
+  // A road through a hill, or a square below the street: latitude, longitude and meters above the sea at each corner.
+  if ((place.tunnels || place.pits) && !preview) {
+    const [lat, lon] = place.center, low = zeroOf(data.hills, place), spot = ([a, b, up]) => [(b - lon) * 111320 * Math.cos(lat * Math.PI / 180), (lat - a) * 111320, ...(up === undefined ? [] : [up - low])].map((v) => Math.round(v * 1000) / 1000);
+    if (place.pits) data.hills.pits = place.pits.map(({ edge, floor }) => ({ edge: edge.map(spot), floor: floor.map((f) => f.map(spot)) }));
+    // The map's own file has them now, so the first file stays small.
+    delete place.pits;
+    if (place.tunnels) data.hills.tunnels = place.tunnels.map(({ from, to, ...rest }) => ({ from: spot(from), to: spot(to), ...rest }));
+  }
+  // The map in squares, so the first view opens before the rest arrives.
+  const stream = preview || STREAMED.has(place.id);
+  const drawn = applyEdits(data, edits, place.center);
+  const { base, spots, rows, details } = cut(drawn, place.center, tilesOf(lookOf(place)), (id) => howKnown(id, facts, edits), stream);
+  // The smallest pieces of detailed houses wait until the first view is up.
+  const later = [];
+  if (!stream) for (const [key, own] of rows) {
+    const { big, small } = smallOnes(own.p, new Set((own.x ?? []).map(([group]) => group)));
+    if (small.length) { Object.assign(own, { p: big, s: true }); later.push([`${key}-small`, JSON.stringify({ b: [], p: small, t: [] })]); }
+  }
+  const baseText = JSON.stringify(base), hash = createHash("sha256");
+  // Pages still open from before a new version read `base`. Everyone else reads the smaller copy.
+  const parts = [["base", baseText], ...(stream ? [] : [["base-packed", JSON.stringify(pack(base))]]), ...spots.flatMap((spot) => {
+    const text = JSON.stringify(rows.get(spot.key));
+    if (stream) { spot.integrity = integrity(text); return [[spot.key, text]]; }
+    // Pages still open from before a new version read the first file. The second is kept only where it is clearly smaller.
+    const less = JSON.stringify(packRows(rows.get(spot.key)));
+    if (less.length > text.length - 4000) return [[spot.key, text]];
+    spot.packed = true;
+    return [[spot.key, text], [`${spot.key}-packed`, less]];
+  // Every section of a very detailed building, for people who come close.
+  }), ...[...details].map(([id, own]) => [id, JSON.stringify(own)]), ...later];
+  for (const [name, text] of parts) hash.update(name).update(text);
+  // The folder is named after what is in it, so browsers can keep the files for good.
+  const made = hash.digest("hex").slice(0, 12);
+  for (const [name, text] of parts) files.set(`squares/${made}/${name}.json`, text);
+  // Tiny photos to look at while the real ones load.
+  if (place.photos) for (const n of ["near", "mid", "far"]) files.set(`${n}-first.webp`, await sharp(join(folder, `${n}-small.webp`)).resize(512).webp({ quality: 60 }).toBuffer());
+  // The map needs only the names and heights of a park's sights.
+  if (existsSync(join(folder, "sights.json"))) files.set("sights.json", JSON.stringify({ sights: Object.fromEntries(Object.entries(json(join(folder, "sights.json")).sights).map(([k, { kind, name, at, height, elevation, names }]) => [k, { kind, name, at, height, elevation, names }])) }));
+  // Which shops light the streets after dark, and when. Only the hours and a spot on the wall, so it is a small part of street.json.
+  const street = existsSync(join(folder, "street.json")) ? json(join(folder, "street.json")) : null, lights = street && planLights(drawn, street, place.center);
+  if (lights) files.set("hours.json", JSON.stringify(lights));
+  // On the site, trees and photos still load whole. By tiles, Philadelphia lost its distant woods and sharp ground.
+  const scenery = await makeScenery?.();
+  const squares = { made, spots, ...(!stream && { packed: true }), ...(stream && { stream, baseIntegrity: integrity(baseText), sceneIntegrity: integrity(scene), scenery }) };
+  const landmarks = placeLandmarks(place, drawn, existsSync(join(folder, "sights.json")) ? json(join(folder, "sights.json")).sights : {});
+  // Only what the search needs: roaming still reads the whole street.json.
+  if (existsSync(join(folder, "street.json"))) files.set("shops.json", JSON.stringify(shopList(json(join(folder, "street.json")).shops)));
+  files.set("place.json", JSON.stringify({ ...place, private: undefined, ...(existsSync(join(folder, "lights.json")) && { lit: true }), ...(existsSync(join(folder, "christmas.json")) && { merry: true }), ...(existsSync(join(folder, "interiors")) && { interiors: read("interiors").map(({ id, name, door, reach }) => ({ id, name, door, reach })) }), landmarks, squares, ...(existsSync(join(folder, "rails.json")) && { rails: true }), ...(existsSync(join(folder, "postboxes.json")) && { postboxes: true }), ...(existsSync(join(folder, "gardens.json")) && { gardens: true }), ...(existsSync(join(folder, "furniture.json")) && { furniture: true }), ...(existsSync(join(folder, "signs.json")) && { signs: true }), ...(lights && { clock: lights.zone }) }));
+  // The building panel downloads one small piece of what is known, and never the whole file.
+  piecesOf(folder).forEach((p, i) => files.set(`about/${i}.json`, JSON.stringify(p)));
+  // The viewer draws as many neighbors as fit into its memory limit, so it has to know their sizes before it loads them.
+  return { files, facts: { landmarks, spots: spots.length, ...(touches && { size: await sizeOf(drawn, place.center, lookOf(place), stream) }) } };
+}

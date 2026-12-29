@@ -11,25 +11,41 @@ import WORDS from "@/i18n/en.json";
 import { Copy, CopyLine, Share } from "./copy";
 import { Hours, useOpen } from "./hours";
 import { Exa, useFound } from "./more";
+import { ModelBy } from "./makers";
 import { KINDS } from "./walk";
 import { Challenge } from "./challenge";
 import { Claims, useClaims } from "./claims";
+import { StillOpen } from "./still-open";
 import { MostWanted } from "./wish";
 
 const H = ({ children }: { children: React.ReactNode }) => <h2 className="text-[2.5rem] leading-none max-sm:text-[2rem]">{children}</h2>;
 
-/** Both pages are the same: copy one prompt, paste it into your agent. */
-const Prompt = ({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) => {
+/** Copy one prompt, paste it into your agent. */
+const Prompt = ({ title, text }: { title: string; text: string }) => {
   const { t } = useText();
   return <>
     <H>{title}</H>
-    {children}
     <p className="text-lg">{t("paste")}</p>
     <Copy label={t("copy.prompt")} text={text} />
   </>;
 };
-/** Names no city unless someone searched for a missing one, so adding and improving both stay open. */
-export const ContributePanel = ({ subject, places, onPick }: { subject: string; places: Listed[]; /** Chooses a wanted city to build. */ onPick: (name: string) => void }) => { const text = useText(), claims = useClaims(places); return <Prompt title={subject ? text.t("build.title", { name: subject }) : text.t("contribute")} text={contributePrompt(text, { missing: subject })}><Challenge places={places} /><MostWanted most={10} onPick={onPick} className="rounded-lg border border-line p-1.5" /><Claims claims={claims} /></Prompt>; };
+type ContributeProps = { subject: string; places: Listed[]; /** Chooses a wanted city to build. */ onPick: (name: string) => void; /** The cities still open, once their tab has been opened. */ still: Omit<React.ComponentProps<typeof StillOpen>, "onBuild"> | null; tab: ContributeTab; onTab: (tab: ContributeTab) => void };
+export type ContributeTab = "prompt" | "open";
+/** The prompt, and beside it the large cities to use it for. Names no city unless someone chose or searched for a missing one, so adding and improving both stay open. */
+export const ContributePanel = ({ subject, places, onPick, still, tab, onTab }: ContributeProps) => {
+  const text = useText(), { t } = text, claims = useClaims(places), open = tab === "open";
+  return <>
+    <H>{subject && !open ? t("build.title", { name: subject }) : t("contribute")}</H>
+    <div role="tablist" className="flex gap-6 border-b border-line">
+      {([["prompt", "copy.title"], ["open", "open.tab"]] as const).map(([k, words]) => <button key={k} role="tab" aria-selected={k === tab} onClick={() => onTab(k)} className={`-mb-px min-h-11 border-b-3 text-lg font-semibold ${k === tab ? "border-[#f3c56b]" : "border-transparent text-muted hover:border-line"}`}>{t(words)}</button>)}
+    </div>
+    {open ? still && <StillOpen {...still} onBuild={onPick} /> : <>
+      <Challenge places={places} /><MostWanted most={10} onPick={onPick} className="rounded-lg border border-line p-1.5" /><Claims claims={claims} />
+      <p className="text-lg">{t("paste")}</p>
+      <Copy label={t("copy.prompt")} text={contributePrompt(text, { missing: subject })} />
+    </>}
+  </>;
+};
 export const UsePanel = ({ place }: { place: Listed }) => { const text = useText(); return <><Prompt title={text.t("use")} text={usePrompt(text, place)} /><Connect /></>; };
 /** One line for each app, so that people can add our MCP server to it. */
 const SERVER = `${SITE}/api/mcp`, Connect = () => {
@@ -47,7 +63,7 @@ const SERVER = `${SITE}/api/mcp`, Connect = () => {
 const ORDER = ["year", "height", "floors", "renovated", "material"], HIDDEN = ["architect", "style"], FACTS = new Set([...ORDER, "use", "address", "elevation"]), SOME = 5;
 const words = (s: string) => s.replaceAll("_", " ");
 
-export function PickedPanel({ picked, place, children }: { picked: Picked; place: Listed; /** How the tour is going, on the page of a landmark. */ children?: React.ReactNode }) {
+export function PickedPanel({ picked, place, onMakers, children }: { picked: Picked; place: Listed; /** Opens the list of everyone who built the place. */ onMakers?: () => void; /** How the tour is going, on the page of a landmark. */ children?: React.ReactNode }) {
   const text = useText(), { t } = text;
   if (picked.type === "business") {
     const b = picked.business;
@@ -61,7 +77,7 @@ export function PickedPanel({ picked, place, children }: { picked: Picked; place
   }
   if (picked.type === "sight") return <Fragment key={picked.id}>{children}<Wild picked={picked} place={place} /></Fragment>;
   if (picked.site) return <Site key={picked.id} picked={picked} place={place} />;
-  return <Fragment key={picked.id}>{children}<Building picked={picked} place={place} /></Fragment>;
+  return <Fragment key={picked.id}>{children}<Building picked={picked} place={place} onMakers={onMakers} /></Fragment>;
 }
 
 type Row = { k: string; v: string; from?: { source: string; checked: string } };
@@ -129,7 +145,7 @@ function Site({ picked: { facts, edit, id, at }, place }: { picked: Extract<Pick
 const PUBLIC = /^(museum|gallery|library|church|cathedral|basilica|chapel|mosque|temple|synagogue|shrine|place_of_worship|train_station|townhall|theatre|arts_centre)$/;
 
 /** What Exa finds, the key facts, what is inside and where to go next. What isn't known is left out. */
-function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extract<Picked, { type: "building" }>; place: Listed }) {
+function Building({ picked: { facts: f, edit, id, at }, place, onMakers }: { picked: Extract<Picked, { type: "building" }>; place: Listed; onMakers?: () => void }) {
   const text = useText(), { t, language } = text, [about, setAbout] = useState<About | null>(null), [all, setAll] = useState(false), open = useOpen(), found = useFound(place.id, id, Boolean(about && (f.name || about.address)));
   useEffect(() => { let here = true; void aboutBuilding(place.id, id).then((a) => { if (here) setAbout(a); }); return () => { here = false; }; }, [place.id, id]);
   const a = about ?? {}, given = edit?.facts ?? {}, named = edit?.name ?? f.name, name = named ?? a.address ?? t("unnamed");
@@ -158,6 +174,7 @@ function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extra
         {under && <p className="text-muted first-letter:uppercase">{under}</p>}
         {about && !under && !edit && found !== "busy" && !said && !rows.length && <p className="text-muted">{t("known.0")}</p>}
       </div>
+      <ModelBy place={place} id={id} onOpen={onMakers} />
       <Exa found={found} />
       {rows.length > 0 && (
         <Known rows={rows} />

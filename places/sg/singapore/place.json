@@ -162,6 +162,90 @@
       "license": "MIT",
       "url": "https://github.com/rajivjc/singaride",
       "used": "Shapes of landmarks such as Lau Pa Sat, Saint Andrew's Cathedral and the Armenian Church"
+    },
+    {
+      "name": "Photographers on Wikimedia Commons",
+      "license": "Open licenses, listed for each photo",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/places/sg/singapore/SOURCES.md",
+      "used": "Photos that ten landmarks, such as Lau Pa Sat and Raffles Hotel, are drawn after"
+    },
+    {
+      "name": "Bob T",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_perspective_of_Anderson_Bridge_over_the_Singapore_River.jpg",
+      "used": "Photo on Wikimedia Commons that Anderson Bridge is drawn after"
+    },
+    {
+      "name": "Zairon",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Singapore_Anderson_Bridge_viewed_from_The_Stamford_1.jpg",
+      "used": "Photo on Wikimedia Commons that Anderson Bridge is drawn after"
+    },
+    {
+      "name": "Zairon",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Singapore_Anderson_Bridge_1.jpg",
+      "used": "Photo on Wikimedia Commons that Anderson Bridge is drawn after"
+    },
+    {
+      "name": "Scott Anderson",
+      "license": "CC BY-SA 2.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Anderson_Bridge,_Singapore_-_20060717.jpg",
+      "used": "Photo on Wikimedia Commons that Anderson Bridge is drawn after"
+    },
+    {
+      "name": "D.W. Fisher-Freberg",
+      "license": "CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Anderson_Bridge,_Singapore_-_20110522.jpg",
+      "used": "Photo on Wikimedia Commons that Anderson Bridge is drawn after"
+    },
+    {
+      "name": "yeowatzup",
+      "license": "CC BY 2.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Anderson_Bridge,_Singapore_%281558910465%29.jpg",
+      "used": "Photo on Wikimedia Commons that details of Anderson Bridge are drawn after"
+    },
+    {
+      "name": "yeowatzup",
+      "license": "CC BY 2.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Anderson_Bridge,_Singapore_%281558910661%29.jpg",
+      "used": "Photo on Wikimedia Commons that details of Anderson Bridge are drawn after"
+    },
+    {
+      "name": "Erwin Soo",
+      "license": "CC BY 2.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Anderson_Bridge_built_in_1910_%288582522343%29.jpg",
+      "used": "Photo on Wikimedia Commons that details of Anderson Bridge are drawn after"
+    },
+    {
+      "name": "Terence Ong",
+      "license": "CC BY 2.5",
+      "url": "https://commons.wikimedia.org/wiki/File:City_Hall,_Singapore.JPG",
+      "used": "Photo on Wikimedia Commons that Old City Hall is drawn after"
+    },
+    {
+      "name": "Terence Ong",
+      "license": "CC BY 2.5",
+      "url": "https://commons.wikimedia.org/wiki/File:City_Hall,_Singapore_2.JPG",
+      "used": "Photo on Wikimedia Commons that Old City Hall is drawn after"
+    },
+    {
+      "name": "Terence Ong",
+      "license": "CC BY 2.5",
+      "url": "https://commons.wikimedia.org/wiki/File:City_Hall,_Singapore_3.JPG",
+      "used": "Photo on Wikimedia Commons that Old City Hall is drawn after"
+    },
+    {
+      "name": "Terence Ong",
+      "license": "CC BY 2.5",
+      "url": "https://commons.wikimedia.org/wiki/File:City_Hall,_Singapore_6.JPG",
+      "used": "Photo on Wikimedia Commons that Old City Hall is drawn after"
+    },
+    {
+      "name": "Terence Ong",
+      "license": "CC BY 2.5",
+      "url": "https://commons.wikimedia.org/wiki/File:City_Hall,_Singapore_7.JPG",
+      "used": "Photo on Wikimedia Commons that Old City Hall is drawn after"
     }
   ]
 }

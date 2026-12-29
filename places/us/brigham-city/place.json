@@ -163,6 +163,12 @@
       "license": "MIT",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/brigham-city-wheelchair.mjs",
       "used": "Shape of Wheelchair"
+    },
+    {
+      "name": "tbrecheisen",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/brigham-city-tabernacle.mjs",
+      "used": "Shape of Box Elder Tabernacle"
     }
   ],
   "view": {
