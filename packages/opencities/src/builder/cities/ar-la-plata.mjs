@@ -13,9 +13,27 @@ async function roofs(buildings, box, { say }) {
   return { added: addTops(buildings, at), houses: withTops(pieces, at) };
 }
 
+/** The middle of the football stadium, by OpenStreetMap's way 119937010, and how far its false hill reaches, in meters. */
+const STADIUM = [-34.9138575, -57.989049], FLAT = 145, EDGE = 210;
+
+/** Lays the stadium level with the land around it. The world's heights took its roof for ground, which put a false hill of over 30 m on the pitch. Its new height is the middle one of 16 spots just past that hill. */
+export function leveled(ground) {
+  const [lat0, lon0] = STADIUM, ky = 111320, kx = ky * Math.cos((lat0 * Math.PI) / 180);
+  const around = Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).map((a) => ground(lat0 + (EDGE * Math.sin(a)) / ky, lon0 + (EDGE * Math.cos(a)) / kx)).filter((z) => z !== null).sort((a, b) => a - b);
+  if (!around.length) return ground;
+  const level = around[around.length >> 1];
+  return (lat, lon) => {
+    const z = ground(lat, lon), far = Math.hypot((lat - lat0) * ky, (lon - lon0) * kx);
+    if (z === null || far >= EDGE) return z;
+    const t = Math.min(1, (EDGE - far) / (EDGE - FLAT));
+    return z + (level - z) * t * t * (3 - 2 * t);
+  };
+}
+
 // La Plata lies on flat land between the Río de la Plata and farmland, 50 km from Buenos Aires. No open laser scan covers it.
 export default {
-  box: [-35.04, -58.095, -34.8, -57.81], roofs, lighter: { stray: 6, least: 40 }, step: 50, ground: townGround, groundSource: GEDTM,
+  box: [-35.04, -58.095, -34.8, -57.81], roofs, lighter: { stray: 6, least: 40 }, step: 50,
+  ground: async (box, say, ways, options) => leveled(await townGround(box, say, ways, options)), groundSource: { ...GEDTM, used: "Ground heights, with the football stadium laid level with the land around it" },
   // Street trees, gardens and groves that nobody has mapped. November 25, 2026 had no clouds, late in spring.
   // The size of the plots is typical, not measured.
   greenery: { plot: [150, 90], tile: 15, day: "S2B_MSIL2A_20261125T133839_R124_T21HVB_20261125T184549", cover: "ESA_WorldCover_10m_2021_v200_S36W060",
