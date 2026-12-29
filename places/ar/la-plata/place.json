@@ -1,6 +1,8 @@
 {
   "id": "ar/la-plata",
   "name": "La Plata",
+  "region": "Buenos Aires",
+  "country": "Argentina",
   "names": {
     "zh": {
       "name": "La Plata",
@@ -79,8 +81,6 @@
       "region": "รัฐบัวโนสไอเรส"
     }
   },
-  "region": "Buenos Aires",
-  "country": "Argentina",
   "kind": "city",
   "center": [
     -34.9214,
@@ -104,7 +104,7 @@
     "recorded": 9583,
     "floors": 5107,
     "guessed": 537,
-    "sections": 114,
+    "sections": 119,
     "bridges": 110,
     "trees": 60907,
     "mappedTrees": 907,
@@ -132,11 +132,68 @@
     "facing": 228
   },
   "landmarks": [
-    {"id":"w119950663","name":"Cathedral of La Plata","wikidata":"Q1050663","names":{"zh":"拉普拉塔主教座堂","es":"Catedral de La Plata","fr":"Cathédrale de l'Immaculée-Conception de La Plata","ja":"ラプラタ大聖堂","de":"Catedral de La Plata","pt":"Catedral de La Plata","it":"Cattedrale dell'Immacolata Concezione","ru":"Собор Ла-Платы","he":"קתדרלת לה פלאטה","ar":"كاتدرائية لابلاتا","id":"Katedral La Plata"}},
-    {"id":"r11309986","name":"La Plata City Hall","wikidata":"Q6464475","names":{"zh":"拉普拉塔市政厅","es":"Palacio Municipal de La Plata","ja":"ラプラタ市庁舎","ru":"Дворец муниципалитета"}},
-    {"id":"w23592480","name":"La Plata Museum","wikidata":"Q1798541","names":{"zh":"拉普拉塔博物館","es":"Museo de La Plata","fr":"Musée de La Plata","ja":"ラプラタ博物館","de":"La-Plata-Museum","pt":"Museu de La Plata","it":"Museo de La Plata","ru":"Музей Ла-Платы","he":"מוזיאון לה פלטה"}},
-    {"id":"w23102951","name":"Pasaje Dardo Rocha","wikidata":"Q5761167","names":{"es":"Centro Cultural Pasaje Dardo Rocha","fr":"Pasaje Dardo Rocha"}},
-    {"id":"r19835072","name":"Government House of Buenos Aires Province","wikidata":"Q5754862","names":{"es":"Casa de Gobierno de la provincia de Buenos Aires"}}
+    {
+      "id": "w119950663",
+      "name": "Cathedral of La Plata",
+      "wikidata": "Q1050663",
+      "names": {
+        "zh": "拉普拉塔主教座堂",
+        "es": "Catedral de La Plata",
+        "fr": "Cathédrale de l'Immaculée-Conception de La Plata",
+        "ja": "ラプラタ大聖堂",
+        "de": "Catedral de La Plata",
+        "pt": "Catedral de La Plata",
+        "it": "Cattedrale dell'Immacolata Concezione",
+        "ru": "Собор Ла-Платы",
+        "he": "קתדרלת לה פלאטה",
+        "ar": "كاتدرائية لابلاتا",
+        "id": "Katedral La Plata"
+      }
+    },
+    {
+      "id": "r11309986",
+      "name": "La Plata City Hall",
+      "wikidata": "Q6464475",
+      "names": {
+        "zh": "拉普拉塔市政厅",
+        "es": "Palacio Municipal de La Plata",
+        "ja": "ラプラタ市庁舎",
+        "ru": "Дворец муниципалитета"
+      }
+    },
+    {
+      "id": "w23592480",
+      "name": "La Plata Museum",
+      "wikidata": "Q1798541",
+      "names": {
+        "zh": "拉普拉塔博物館",
+        "es": "Museo de La Plata",
+        "fr": "Musée de La Plata",
+        "ja": "ラプラタ博物館",
+        "de": "La-Plata-Museum",
+        "pt": "Museu de La Plata",
+        "it": "Museo de La Plata",
+        "ru": "Музей Ла-Платы",
+        "he": "מוזיאון לה פלטה"
+      }
+    },
+    {
+      "id": "w23102951",
+      "name": "Pasaje Dardo Rocha",
+      "wikidata": "Q5761167",
+      "names": {
+        "es": "Centro Cultural Pasaje Dardo Rocha",
+        "fr": "Pasaje Dardo Rocha"
+      }
+    },
+    {
+      "id": "r19835072",
+      "name": "Government House of Buenos Aires Province",
+      "wikidata": "Q5754862",
+      "names": {
+        "es": "Casa de Gobierno de la provincia de Buenos Aires"
+      }
+    }
   ],
   "private": [
     "r18869330",
@@ -171,7 +228,7 @@
       "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",
       "license": "CC BY 4.0",
       "url": "https://zenodo.org/records/18887460",
-      "used": "Ground heights"
+      "used": "Ground heights, with the football stadium laid level with the land around it"
     },
     {
       "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings, with heights from Google Open Buildings 2.5D Temporal (2023)",
