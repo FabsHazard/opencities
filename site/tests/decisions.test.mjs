@@ -169,7 +169,9 @@ test("a Go with a question on its card still open isn't cleared, on Claude's car
 });
 test("whatever was said in the second in which the board was read counts as later", () => {
   assert.equal(taken({}, { read: "2026-12-29T03:00:59.900Z" }).read, Date.parse("2026-12-29T03:00:59Z"));
-  assert.throws(() => decisionsIn(pasted(), NaN), /still to come/, "GitHub didn't say what time it is");
+});
+test("without GitHub's time nothing is taken, and the file isn't blamed for it", () => {
+  for (const now of [NaN, undefined, null, Infinity]) for (const text of [pasted(), "{"]) assert.throws(() => decisionsIn(text, now), (e) => /^GitHub didn't say what time it is, so nothing was done/.test(e.message), String(now));
 });
 test("--go takes only a plain Go that was named with its whole commit, and one wrong name refuses them all", () => {
   const [one] = taken().decisions, two = { ...one, number: 2, sha: OLD, head: OLD }, no = { ...one, number: 3, choice: "No" }, all = [one, two, no], as = (d) => `${d.number}@${d.sha}`;

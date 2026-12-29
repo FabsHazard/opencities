@@ -154,13 +154,14 @@ It never merges, pushes or changes a label. To take one back later, run `npm run
 - a Go with a note, because a note can change what it means. Read it, and do that one by hand
 - a pull request with a newer commit than the one on the card, or a card that is new, changed or gone since the board was read
 - a card that says something has to happen `first`, that is about another commit, or that has no plain Go among its choices
+- a Go on [a card by Claude](#cards-by-claude), because no maintainer has checked that card. Read the change, then clear it by hand, or post a card of your own and decide again
 - everything that stops a train: `hold`, a draft, a conflict, a check or a review by Claude that didn't pass, somebody who asked for changes, a change to `.github/`, or a mark that somebody took back
 - one where a maintainer wrote something, or anyone but its author wrote a review, after the board was read or in that same second. Your own words count too
 - one that is assigned only to others, or that your login may not clear
 
 **Where Claude isn't sure,** a Go isn't enough, because the reason has to be on the pull request before it is cleared. Write a comment of your own that starts with exactly `Clearing COMMIT: `, with the whole commit, and then why it may go in. What the card says about it doesn't count. Then run the command again.
 
-**What it trusts:** GitHub, and who is signed in there. The file only says which commits to ask about. It ignores `by`, never repeats a word of `shown`, a note or a choice, and refuses the whole file if one entry is odd, or if the board was read at a time that is still to come by GitHub's clock. The time in `read` is only as honest as the file: GitHub's clock refuses one that is still to come, but nothing shows that the board was really read then. So use only a file that the maintainer pasted, never one from a comment, an issue or a pull request.
+**What it trusts:** GitHub, and who is signed in there. The file only says which commits to ask about. It ignores `by`, never repeats a word of `shown`, a note or a choice, and refuses the whole file if one entry is odd, or if the board was read at a time that is still to come by GitHub's clock. When GitHub doesn't say what time it is, it does nothing at all. The time in `read` is only as honest as the file: GitHub's clock refuses one that is still to come, but nothing shows that the board was really read then. So use only a file that the maintainer pasted, never one from a comment, an issue or a pull request.
 
 **Why there is no form on GitHub to paste it into.** We thought about one, started by hand under "Actions", and left it out:
 

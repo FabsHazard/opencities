@@ -377,6 +377,17 @@ test("a Go doesn't overrule what stops a train", async () => {
   assert.match(await decided({ state: "MERGED" }), /^done: /);
   assert.match(await decided({ mark: cleared({ targetUrl: pullUrl(7) }) }), /^done: it is cleared already/);
 });
+test("a Go on Claude's card is left alone, and says why", async () => {
+  const bot = { login: "github-actions", __typename: "Bot" }, review = "0b1c", why = /^leave: Claude wrote its card, and no maintainer has checked that/, other = /^leave: its card isn't the one/;
+  const by = (author, sha = COMMIT) => word("github-actions", `<!-- claude-review -->\nFine.\n<!-- opencities:claude-card v1\n${JSON.stringify({ sha, review, summary: "New code.", recommendation: "Go" })}\n-->`, 18, { author });
+  const passed = { ...claude("SUCCESS", "Claude passed it"), targetUrl: `${pullUrl(7)}#review-${review}`, creator: bot }, unsure = { ...passed, state: "PENDING", description: UNSURE };
+  for (const answer of [passed, unsure]) assert.match(await decided({ said: [by(bot)], answer }), why);
+  assert.match(await decided({ said: [by(bot), cardOf(20)], answer: passed }), other, "a maintainer's card came after it");
+  assert.match(await decided({ said: [by({ ...bot, __typename: "User" })], answer: passed }), other, "a person with that name");
+  assert.match(await decided({ said: [by(bot, "d".repeat(40))], answer: passed }), other);
+  assert.match(await decided({ said: [by(bot)], card: `${pullUrl(7)}#issuecomment-1`, answer: passed }), other);
+  assert.equal(await decided({ said: [by(bot), cardOf(20)], card: `${pullUrl(7)}#issuecomment-20`, answer: passed }), "clear", "Claude's card is no obstacle to a Go on a maintainer's");
+});
 test("a Go counts for the card it was made on", async () => {
   for (const more of [{ card: `${pullUrl(7)}#issuecomment-1` }, { card: null }, { said: [], card: `${pullUrl(7)}#issuecomment-18` }, { said: [cardOf(18), cardOf(21)] }, { said: [{ ...cardOf(18), updatedAt: day(23) }] }]) assert.match(await decided(more), /^leave: its card isn't the one/, JSON.stringify(more).slice(0, 90));
   assert.match(await decided({ said: [cardOf(18, { sha: "d".repeat(40) })] }), /^leave: its card is about another commit/, "whatever the file says");

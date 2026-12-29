@@ -6,7 +6,7 @@ import { readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { clean, newestCard, trustedOf } from "../src/lib/decisions.ts";
+import { claudeCardOf, clean, newestCard, trustedOf } from "../src/lib/decisions.ts";
 import { MARK, ask, clearWords, mayClear, mergersOf, pullUrl, ranOn, readPull, still } from "./auto-merge.mjs";
 import { UNSURE } from "./claude-review.mjs";
 import { REPO, handedOver, mainRemote, must, run } from "./pull-request.mjs";
@@ -18,6 +18,7 @@ const FORMAT = "opencities-decisions/1", isSha = (v) => typeof v === "string" &&
  *  Nothing under `shown` is given on, and neither is `by`: anybody can write both. How many questions it has only ever stops a Go. `now` is GitHub's time, because GitHub also dates what people say. */
 export function decisionsIn(text, now) {
   const no = (why) => { throw new Error(`This isn't what the board copies: ${why}. Nothing was done.`); }, plain = (o) => o && typeof o === "object" && !Array.isArray(o);
+  if (!Number.isFinite(now)) throw new Error("GitHub didn't say what time it is, so nothing was done. Try again in a moment.");
   let all;
   try { all = JSON.parse(text); } catch { no("it isn't JSON"); }
   if (!plain(all) || all.format !== FORMAT) no(`its format isn't ${FORMAT}`);
@@ -70,8 +71,8 @@ const asIf = (asks, mark, skip) => async (...question) => {
   return { ...said, pullRequest: { ...pr, ...(nodes && { comments: { totalCount: pr.comments.totalCount - pr.comments.nodes.length + nodes.length, nodes } }), commits: { ...pr.commits, nodes: [{ commit: { ...commit, status: { context: mark } } }] } } };
 };
 /** The board reads the last 30 comments too, so both see the same card. */
-const ABOUT = `number state headRefOid author { login } assignees(first: 20) { nodes { login } } comments(last: 30) { nodes { id body url createdAt updatedAt lastEditedAt authorAssociation author { login } editor { login } } }
-  commits(last: 1) { nodes { commit { status { claude: context(name: "claude-review") { state description } } } } }`;
+const ABOUT = `number state headRefOid author { login } assignees(first: 20) { nodes { login } } comments(last: 30) { nodes { id body url createdAt updatedAt lastEditedAt authorAssociation author { __typename login } editor { __typename login } } }
+  commits(last: 1) { nodes { commit { oid status { claude: context(name: "claude-review") { state description targetUrl creator { __typename login } } } } } }`;
 
 /** The comment that says on the pull request whose Go it was, before the mark, as the `land` skill asks. Everything in it was checked right before. */
 export const wordsOf = ({ number, sha }, { me, read, unsure }) => `${me} said Go to commit ${sha} on the decision board, /dev/decisions, as it was at ${new Date(read).toISOString()}. So this commit is being cleared for the next merge train.
@@ -111,6 +112,8 @@ export async function look({ number, sha, card: decided }, { read, me, main, pag
   if (others.length && !others.some((o) => same(o, me))) return leave(`it is assigned to ${others.join(" and ")}. Ask them first`);
   // The card can have changed after the board was read, and the copied text doesn't hold what the card says has to happen first.
   const comments = pr.comments.nodes, card = newestCard(comments, trustedOf(page), number);
+  // A card by Claude is nobody's word, so a Go on it isn't a Go on a maintainer's card. GitHub says whose it is, not the file.
+  if (!card && decided && claudeCardOf({ ...pr, commits: { nodes: pr.commits.nodes.map((n) => ({ commit: { ...n.commit, status: { context: claude ?? null } } })) } })?.url === decided) return leave("Claude wrote its card, and no maintainer has checked that. Read the change, then clear it by hand, or post a card of your own and decide again");
   if ((card?.url ?? null) !== decided || (card && !(Date.parse(card.at) < read))) return leave("its card isn't the one you decided on any more. Look at the board again");
   // The file says so too, but only GitHub can be believed.
   if (card && card.sha !== sha) return leave("its card is about another commit. It needs a new card and a new decision");
