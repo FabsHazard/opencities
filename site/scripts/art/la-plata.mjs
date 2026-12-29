@@ -188,7 +188,7 @@ const house = frame([-34.914446, -57.946926], -42), BUFF = "#cdb8a2", buff = { w
 save({
   id: "r19835072", name: "Casa de Gobierno de la Provincia de Buenos Aires", by: BY,
   shapeSources: ["https://www.openstreetmap.org/relation/19835072", commons("Casa de Gobierno de Buenos Aires - frente.JPG"), commons("Casa Gob 1.jpg")],
-  notes: "The outline is the map's, and so is its height of about 20 m for the middle. The other heights are estimated from two photos, with the width of the front as the measure. The brick and stone stripes are one plain color.",
+  notes: "The outline is the map's. The map gives 20 m, but two photos, measured by the width of the front, suggest a little more, so the middle is 22.5 m with its roof. Every height is an estimate. The brick and stone stripes are one plain color.",
   sections: [
     // Three sides around the garden, and the middle toward the square.
     { outline: box(house, -36.5, 36.5, -27.5, -18.5), top: 12.5, ...buff },
