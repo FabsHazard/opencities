@@ -119,20 +119,20 @@
   "added": "2026-12-28",
   "view": {
     "at": [
-      52.6425,
-      5.0597
+      52.6422,
+      5.0615
     ],
-    "facing": 310,
-    "distance": 500,
-    "rise": 0.25
+    "facing": 75,
+    "distance": 700,
+    "rise": 0.22
   },
   "walk": {
     "at": [
-      52.6418,
-      5.0582
+      52.6421,
+      5.0608
     ],
-    "facing": 45,
-    "rise": -0.1
+    "facing": 80,
+    "rise": -0.05
   },
   "landmarks": [
     {"id":"w274859396","name":"Hoofdtoren","wikidata":"Q2197183","names":{"de":"Hoofdtoren"}},
