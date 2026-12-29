@@ -108,9 +108,9 @@
     "bridges": 485,
     "trees": 60288,
     "mappedTrees": 288,
-    "joined": 424359,
-    "blocks": 79261,
-    "canopy": 103885
+    "joined": 420626,
+    "blocks": 79284,
+    "canopy": 104129
   },
   "relief": 227,
   "built": "2026-12-29",
@@ -133,11 +133,66 @@
     "facing": 308
   },
   "landmarks": [
-    {"id":"w1279355516","name":"Arco de la Calzada","wikidata":"Q57497044","names":{"es":"Arco de la Calzada","pt":"Arco de la Calzada"}},
-    {"id":"w494298512","name":"Templo Expiatorio","wikidata":"Q6141009","names":{"es":"Templo Expiatorio","pt":"Templo Expiatorio","hi":"येसू के पवित्र हृदय का प्रायश्चित मंदिर"}},
-    {"id":"w1279357886","name":"Catedral Basílica de León","wikidata":"Q5758358","names":{"zh":"光明圣母圣殿主教座堂","es":"Catedral Basílica de León","fr":"Cathédrale-basilique de Léon","de":"Kathedrale von León","id":"Katedral León"}},
-    {"id":"w1014988419","name":"Estadio León","wikidata":"Q1369510","names":{"zh":"莱昂体育场","es":"Estadio León","fr":"Estadio Nou Camp","ja":"エスタディオ・レオン","de":"Estadio Nou Camp","pt":"Estádio León","it":"Estadio Nou Camp","ko":"에스타디오 레온","pl":"Estadio León","ru":"Леон","fi":"Estadio León","ar":"ملعب ليون","id":"Stadion León","tr":"Estadio León"}},
-    {"id":"w376152562","name":"Teatro del Bicentenario","wikidata":"Q117100645","names":{"es":"Teatro del Bicentenario"}}
+    {
+      "id": "w1279355516",
+      "name": "Arco de la Calzada",
+      "wikidata": "Q57497044",
+      "names": {
+        "es": "Arco de la Calzada",
+        "pt": "Arco de la Calzada"
+      }
+    },
+    {
+      "id": "w494298512",
+      "name": "Templo Expiatorio",
+      "wikidata": "Q6141009",
+      "names": {
+        "es": "Templo Expiatorio",
+        "pt": "Templo Expiatorio",
+        "hi": "येसू के पवित्र हृदय का प्रायश्चित मंदिर"
+      }
+    },
+    {
+      "id": "w1279357886",
+      "name": "Catedral Basílica de León",
+      "wikidata": "Q5758358",
+      "names": {
+        "zh": "光明圣母圣殿主教座堂",
+        "es": "Catedral Basílica de León",
+        "fr": "Cathédrale-basilique de Léon",
+        "de": "Kathedrale von León",
+        "id": "Katedral León"
+      }
+    },
+    {
+      "id": "w1014988419",
+      "name": "Estadio León",
+      "wikidata": "Q1369510",
+      "names": {
+        "zh": "莱昂体育场",
+        "es": "Estadio León",
+        "fr": "Estadio Nou Camp",
+        "ja": "エスタディオ・レオン",
+        "de": "Estadio Nou Camp",
+        "pt": "Estádio León",
+        "it": "Estadio Nou Camp",
+        "ko": "에스타디오 레온",
+        "pl": "Estadio León",
+        "ru": "Леон",
+        "fi": "Estadio León",
+        "ar": "ملعب ليون",
+        "id": "Stadion León",
+        "tr": "Estadio León"
+      }
+    },
+    {
+      "id": "w376152562",
+      "name": "Teatro del Bicentenario",
+      "wikidata": "Q117100645",
+      "names": {
+        "es": "Teatro del Bicentenario"
+      }
+    }
   ],
   "sources": [
     {
@@ -164,6 +219,13 @@
       "license": "CC BY 4.0, also offered under ODbL-1.0 (Google); ODbL-1.0 (Microsoft)",
       "url": "https://sites.research.google/gr/open-buildings/",
       "used": "Houses that OpenStreetMap doesn't have, and heights that nobody recorded"
+    },
+    {
+      "name": "Fuente: INEGI, Modelo Digital de Elevación Tipo Superficie y Tipo Terreno con resolución de 1.5 metros, 2025",
+      "short": "INEGI",
+      "license": "INEGI free use terms",
+      "url": "https://www.inegi.org.mx/inegi/terminos.html",
+      "used": "Heights of the Arco de la Calzada and the Estadio León, main roofs of the Templo Expiatorio and the cathedral, and the outline of the Teatro del Bicentenario. VictorMMorG worked them out from these two models. INEGI didn't publish, check or endorse them"
     },
     {
       "name": "Contains modified Copernicus Sentinel data 2026; ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
