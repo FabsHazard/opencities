@@ -73,6 +73,8 @@ export function dressOf(s: Solid, world: World, roads: Roads, look: Look, town: 
   const coping = pick(homes.coping, 31), iron = pick(homes.iron, 32), base = pick(homes.coping, 34), stucco = paint(STUCCO);
   for (const [k, w] of walls.entries()) {
     const main = k === front, ground = world.ground(w.x + w.nx * 0.5, w.z + w.nz * 0.5);
+    /** The street right before a spot on this wall, and the threshold there. On a slope a house stands on its lowest corner, so the street can be higher than its foot. */
+    const step = (u: number) => { const under = world.ground(w.x + w.nz * u + w.nx * 0.5, w.z - w.nx * u + w.nz * 0.5); return { under, sill: Math.max(foot, under) }; };
     put(plain, w, [0, s.high - 0.07, 0.05, w.long + 0.12, 0.2, 0.22, coping]);
     put(plain, w, [0, (ground + foot + 0.42) / 2, 0.015, w.long, Math.max(0.2, foot + 0.42 - ground), 0.07, shade(base, 0.82)]);
     // The middle of every whole window on this wall, in meters from the middle of the wall.
@@ -88,24 +90,28 @@ export function dressOf(s: Solid, world: World, roads: Roads, look: Look, town: 
       const own = spots.slice(first, first + each), dice = (salt: number) => roll(salt + 20 * n + 7 * (joined ? k : 0));
       const at = Math.floor(dice(35) * own.length) % own.length, metal = pick(homes.doors, 33 + 20 * n);
       // A car needs a wide bay of its own, beside the way in.
-      if (own.length > 1 && dice(36) < share.gates) {
-        const u = own[(at + 1) % own.length], w2 = Math.min(3, wide), top = Math.min(2.35, tall - 0.35), solid = dice(37) < 0.55, rib = solid ? shade(metal, 0.78) : iron;
+      const gate = own[(at + 1) % own.length], drive = step(gate), clearance = Math.min(2.35, s.high - drive.sill - 0.35);
+      if (own.length > 1 && clearance >= 1.9 && dice(36) < share.gates) {
+        const u = gate, { under, sill: base } = drive, w2 = Math.min(3, wide), top = base + clearance, solid = dice(37) < 0.55, rib = solid ? shade(metal, 0.78) : iron;
         free.delete(u);
-        put(plain, w, [u, (ground + foot + top) / 2, 0.05, w2, foot + top - ground, 0.1, solid ? metal : shade(iron, 0.35)]);
-        put(plain, w, [u, foot + top + 0.07, 0.09, w2 + 0.24, 0.14, 0.2, stucco]);
+        put(plain, w, [u, (under + top) / 2, 0.05, w2, top - under, 0.1, solid ? metal : shade(iron, 0.35)]);
+        put(plain, w, [u, top + 0.07, 0.09, w2 + 0.24, 0.14, 0.2, stucco]);
         // The wall would have a window here, and on a high floor its top would show over the gate.
-        if (head > top) put(plain, w, [u, foot + (top + head) / 2 + 0.04, 0.03, half * 2 + 0.16, head - top + 0.08, 0.08, stucco]);
+        if (foot + head > top) put(plain, w, [u, (top + foot + head) / 2 + 0.04, 0.03, half * 2 + 0.16, foot + head - top + 0.08, 0.08, stucco]);
         const bars = solid ? 5 : 11;
-        for (let i = 0; i <= bars; i++) put(fine, w, [u + (i / bars - 0.5) * (w2 - 0.08), foot + top / 2, 0.12, solid ? 0.035 : 0.045, top - 0.1, 0.05, rib]);
-        put(fine, w, [u, foot + top * 0.5, 0.125, w2, 0.07, 0.05, rib]);
+        for (let i = 0; i <= bars; i++) put(fine, w, [u + (i / bars - 0.5) * (w2 - 0.08), base + clearance / 2, 0.12, solid ? 0.035 : 0.045, clearance - 0.1, 0.05, rib]);
+        put(fine, w, [u, base + clearance / 2, 0.125, w2, 0.07, 0.05, rib]);
       }
-      const u = own[at], top = Math.max(head, 2.1);
+      const u = own[at], { under, sill: base } = step(u);
+      // Where the street is so high that no door fits under the roof, the wall keeps its window.
+      if (base + 2.1 > s.high) continue;
+      const top = Math.max(foot + head, base + 2.1);
       free.delete(u);
       // A metal door with a barred light beside it, over the window that the wall would have there.
-      put(plain, w, [u, (ground + foot + top) / 2, 0.035, half * 2 + 0.16, foot + top - ground, 0.09, stucco]);
-      put(plain, w, [u - half * 0.32, (ground + foot + 2.05) / 2, 0.07, half * 1.2, foot + 2.05 - ground, 0.09, metal]);
-      put(plain, w, [u + half * 0.66, foot + 1.35, 0.07, half * 0.52, 1.4, 0.07, GLASS]);
-      for (let i = 0; i < 3; i++) put(fine, w, [u + half * (0.48 + 0.18 * i), foot + 1.35, 0.13, 0.03, 1.4, 0.03, iron]);
+      put(plain, w, [u, (under + top) / 2, 0.035, half * 2 + 0.16, top - under, 0.09, stucco]);
+      put(plain, w, [u - half * 0.32, (under + base + 2.05) / 2, 0.07, half * 1.2, base + 2.05 - under, 0.09, metal]);
+      put(plain, w, [u + half * 0.66, base + 1.35, 0.07, half * 0.52, 1.4, 0.07, GLASS]);
+      for (let i = 0; i < 3; i++) put(fine, w, [u + half * (0.48 + 0.18 * i), base + 1.35, 0.13, 0.03, 1.4, 0.03, iron]);
     }
     if (punched && roll(38) < share.bars) for (const u of free) for (let f = 0; f < floors; f++) {
       const low = foot + f * floor + sill, high = foot + f * floor + head, mid = (low + high) / 2;
@@ -121,8 +127,9 @@ export function dressOf(s: Solid, world: World, roads: Roads, look: Look, town: 
       const x = w.x + w.nz * w.long * t + w.nx * d, z = w.z - w.nx * w.long * t + w.nz * d;
       return beyond(x, z) >= 0.15 && Math.abs(world.ground(x, z) - ground) < 0.35 && !world.near(x, z, 1).some((o) => o !== s && holds(o.ring, x, -z));
     });
-    if (yard >= 1.7 && roll(39) < share.porches && clear(1.7)) {
-      const y = foot + Math.min(2.75, tall - 0.3), pw = Math.max(3, w.long * (0.55 + 0.4 * roll(40))), u = (roll(41) - 0.5) * (w.long - Math.min(w.long, pw));
+    const floorAt = Math.max(foot, ground), under = Math.min(2.75, s.high - floorAt - 0.3);
+    if (yard >= 1.7 && under >= 2 && roll(39) < share.porches && clear(1.7)) {
+      const y = floorAt + under, pw = Math.max(3, w.long * (0.55 + 0.4 * roll(40))), u = (roll(41) - 0.5) * (w.long - Math.min(w.long, pw));
       const size = Math.min(w.long, pw);
       put(plain, w, [u, y, 0.85, size, 0.16, 1.8, stucco]);
       put(plain, w, [u, y + 0.03, 1.76, size + 0.1, 0.24, 0.12, coping]);

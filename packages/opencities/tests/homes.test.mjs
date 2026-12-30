@@ -75,6 +75,17 @@ test("a porch and a fence stay off the sidewalk, and without room there are none
   assert.ok(bounds(walk(houses([one]), styled(all), false, null, close).boxes).every((b) => b.max.z < 0.4));
 });
 
+test("on a slope, doors and gates stand on the street before them and keep their height", () => {
+  // The street climbs along the front, so its far end is 2.4 m above the lowest corner of the house.
+  const slope = (x) => 0.2 * x, rows = [[0, 12, ...one]], walls = solidsOf({ buildings: rows, joinedFrom: 0 }, slope, true, { flat: [[1, ...rows[0]]], ordinary: () => true, houses: true });
+  const scene = new THREE.Scene(), homes = homesOf(scene, worldOf(walls, slope, []), road, styled({ ...none, gates: 1 }), {}, false, null);
+  for (let i = 0; i < 40; i++) homes.follow(6, 14, walls);
+  // The coping and the painted foot reach along the whole wall, and the iron is thinner.
+  const openings = bounds(scene.children[0]).filter((b) => b.max.z > 0 && b.max.x - b.min.x > 0.8 && b.max.x - b.min.x < 6 && b.max.y - b.min.y > 0.5);
+  assert.ok(openings.length > 1);
+  for (const b of openings) assert.ok(b.max.y - slope((b.min.x + b.max.x) / 2) > 1.85, `ends ${b.max.y - slope((b.min.x + b.max.x) / 2)} m above the street`);
+});
+
 test("nothing is put on the wall between two houses", () => {
   const row = houses([one, [24, 0, 48, 0, 48, 20, 24, 20]]);
   // The shared wall runs at x = 12, from the front at z = 0 to the back at z = -10.
