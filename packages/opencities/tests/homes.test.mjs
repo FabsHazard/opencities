@@ -6,6 +6,7 @@ import { worldOf } from "../src/engine/explore/collide.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
 import { homesOf, sharesAt, stripOf, takesHome } from "../src/engine/explore/homes.ts";
 import { sidewalkWidth } from "../src/engine/explore/sidewalk-width.ts";
+import { yardOf } from "../src/engine/explore/fences.ts";
 import { postsOf } from "../src/engine/explore/posts.ts";
 import { streetsOf } from "../src/engine/explore/streets.ts";
 import { STYLES } from "../src/engine/styles.ts";
@@ -172,6 +173,15 @@ test("a fence at a corner leaves the wider sidewalk of the side street free too"
   assert.ok(yard.every((b) => b.max.x <= 25.6 - 7 - sidewalkWidth(14)));
   const alone = bounds(walk(houses([one]), styled(all), false, null, roadsOf([[6, -200, -20, 200, -20]])).boxes);
   assert.ok(alone.some((b) => b.max.z > 1), "without the side street there is room");
+});
+
+test("a fence that the map records takes the place of the usual one", () => {
+  const front = (recorded) => { const scene = new THREE.Scene(), walls = houses([one]), homes = homesOf(scene, worldOf(walls, ground, []), road, styled({ ...none, fences: 1 }), {}, false, null, recorded); for (let i = 0; i < 40; i++) homes.follow(6, 14, walls); return bounds(scene.children[0]).filter((b) => b.max.z > 1).length; };
+  const line = (z) => yardOf([{ lines: [[[-2, z], [14, z]]], wide: 0.2, box: [-3, z - 1, 15, z + 1] }]);
+  assert.ok(front() > 0 && front(line(-30)) === front());
+  assert.equal(front(line(4)), 0);
+  // A fence far around the whole block isn't this house's.
+  assert.equal(front(yardOf([{ lines: [[[-40, -40], [60, -40], [60, 60], [-40, 60], [-40, -40]]], wide: 0.2, box: [-41, -41, 61, 61] }])), front());
 });
 
 test("the checks name what is wrong with homes and streets", () => {
