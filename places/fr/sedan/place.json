@@ -134,58 +134,11 @@
     "rise": 0.12
   },
   "landmarks": [
-    {
-      "id": "w91317950",
-      "name": "Château fort de Sedan",
-      "wikidata": "Q1013993",
-      "names": {
-        "zh": "色当城堡",
-        "es": "Castillo de Sedan",
-        "fr": "Château de Sedan",
-        "ja": "スダン城",
-        "de": "Burg Sedan",
-        "it": "Castello di Sedan",
-        "ru": "Седанский замок",
-        "ar": "شاتو سيدان",
-        "tr": "Sedan Kalesi"
-      }
-    },
-    {
-      "id": "w91308071",
-      "name": "Église Saint-Charles-Borromée",
-      "names": {
-        "zh": "色当圣夏尔博罗梅教堂",
-        "es": "Iglesia de San Carlos Borromeo",
-        "fr": "Église Saint-Charles-Borromée de Sedan",
-        "de": "St-Charles-Borromée",
-        "tr": "Saint-Charles-Borromée de Sedan Kilisesi"
-      }
-    },
-    {
-      "id": "w91320005",
-      "name": "Le Dijonval",
-      "wikidata": "Q3287068",
-      "names": {
-        "zh": "勒迪容瓦勒皇家被褥手工厂",
-        "fr": "Manufacture royale de draps Le Dijonval"
-      }
-    },
-    {
-      "id": "w91316938",
-      "name": "Hôtel de Ville"
-    },
-    {
-      "id": "w531733184",
-      "name": "Gare de Sedan",
-      "wikidata": "Q2275121",
-      "names": {
-        "zh": "色当站",
-        "fr": "Gare de Sedan",
-        "it": "Stazione di Sedan",
-        "hi": "गार द सेदान",
-        "pl": "Gare de Sedan"
-      }
-    }
+    {"id":"w91317950","name":"Château fort de Sedan","wikidata":"Q1013993","names":{"zh":"色当城堡","es":"Castillo de Sedan","fr":"Château de Sedan","ja":"スダン城","de":"Burg Sedan","it":"Castello di Sedan","ru":"Седанский замок","ar":"شاتو سيدان","tr":"Sedan Kalesi"}},
+    {"id":"w91308071","name":"Église Saint-Charles-Borromée","names":{"zh":"色当圣夏尔博罗梅教堂","es":"Iglesia de San Carlos Borromeo","fr":"Église Saint-Charles-Borromée de Sedan","de":"St-Charles-Borromée","tr":"Saint-Charles-Borromée de Sedan Kilisesi"}},
+    {"id":"w91320005","name":"Le Dijonval","wikidata":"Q3287068","names":{"zh":"勒迪容瓦勒皇家被褥手工厂","fr":"Manufacture royale de draps Le Dijonval"}},
+    {"id":"w91316938","name":"Hôtel de Ville"},
+    {"id":"w531733184","name":"Gare de Sedan","wikidata":"Q2275121","names":{"zh":"色当站","fr":"Gare de Sedan","it":"Stazione di Sedan","hi":"गार द सेदान","pl":"Gare de Sedan"}}
   ],
   "sources": [
     {
