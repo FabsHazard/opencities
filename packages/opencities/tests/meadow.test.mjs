@@ -89,6 +89,10 @@ test("the ground under tall grass has its color, once, and farmland stays", () =
   assert.ok(hill.rain === 583 && hill.fields.length > 1 && hill.fields.slice(1).every(([shade]) => shade === 4));
   assert.deepEqual(paintTall(hill, [], place.center), { green: [], fields: [farm] });
   assert.notEqual(wildColor(300), wildColor(1300));
+  // The tropics have a shade of their own, which is greener than elsewhere with as little rain, and never straw.
+  const shore = paintTall({ green: [] }, file.plants.map(([id, , ...r]) => [id, "tropic", ...r]), place.center, 361);
+  assert.ok(shore.rain === 361 && shore.fields.every(([shade]) => shade === 5));
+  for (const rain of [100, 361, 900, 2000]) { const [r, g] = wildColor(rain, true).match(/[\da-f]{2}/g).map((v) => parseInt(v, 16)); assert.ok(g >= r, `${rain} mm`); }
 });
 test("the check compares the list with what was planted", () => {
   assert.deepEqual(checkGardens({ source: "OpenStreetMap contributors", read: "2026-12-30", ...file }, place), []);

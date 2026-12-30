@@ -102,7 +102,7 @@ export async function wildFrom(elements, { center, reach, tallGrass = [], wildGr
   return [...known, ...seen.map((r) => { const ring = r.map((q) => to(q)), kept = clip(ring.map((q) => q.map(Math.round)), reach * 2); return kept && pack(kept.map((q) => { const s = p.from(q); return [s.lat, s.lon]; })); }).filter(Boolean).map((line, i) => [`s${i + 1}`, sort, line, wildGrass.high])];
 }
 
-/** Paints the ground under the tall grass in the color it has from afar, because its stems are only drawn close by. It stands in `fields` in `scene.json`, with the shade 3, and wild grass with the shade 4. Its color comes from `rain`, in millimeters a year. */
+/** Paints the ground under the tall grass in the color it has from afar, because its stems are only drawn close by. It stands in `fields` in `scene.json`, with the shade 3, and wild grass with the shade 4, or 5 in the tropics. Its color comes from `rain`, in millimeters a year. */
 export function paintTall(scene, plants, center, rain) {
   const { exact: to } = project(center), kept = (scene.fields ?? []).filter(([shade]) => shade < 3);
   const { fields: _, rain: __, ...rest } = scene, same = (p, q) => p[0] === q[0] && p[1] === q[1];
@@ -127,10 +127,10 @@ export function paintTall(scene, plants, center, rain) {
         out = [...out.slice(0, n + 1), ...h.slice(k), ...h.slice(0, k + 1), ...out.slice(n)];
         left = left.filter((o) => o !== h);
       }
-      return [[WILDS.includes(kind) ? 4 : 3, ...out.flat()]];
+      return [[kind === "tropic" ? 5 : kind === "wild" ? 4 : 3, ...out.flat()]];
     });
   });
-  return kept.length + tall.length ? { ...rest, fields: [...kept, ...tall], ...(tall.some(([shade]) => shade === 4) && { rain }) } : rest;
+  return kept.length + tall.length ? { ...rest, fields: [...kept, ...tall], ...(tall.some(([shade]) => shade >= 4) && { rain }) } : rest;
 }
 
 /** How wild grass looks in a place: by its climate, and by what "wildGrass" in `place.json` says otherwise. With `false` there, none grows. */
