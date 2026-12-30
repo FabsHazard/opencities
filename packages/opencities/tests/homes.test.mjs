@@ -127,7 +127,7 @@ test("a median gets one twin lamp for both roadways, only where the style asks",
 });
 
 test("only the strip between two roadways is marked as a median, and other places keep the shared program", () => {
-  const draw = (style) => { const scene = new THREE.Scene(); streetsOf(scene, divided, [], ground, { defines: {}, uniforms: {} }, false, [], undefined, style).follow(0, -10, []); return scene.children[0]; };
+  const draw = (style) => { const scene = new THREE.Scene(); streetsOf(scene, divided, [], ground, { defines: {}, uniforms: {} }, false, [], undefined, false, style).follow(0, -10, []); return scene.children[0]; };
   const plain = draw(undefined), own = draw({ curb: "#d9a62e", median: "#64834a" });
   assert.equal(plain.material.defines.LOCAL_STREET, undefined);
   assert.equal(own.material.defines.LOCAL_STREET, 1);
@@ -140,7 +140,7 @@ test("only the strip between two roadways is marked as a median, and other place
 test("a junction isn't mistaken for a median, however wide its streets are", () => {
   // A side street of 14 m ends on a main street of 14 m, with no second roadway beside either.
   const tee = [[14, -200, 0, 0, 0, 200, 0], [14, 0, 0, 0, 200]], scene = new THREE.Scene();
-  streetsOf(scene, tee, [], ground, { defines: {}, uniforms: {} }, false, [], undefined, { curb: "#d9a62e", median: "#64834a" }).follow(0, 0, []);
+  streetsOf(scene, tee, [], ground, { defines: {}, uniforms: {} }, false, [], undefined, false, { curb: "#d9a62e", median: "#64834a" }).follow(0, 0, []);
   const mark = scene.children[0].geometry.getAttribute("aRoad"), values = Array.from({ length: mark.count }, (_, i) => mark.getZ(i) / 128);
   // The shader starts to paint grass below -1.1.
   assert.ok(values.length > 0 && Math.min(...values) >= -1.01, `lowest is ${Math.min(...values)}`);
