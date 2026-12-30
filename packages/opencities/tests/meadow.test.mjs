@@ -172,3 +172,10 @@ test("a trail that is mixed with wild grass in the painted ground still counts a
     for (const beside of [land, lawn]) for (const t of [0, 0.25, 0.5, 0.75, 1]) assert.ok(pavedOn(wild, mix(wild, beside, t)) < 0.05, `${rain}: no trail along the edge`);
   }
 });
+
+test("a hill that is cut into parts shows no line of low grass where they meet", () => {
+  const part = (x0, x1) => { const sides = sidesOf([[x0, -50], [x1, -50], [x1, 50], [x0, 50]]); return { prairie: false, sides, high: 1, box: [x0, -50, x1, 50] }; };
+  const whole = chosen([part(-50, 50)]).spots, cut = chosen([part(-50, 5), part(-5, 50)]).spots;
+  assert.ok(whole.length > 100);
+  assert.deepEqual(cut, whole);
+});

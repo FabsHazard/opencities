@@ -36,8 +36,8 @@ export function unpack(steps) {
 /** Which wild grass grows in a climate, how high it stands in meters, and whether it covers the hills by itself. Elsewhere sheep, mowers and woods keep hills from it, so it only grows where the map has grassland. @param {{ rain: number[], warm: number[] }} climate millimeters and degrees Celsius of each month @param {number} lat */
 export function wildIn({ rain, warm }, lat) {
   // Köppen's rule for the tropics: even the coolest month has 18 degrees.
-  const tropic = Math.min(...warm) >= 18, year = rain.reduce((s, n) => s + n, 0), wet = Math.min(1, Math.max(0, (year - 500) / 1000));
-  return { kind: tropic ? "tropic" : "wild", high: tropic ? Math.round((0.6 + 0.8 * wet) * 10) / 10 : 0.5, hills: tropic || drySummer(rain, lat) };
+  const tropic = Math.min(...warm) >= 18, year = rain.reduce((s, n) => s + n, 0), high = Math.min(tropic ? 1.4 : 0.5, Math.max(0.2, 0.2 + year / 1000));
+  return { kind: tropic ? "tropic" : "wild", high: Math.round(high * 10) / 10, hills: tropic || drySummer(rain, lat) };
 }
 /** Whether grass there dries out every summer, from the average rain of each month in millimeters. This is Köppen's rule for a Mediterranean climate: the driest summer month has less than 40 mm, and less than a third of the wettest winter month. South of the equator, summer is from October to March. @param {number[]} rain @param {number} lat */
 export function drySummer(rain, lat) {

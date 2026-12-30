@@ -94,7 +94,9 @@ export function* choosing(meadows: Meadow[], x: number, z: number, size: Size, o
       const key = `${k},${j}`;
       let is = known.get(key);
       if (is === undefined) {
-        const m = near.find((m) => within(m, px, pz)), free = m ? Math.min(fromEdge(m, px, pz) + CLEAR, room(px, pz)) : 0;
+        const all = near.filter((m) => within(m, px, pz)), [m] = all;
+        // Large hills are cut into parts that overlap a little. Only their common edge counts, or a line of low grass would show where they meet.
+        const free = m ? Math.min(Math.max(...all.map((one) => fromEdge(one, px, pz))) + CLEAR, room(px, pz)) : 0;
         if (!m || free < CLEAR) is = null;
         else {
           // Taller and shorter patches, as wind, soil and feet leave them. A prairie grows in clumps, with little between them.
