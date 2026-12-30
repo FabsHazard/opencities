@@ -72,7 +72,7 @@ export function streetOf(roads: Roads, [x, , z, wide]: LampSpot) {
   return best;
 }
 
-const IRON = "#2e3234", STONE = "#b8ab94", STONE_DARK = "#9a8c74", GLASS = "#d9d4c4";
+const IRON = "#93aca8", STONE = "#cfc0aa", STONE_DARK = "#b3a189", GLASS = "#e8e2d2";
 const boxAt = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 /** A straight iron bar between two points. Open-ended: its ends are buried in what it joins. */
 const bar = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, r: number) => {
@@ -81,53 +81,68 @@ const bar = (ax: number, ay: number, az: number, bx: number, by: number, bz: num
     .applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.sub(a).normalize()))
     .translate(mid.x, mid.y, mid.z);
 };
-/** A hanging lantern: iron cap and foot, glass between that glows after dark (lens 3). */
-const lantern = (x: number, y: number, z: number, s = 1): Part[] => [
-  [new THREE.CylinderGeometry(0.03 * s, 0.24 * s, 0.2 * s, 6, 1, true).translate(x, y + 0.27 * s, z), IRON],
-  [new THREE.CylinderGeometry(0.16 * s, 0.12 * s, 0.36 * s, 6, 1, true).translate(x, y, z), GLASS, 3],
-  [new THREE.CylinderGeometry(0.12 * s, 0.03 * s, 0.16 * s, 6, 1, true).translate(x, y - 0.26 * s, z), IRON],
-];
-
-/** Pere Falqués' bench-lamp for Passeig de Lluís Companys (1906), low-poly: stone bench, volutes,
- * fluted column, two diagonal arms with hanging lanterns and a taller central mast. It stands on
- * 0,0, the bench runs along x (the street) and the seat faces +z (the street it lights).
- * Not the Passeig de Gràcia design: no trencadís, the bench is plain stone. Sizes are estimates. */
+/** Pere Falqués' bench-lamp for Passeig de Lluís Companys (1906), low-poly, from photos of the
+ * real lamps: a stone pedestal whose faces carry big scroll volutes with a seat under each, a
+ * fluted stone column with a bulbous capital, and pale blue-grey painted iron above — two lattice
+ * arms spanning across the promenade (+z is toward the street, so the arms run along z), each
+ * ending in a scroll with a tiered lantern and opal globe hanging below it, and a central mast
+ * ending in a pinecone finial. There are two lanterns, not three: the mast carries no lamp.
+ * Not the Passeig de Gràcia design: no trencadís, the bench is plain stone. Sizes are estimates
+ * from photos (no surveyed dimensions found). */
 const falques = (): Part[] => {
   const parts: Part[] = [
-    // Stone bench: plinth, two cheeks, seat and a low back the column rises through.
-    [boxAt(2.3, 0.16, 0.74, 0, 0.08, -0.02), STONE_DARK],
-    [boxAt(0.2, 0.34, 0.58, -0.88, 0.33, -0.02), STONE],
-    [boxAt(0.2, 0.34, 0.58, 0.88, 0.33, -0.02), STONE],
-    [boxAt(2.2, 0.12, 0.64, 0, 0.56, 0), STONE],
-    [boxAt(2.2, 0.24, 0.12, 0, 0.74, -0.3), STONE],
-    [boxAt(1.9, 0.34, 0.1, 0, 0.33, 0.22), STONE_DARK],
-    [boxAt(0.62, 0.5, 0.5, 0, 0.41, -0.18), STONE_DARK],
-    // Volutes: scrolls at the bench ends and the pair that separates bench from column.
-    ...[-1, 1].map((s): Part => [new THREE.TorusGeometry(0.13, 0.035, 4, 7, 4.4).rotateY(Math.PI / 2).translate(s * 1.06, 0.78, -0.16), IRON]),
-    ...[-1, 1].map((s): Part => [new THREE.TorusGeometry(0.17, 0.04, 4, 7, 4.4).translate(s * 0.36, 1.12, -0.18), IRON]),
-    // Fluted column: a tapered drum with six ribs standing proud of it, collars top and bottom.
-    [new THREE.CylinderGeometry(0.1, 0.15, 2.5, 10, 1, true).translate(0, 1.9, -0.18), IRON],
+    // Stone pedestal: plinth, body and cap slab, with a seat slab on every face so sitters can
+    // face the promenade, the street or along it, as on the real lamps.
+    [boxAt(3.0, 0.18, 2.4, 0, 0.09, 0), STONE_DARK],
+    [boxAt(2.5, 0.78, 1.66, 0, 0.57, 0), STONE],
+    [boxAt(2.56, 0.16, 1.86, 0, 1.02, 0), STONE_DARK],
+    [boxAt(2.2, 0.12, 0.52, 0, 0.48, 1.06), STONE],
+    [boxAt(2.2, 0.12, 0.52, 0, 0.48, -1.06), STONE],
+    [boxAt(0.42, 0.12, 1.4, 1.3, 0.48, 0), STONE],
+    [boxAt(0.42, 0.12, 1.4, -1.3, 0.48, 0), STONE],
+    // The big stone scroll volutes on the promenade and street faces, above the seats.
+    ...[-1, 1].flatMap((f): Part[] => [-1, 1].map((s): Part =>
+      [new THREE.TorusGeometry(0.34, 0.14, 3, 7, 4.8).rotateZ(2.2).translate(s * 0.8, 0.66, f * 0.88), STONE])),
+    ...[-1, 1].map((f): Part =>
+      [new THREE.TorusGeometry(0.3, 0.13, 3, 7, 4.8).rotateY(Math.PI / 2).rotateX(2.2).translate(f * 1.28, 0.66, 0), STONE]),
+    // Fluted stone column: base drum, shaft with ribs standing proud, leaf collar, bulb capital.
+    [new THREE.CylinderGeometry(0.46, 0.56, 0.2, 8).translate(0, 1.2, 0), STONE_DARK],
+    [new THREE.CylinderGeometry(0.3, 0.37, 1.5, 12, 1, true).translate(0, 2.02, 0), STONE],
     ...Array.from({ length: 6 }, (_, i): Part => {
       const a = (i / 6) * Math.PI * 2;
-      return [boxAt(0.03, 2.4, 0.03, Math.cos(a) * 0.135, 1.9, -0.18 + Math.sin(a) * 0.135), IRON];
+      return [boxAt(0.035, 1.42, 0.035, Math.cos(a) * 0.345, 2.02, Math.sin(a) * 0.345), STONE_DARK];
     }),
-    [new THREE.CylinderGeometry(0.19, 0.22, 0.16, 10, 1, true).translate(0, 0.72, -0.18), IRON],
-    [new THREE.CylinderGeometry(0.16, 0.13, 0.18, 10, 1, true).translate(0, 3.2, -0.18), IRON],
-    // Capital with a hint of the vegetal relief, then the central mast.
-    [new THREE.CylinderGeometry(0.05, 0.2, 0.34, 8, 1, true).translate(0, 3.46, -0.18), IRON],
-    ...[-1, 1].map((s): Part => [new THREE.CylinderGeometry(0.01, 0.07, 0.34, 5, 1, true).rotateZ(s * 0.7).translate(s * 0.16, 3.42, -0.18), IRON]),
-    [bar(0, 3.55, -0.18, 0, 4.95, -0.18, 0.04), IRON],
-    ...lantern(0, 5.18, -0.18, 1.15),
-    [new THREE.CylinderGeometry(0.005, 0.05, 0.3, 5, 1, true).translate(0, 5.72, -0.18), IRON],
+    [new THREE.CylinderGeometry(0.42, 0.34, 0.24, 10, 1, true).translate(0, 2.86, 0), IRON],
+    [new THREE.SphereGeometry(0.43, 7, 4).scale(1, 0.78, 1).translate(0, 3.2, 0), STONE_DARK],
+    ...Array.from({ length: 4 }, (_, i): Part => {
+      const a = (i / 4) * Math.PI * 2 + 0.4;
+      return [new THREE.CylinderGeometry(0.01, 0.07, 0.3, 4, 1, true).rotateX(Math.sin(a) * 0.7).rotateZ(-Math.cos(a) * 0.7).translate(Math.cos(a) * 0.36, 3.42, Math.sin(a) * 0.36), IRON];
+    }),
+    // Central mast with collars, a leaf crown and the pinecone finial. It carries no lantern.
+    [bar(0, 3.35, 0, 0, 6.55, 0, 0.045), IRON],
+    [new THREE.CylinderGeometry(0.13, 0.09, 0.22, 8, 1, true).translate(0, 4.35, 0), IRON],
+    [new THREE.CylinderGeometry(0.16, 0.07, 0.26, 8, 1, true).translate(0, 5.95, 0), IRON],
+    [new THREE.SphereGeometry(0.17, 6, 4).scale(1, 1.55, 1).translate(0, 6.82, 0), IRON],
+    [bar(0, 7.02, 0, 0, 7.18, 0, 0.018), IRON],
   ];
-  // Two diagonal arms, each turning up at the end with a lantern hanging below the turn.
+  // Two lattice arms across the promenade. Each is two chords with diagonal ties, ending in a
+  // scroll; the lantern hangs from the scroll on a short rod: stacked tiers, a disc, opal globe.
   for (const s of [-1, 1]) {
     parts.push(
-      [bar(0, 3.35, -0.18, s * 1.08, 4.18, -0.18, 0.035), IRON],
-      [bar(s * 1.08, 4.18, -0.18, s * 1.3, 4.42, -0.18, 0.03), IRON],
-      [bar(0, 2.95, -0.18, s * 0.72, 3.82, -0.18, 0.022), IRON],
-      [boxAt(0.035, 0.3, 0.035, s * 1.3, 4.28, -0.18), IRON],
-      ...lantern(s * 1.3, 3.92, -0.18),
+      [bar(0, 3.5, s * 0.2, 0, 5.95, s * 2.4, 0.04), IRON],
+      [bar(0, 3.1, s * 0.5, 0, 5.6, s * 2.45, 0.032), IRON],
+    );
+    for (let i = 1; i <= 4; i++) {
+      const t = i / 5;
+      parts.push([bar(0, 3.5 + 2.45 * t, s * (0.2 + 2.2 * t), 0, 3.1 + 2.5 * ((i - 1) / 5), s * (0.5 + 1.95 * ((i - 1) / 5)), 0.018), IRON]);
+    }
+    parts.push(
+      [new THREE.TorusGeometry(0.36, 0.035, 3, 7, 4.4).rotateY(Math.PI / 2).rotateX(s > 0 ? 1.2 : 4.3).translate(0, 5.92, s * 2.62), IRON],
+      [bar(0, 5.95, s * 2.78, 0, 5.5, s * 2.78, 0.02), IRON],
+      [new THREE.CylinderGeometry(0.07, 0.1, 0.16, 7, 1, true).translate(0, 5.44, s * 2.78), IRON],
+      [new THREE.CylinderGeometry(0.12, 0.14, 0.18, 7, 1, true).translate(0, 5.28, s * 2.78), IRON],
+      [new THREE.CylinderGeometry(0.24, 0.24, 0.05, 9).translate(0, 5.12, s * 2.78), IRON],
+      [new THREE.SphereGeometry(0.21, 7, 4).translate(0, 4.9, s * 2.78), GLASS, 3],
     );
   }
   return parts;
@@ -141,7 +156,7 @@ export const LAMP_LOOKS: Record<string, { wide: number; deep: number; tall: numb
     const pole = (h: number, r: number) => new THREE.CylinderGeometry(r * 0.7, r, h + 0.5, 7).translate(0, h / 2 - 0.25, 0);
     return [[pole(8.1, 0.09), "#3d4346"], [new THREE.CylinderGeometry(0.17, 0.2, 1.2, 8).translate(0, 0.1, 0), "#33383b"], [boxAt(0.08, 0.08, 1.5, 0, 8.08, 0.7), "#3d4346"], [boxAt(0.28, 0.12, 0.7, 0, 8.06, 1.5), "#4b5256"], [boxAt(0.2, 0.03, 0.55, 0, 7.98, 1.5), GLASS, 3]];
   } },
-  "falques-lluis-companys": { wide: 3.1, deep: 0.85, tall: 5.9, make: falques },
+  "falques-lluis-companys": { wide: 3.05, deep: 6.0, tall: 7.2, make: falques },
 };
 /** One lamp of a kind as a single shape, ready to instance. An unknown kind is generic. */
 export const lampGeometry = (kind: string) => join((LAMP_LOOKS[kind] ?? LAMP_LOOKS.generic).make());
@@ -149,7 +164,8 @@ export const lampGeometry = (kind: string) => join((LAMP_LOOKS[kind] ?? LAMP_LOO
 export function lampBody(kind: string, x: number, z: number, turn: number): Post[] {
   if (kind !== "falques-lluis-companys") return [{ x, z, r: 0.18, tall: 8 }];
   const at = (lx: number, lz: number) => ({ x: x + Math.cos(turn) * lx + Math.sin(turn) * lz, z: z - Math.sin(turn) * lx + Math.cos(turn) * lz });
-  return [...[-0.8, 0, 0.8].map((lx) => ({ ...at(lx, -0.02), r: 0.34, tall: 0.95 })), { ...at(0, -0.18), r: 0.2, tall: 5.9 }];
+  // The pedestal corners and the column: seats on every face are solid, arms overhead are not.
+  return [...[-1.05, 1.05].flatMap((lx) => [-0.8, 0.8].map((lz) => ({ ...at(lx, lz), r: 0.42, tall: 1.05 }))), { x, z, r: 0.3, tall: 7.2 }];
 }
 
 /** Street lamps, each of the kind its street is known for (see lamp-kinds.mjs), and traffic lights
