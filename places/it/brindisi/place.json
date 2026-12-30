@@ -103,13 +103,13 @@
     "recorded": 12,
     "floors": 501,
     "guessed": 8614,
-    "sections": 304,
+    "sections": 303,
     "bridges": 294,
-    "trees": 13057,
+    "trees": 13054,
     "mappedTrees": 1527
   },
   "relief": 35,
-  "built": "2026-12-29",
+  "built": "2026-12-30",
   "added": "2026-12-29",
   "view": {
     "at": [
@@ -145,6 +145,36 @@
       "license": "ODbL-1.0",
       "url": "https://www.openstreetmap.org/copyright",
       "used": "Tree positions and known species"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/node/2714492696",
+      "used": "Shape of Colonne Romane e Scalinata Virgiliana"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/267756655",
+      "used": "Shape of Monumento al Marinaio d'Italia"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/relation/14680797",
+      "used": "Shape of Terrazza del Monumento al Marinaio"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/relation/6279079",
+      "used": "Shape of Castello Alfonsino"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/422354196",
+      "used": "Shape of Forte a Mare"
     }
   ]
 }

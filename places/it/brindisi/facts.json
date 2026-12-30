@@ -1,7 +1,7 @@
 {
 "w147850323":{"name":"Colonne","height":4,"use":"retail"},
 "w257650846":{"name":"Castello Svevo di Brindisi","year":"1227","wikidata":"Q3662381"},
-"w267756655":{"name":"Italian Sailor Monument","height":54,"use":"attraction","wikidata":"Q1946554"},
+"w267756655":{"name":"Monumento al Marinaio d'Italia","height":54,"use":"attraction","wikidata":"Q1946554"},
 "w272916364":{"name":"Liceo Scientifico \"Fermi-Monticelli\" Brindisi","height":10.8,"use":"school","website":"http://weareschool.fermiliceobrindisi.it"},
 "w272925175":{"name":"Guardia di Finanza","use":"police"},
 "w313267732":{"name":"Porta Lecce"},
@@ -192,5 +192,7 @@
 "r12934552":{"name":"Palazzina A","height":11.7,"use":"apartments"},
 "r12934554":{"name":"Palazzina B","height":11.7,"use":"apartments"},
 "r18030880":{"name":"Palazzo del Seminario"},
-"r18174658":{"name":"Parrocchia San Leucio Protovescovo","use":"church"}
+"r18174658":{"name":"Parrocchia San Leucio Protovescovo","use":"church"},
+"n2714492696":{"name":"Colonne Romane e Scalinata Virgiliana"},
+"r14680797":{"name":"Terrazza del Monumento al Marinaio"}
 }
