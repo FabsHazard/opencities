@@ -12,6 +12,10 @@ const SURVEYS = {
   country: { from: `${HEIGHTS}/new-zealand/new-zealand-contour/dem_8m/2193`, cell: 8 },
   photo: { from: `${IMAGES}/southland/southland_2005-2011_0.75m/rgb/2193`, scale: 10000, cell: 0.75 },
   satellite: { from: `${IMAGES}/new-zealand/new-zealand_2024-2025_10m/rgb/2193`, cell: 10 },
+  // Hamilton, for `hamilton.mjs`.
+  "hamilton-ground": { from: `${HEIGHTS}/waikato/hamilton_2025/dem_1m/2193`, scale: 10000, cell: 1 },
+  "hamilton-surface": { from: `${HEIGHTS}/waikato/hamilton_2025/dsm_1m/2193`, scale: 10000, cell: 1 },
+  "hamilton-photo": { from: `${IMAGES}/waikato/hamilton_2025_0.05m/rgb/2193`, scale: 1000, cell: 0.05 },
 };
 /** Where Southland's surveys were checked: around Milford Sound, [south, west, north, east]. */
 export const MILFORD = [-44.8, 167.7, -44.5, 168.1];
@@ -73,7 +77,7 @@ export async function openSurvey(name, [s, w, n, e], cell) {
   for (let x = Math.floor((x0 - 988000) / wide); 988000 + x * wide < x1; x++) for (let y = Math.floor((6234000 - y1) / tall); 6234000 - y * tall > y0; y++) {
     const sheet = sheetAt(988000 + (x + 0.5) * wide, 6234000 - (y + 0.5) * tall, scale), url = `${from}/${sheet}.tiff`;
     jobs.push(async () => {
-      const piece = (at, long) => getBytes(url, { range: [at, long], timeout: 60_000 }), head = await piece(0, 65536).catch((err) => { if (/answered 404/.test(err.message)) return null; throw err; });
+      const piece = (at, long) => getBytes(url, { range: [at, long], timeout: 60_000, whole: at ? (b) => b.length === long : undefined }), head = await piece(0, 65536).catch((err) => { if (/answered 404/.test(err.message)) return null; throw err; });
       if (!head) return;
       const levels = await levelsOf(head, piece), l = levels.filter((v) => v.cell <= cell * 1.01).at(-1) ?? levels[0], row = Math.ceil(l.width / l.tile), size = l.cell * l.tile, tiles = new Map();
       files.set(`${x},${y}`, { ...l, row, tiles });
