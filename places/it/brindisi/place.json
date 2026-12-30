@@ -111,20 +111,6 @@
   "relief": 35,
   "built": "2026-12-29",
   "added": "2026-12-29",
-  "sources": [
-    {
-      "name": "OpenStreetMap contributors",
-      "license": "ODbL-1.0",
-      "url": "https://www.openstreetmap.org/copyright",
-      "used": "Buildings, streets, water, parks"
-    },
-    {
-      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
-      "license": "Various open licenses",
-      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
-      "used": "Ground heights"
-    }
-  ],
   "view": {
     "at": [
       40.64455,
@@ -140,5 +126,25 @@
     {"id":"w257650846","name":"Castello Svevo","names":{"es":"Castillo Suabo de Brindisi","fr":"Château Suève de Brindisi","de":"Castello Svevo","it":"Castello svevo","tr":"Svevo Kalesi, Brindisi"}},
     {"id":"w422354215","name":"Santa Maria del Casale","wikidata":"Q3673720","names":{"es":"Iglesia de Santa María del Casale","de":"Santa Maria di Casale","it":"Chiesa di Santa Maria del Casale","hi":"सांता मारिया देल कासाले"}},
     {"id":"r6279079","name":"Castello Alfonsino","names":{"fr":"Château Alfonsino","de":"Castello Alfonsino","it":"Castello alfonsino","tr":"Alfonsino Kalesi"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Tree positions and known species"
+    }
   ]
 }
