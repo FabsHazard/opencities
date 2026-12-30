@@ -75,7 +75,7 @@ test("lamps instance by kind, by the street name order, and unknown kinds fall b
   const written = [[20, -400, 0, 400, 0], [10, -400, 100, 400, 100]];
   const scene = new THREE.Scene(), world = { ground: () => 0, floor: () => 0, push: () => false };
   let solid = [];
-  const posts = postsOf(scene, roadsOf([written[1], written[0]]), world, {}, [[0, 8, 10, 20], [0, 8, -45, 10]], () => {}, false, (list) => { solid = list; }, false, roadsOf(written));
+  const posts = postsOf(scene, roadsOf([written[1], written[0]]), world, {}, [[0, 8, 10, 20], [0, 8, -45, 10]], () => {}, false, (list) => { solid = list; }, false, undefined, roadsOf(written));
   const counts = () => scene.children.filter((c) => c.isInstancedMesh && c.count > 0).map((c) => {
     c.geometry.computeBoundingBox();
     const b = c.geometry.boundingBox;
