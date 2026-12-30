@@ -17,7 +17,17 @@ const place = fileURLToPath(new URL("../../../places/it/brindisi", import.meta.u
 const json = (file) => JSON.parse(readFileSync(join(place, file), "utf8"));
 const p = project(json("place.json").center), hills = json("scene.json").hills;
 const base = groundFrom(hills), surface = groundFrom(hills, true);
-const areas = await overpass('[out:json][timeout:60];(way["amenity"="parking"](40.651,17.929,40.664,17.955);way["aeroway"](40.65,17.91,40.679,17.97);nwr["name"~"ENAV",i](40.65,17.91,40.68,17.97););out geom;');
+const casale = [700374070, 366696408];
+const parking = [86637124, 164842431, 366696403, 523668310, 523668312, 699281570, 1341604727, 1342261644];
+const apron = [86637189];
+const ways = [...casale, ...parking, ...apron];
+const areas = await overpass(`[out:json][timeout:60];way(id:${ways.join(",")});out geom;`);
+const outlines = new Map(areas.map((q) => [q.id, q.geometry]));
+for (const way of ways) {
+  const ring = outlines.get(way);
+  if (!ring || ring.length < 4 || ring[0].lat !== ring.at(-1).lat || ring[0].lon !== ring.at(-1).lon)
+    throw new Error(`Missing or open airport outline on OpenStreetMap way ${way}`);
+}
 const paint = "stone #ede5cd";
 
 async function draw(id, name, ids, at, apron = false) {
@@ -35,7 +45,7 @@ async function draw(id, name, ids, at, apron = false) {
     } else k.s.tri(apron ? "stone #aaa89e" : "stone #878789", point(u), point(v), point(w));
   }
   for (const way of ids) {
-    const ring = areas.find((q) => q.id === way).geometry.slice(0, -1).map((q) => {
+    const ring = outlines.get(way).slice(0, -1).map((q) => {
       const [x, y] = p.exact(q);
       return [(x - a) / 2, (y - b) / 2];
     });
@@ -66,6 +76,6 @@ async function draw(id, name, ids, at, apron = false) {
     notes: "Drawn by site/scripts/art/brindisi-aeroporto.mjs from mapped pavement edges. Markings are indicative. See SOURCES.md." }, console.log);
 }
 
-await draw("parcheggi-casale", "Parcheggi P8 e P9", [700374070, 366696408], [40.65549, 17.93512]);
-await draw("parcheggi-aeroporto", "Parcheggio Aeroporto", [86637124, 164842431, 366696403, 523668310, 523668312, 699281570, 1341604727, 1342261644], [40.65806, 17.93859]);
-await draw("piazzale-aeroporto", "Piazzale dell'aeroporto", [86637189], [40.65698, 17.93985], true);
+await draw("parcheggi-casale", "Parcheggi P8 e P9", casale, [40.65549, 17.93512]);
+await draw("parcheggi-aeroporto", "Parcheggio Aeroporto", parking, [40.65806, 17.93859]);
+await draw("piazzale-aeroporto", "Piazzale dell'aeroporto", apron, [40.65698, 17.93985], true);
