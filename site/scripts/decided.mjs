@@ -2,7 +2,7 @@
 //   npm run decided -- decisions.json        only says what it would do
 //   npm run decided -- decisions.json --go NUMBER@COMMIT   clears exactly that one, and --go can come more than once: it comments whose Go it was, looks again, and runs npm run finish -- NUMBER --train --at COMMIT
 // It decides nothing about what may land: it asks the rules in auto-merge.mjs, and finish.mjs asks them again. docs/decision-cards.md says what it leaves to a person.
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -201,4 +201,5 @@ async function main() {
   }
   console.log(`\n${go ? `${count.cleared} cleared` : `${count.clear} would be cleared`}, ${count.read} to read first, ${count.leave} left alone, ${count.done} with nothing to do${count.failed ? `, ${count.failed} that went wrong: look at those with a ✗` : ""}.${go ? "" : " Nothing was changed."}${ready.length ? ` To clear exactly those with a ✓, run it again with:\n${ready.join(" ")}` : ""}`);
 }
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await main().catch((e) => { console.error(e.message); process.exit(1); });
+// The real path: macOS keeps its temporary folder behind a link, and Node names this file without it.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) await main().catch((e) => { console.error(e.message); process.exit(1); });

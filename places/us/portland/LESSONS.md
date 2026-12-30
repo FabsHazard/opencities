@@ -50,6 +50,8 @@ Run `node site/scripts/art/portland-pittock-grounds.mjs` from the repository roo
 
 Cut the paving against every terrain triangle it crosses. A wide strip with only its outside edges sampled can disappear in the middle of a bend. Test the walking line through the porch opening and both ways across the fan steps. The rounded end of a high floor strip can project across the final risers. Continue each curved strip down to the toe to remove that drop.
 
+Check the whole veranda rim against the walking floor, including the bends around both turrets. At 9.65 m east and 10 m north of the house origin the floor should be at 284.19 m. A 2 m strip reaches 1.8 m to each side in `pavedOn`. Keep that reach clear of the first riser. Walk both curved flights up and down, including the outer corners of the fan.
+
 Inspect the small file from the lawn bench and at the viewing rail. Reducing a mass of flower heads and the slender steel furniture together can remove the bench legs. Thin the flowers first and retain the painted frame faces. Moving only misplaced trees within their existing slots also keeps the rest of the city's variations stable.
 
 # Pioneer Courthouse Square
