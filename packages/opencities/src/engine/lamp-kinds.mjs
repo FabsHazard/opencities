@@ -1,0 +1,26 @@
+// Which street lamps a place is known for, and where in it. The builder, the checks and the viewer share this list, as with postbox-kinds.mjs.
+// A place or street that isn't here keeps the generic lamp, because we never make a local design up.
+// This says what a lamp on a named street looks like, never where lamps stand or how many there are:
+// spots still come from the street layout, so a registry entry cannot invent a position or a count.
+
+/** What a street lamp is. "generic" is the ordinary arm-over-the-road lamp every place gets. */
+export const KINDS = ["generic", "falques-lluis-companys"];
+
+/** Places with a lamp of their own, by the street it stands on. `street` must match the whole name the map gives the road. */
+export const LAMPED = {
+  "es/barcelona": [
+    {
+      kind: "falques-lluis-companys",
+      street: /^Passeig de Lluís Companys$/,
+      // Pere Falqués, 1906: wrought iron on a stone base, bench and light in one, volutes, a fluted
+      // column, two diagonal arms and a central mast. Distinct from his Passeig de Gràcia bench-lamps
+      // (trencadís-clad), which this kind must not be used for.
+      // Sources disagree on the count (eleven in the street-furniture survey, about twenty elsewhere),
+      // so no count or position is recorded here.
+      source: "https://ca.wikipedia.org/wiki/Mobiliari_urb%C3%A0_de_Barcelona",
+    },
+  ],
+};
+
+/** The kind of lamp on a street of a place, or "generic" when nothing is known about it. */
+export const kindOf = (place, street) => LAMPED[place]?.find((entry) => street && entry.street.test(street))?.kind ?? "generic";
