@@ -9,7 +9,7 @@ export const LIGHT = { sky: "#4a80b4", mid: "#9dbfd6", horizon: "#ecdcc6", storm
 /** Where the sun is: east, up, south. Shadows on the ground use the same direction. */
 export const SUN = [-0.62, 0.6, 0.5] as const;
 
-export type Look = { front?: { bay: number; inset: number; sill: number; frame: number; brick: number; balconies?: boolean }; walls: string[]; roofs: string[]; ground: string; road: string; green: string; /** The country beyond an inland map's edge. */ wild?: string; /** Colors of pitched tile roofs, where small buildings usually have them. */ tiles?: string[]; /** How many of those small buildings have one, from 0 to 1. Without it, 0.85. The rest are flat. */ pitched?: number; /** Water tanks on flat roofs, and how many roofs have one, from 0 to 1. */ tanks?: { colors: string[]; share: number }; /** With `tiles`, gives low houses single slopes, gables and peaks at their own pitch, in these colors. */ clay?: string[]; /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Country roads: no sidewalks, crossings, street lamps or traffic lights. */ country?: boolean; /** How common glass fronts are, where 1 is typical and 0.5 is half as many. */ glass?: number; /** How much of the aerial photo shows on streets and roofs, where 1 is all of it. In narrow streets a photo mostly shows leaning buildings. Parks always show it. */ photo?: number; /** On a hilly map, streets and parks within this many meters of the center are painted in a second, sharper picture. It takes 22 MB of graphics memory. */ close?: number; /** Above this many meters over the map's zero, the ground shows all of the photo. For a mountain beside a town whose photo is from a satellite, too coarse for its streets. */ open?: number; /** The color of bare cliffs in high mountains, where snow in the photo stays white on them. Without it, cliffs are pale granite. */ rock?: string; /** How far the air is clear in a park, or in a city in the mountains, in meters, where 11,000 is typical. Thin mountain air is clearer. */ clear?: number; /** The far edge of the country around a park fades into the sky, for a map seen from high up in clear air. */ fades?: boolean };
+export type Look = { front?: { bay: number; inset: number; sill: number; frame: number; brick: number; balconies?: boolean }; walls: string[]; roofs: string[]; ground: string; road: string; green: string; /** The country beyond an inland map's edge. */ wild?: string; /** Colors of pitched tile roofs, where small buildings usually have them. */ tiles?: string[]; /** How many of those small buildings have one, from 0 to 1. Without it, 0.85. The rest are flat. */ pitched?: number; /** Water tanks on flat roofs, and how many roofs have one, from 0 to 1. */ tanks?: { colors: string[]; share: number }; /** With `tiles`, gives low houses single slopes, gables and peaks at their own pitch, in these colors. */ clay?: string[]; /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Country roads: no sidewalks, crossings, street lamps or traffic lights. */ country?: boolean; /** Roads of bare concrete slabs instead of asphalt, with grass right up to them: no sidewalks, crosswalks, lane lines or traffic lights. */ concrete?: boolean; /** How common glass fronts are, where 1 is typical and 0.5 is half as many. */ glass?: number; /** How much of the aerial photo shows on streets and roofs, where 1 is all of it. In narrow streets a photo mostly shows leaning buildings. Parks always show it. */ photo?: number; /** On a hilly map, streets and parks within this many meters of the center are painted in a second, sharper picture. It takes 22 MB of graphics memory. */ close?: number; /** Above this many meters over the map's zero, the ground shows all of the photo. For a mountain beside a town whose photo is from a satellite, too coarse for its streets. */ open?: number; /** The color of bare cliffs in high mountains, where snow in the photo stays white on them. Without it, cliffs are pale granite. */ rock?: string; /** How far the air is clear in a park, or in a city in the mountains, in meters, where 11,000 is typical. Thin mountain air is clearer. */ clear?: number; /** The far edge of the country around a park fades into the sky, for a map seen from high up in clear air. */ fades?: boolean };
 
 /** The time of day. See light.ts. */
 const day = /* glsl */ `
@@ -1586,6 +1586,17 @@ export const streetFragment = /* glsl */ `
     } else if (free > 110.0) {
       // COBBLED in explore/streets.ts. No lines are painted on cobbles.
       c = setts(across, along, grain);
+    #ifdef CONCRETE
+    } else {
+      // Slabs with a joint down the middle and one across every 4.5 m on each side, ribbed for grip, and a worn white line along the edge.
+      float lane = across < 0.0 ? 0.0 : 1.0, slab = hash(vec2(floor(along / 4.5 + lane * 0.5), lane));
+      float rib = (soft(vec2(across * 0.8, along * 26.0)) - 0.5) * (1.0 - smoothstep(0.15, 0.5, fwidth(along * 26.0)));
+      c = vec3(0.565, 0.535, 0.495) * (1.0 + 0.16 * grain + 0.10 * (slab - 0.5) * close + 0.16 * rib);
+      float seam = max(within(off, -1.0, 0.025), 0.7 * within(abs(fract(along / 4.5 + lane * 0.5) - 0.5) * 4.5, -1.0, 0.018));
+      c *= 1.0 - 0.5 * seam * close;
+      c = mix(c, vec3(0.80, 0.79, 0.75), within(half_ - off, 0.12, 0.24) * smoothstep(0.25, 0.7, soft(vec2(along * 0.6, across * 5.0))) * 0.7 * step(3.0, half_));
+    }
+    #else
     } else {
       float gutter = half_-off;
       float track = abs(abs(off-half_*0.5)-0.86);
@@ -1623,6 +1634,7 @@ export const streetFragment = /* glsl */ `
       c = mix(c, vec3(0.80, 0.80, 0.77), line * worn);
       c = mix(c, uGold, gold * worn);
     }
+    #endif
     c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * (uWalk > 0.5 ? 0.85 : 0.55));
     float rain = uStorm * (1.0 - uSnow);
     vec3 water = rain > 0.01 ? rainOn(across, along, half_, rain) : vec3(0.0);

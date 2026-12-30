@@ -22,6 +22,7 @@ import { STYLES } from "./engine/styles.ts";
 import { checkHouses } from "./houses.mjs";
 import { checkOtherStyles, checkStyle, checkStyleName } from "./look.mjs";
 import { KINDS as BOXES, postOf } from "./engine/postbox-kinds.mjs";
+import { nameOnly, phoneIn } from "./private.mjs";
 import { CLOSED } from "./sources.mjs";
 import { adviseOn, allChangedSince, baseOf, before, changedSince, checkContribution, citesWiki, OWNERS, placesTouched } from "./changed.mjs";
 
@@ -273,6 +274,8 @@ export function checkSigns({ source, license, read, style, green, names, nodes, 
   return bad;
 }
 
+/** How to put it right, without the number itself, because everybody can read what a check says. */
+const NUMBER = "Take it out, correct it on OpenStreetMap too, and never write it in the pull request";
 const SHOP = ["id", "name", "kind", "at", "cuisine", "address", "website", "hours", "level", "checked"];
 /** `street.json` is made by a command, so only its shape is checked. */
 export function checkStreet({ source, read, shops, timeZone, raised, buried, paths }, { center, reach }) {
@@ -298,6 +301,8 @@ export function checkStreet({ source, read, shops, timeZone, raised, buried, pat
     if (!text(s.name, 200) || !text(s.kind, 100)) say("needs a name and a kind");
     if (!spot(s.at) || Math.max(...to({ lat: s.at[0], lon: s.at[1] }).map(Math.abs)) > reach * 2 + 200) say("is outside this map");
     if (s.website !== undefined) say(link(s.website, "website"));
+    if (typeof s.address === "string" && phoneIn(s.address)) say(`its address holds a phone number. ${NUMBER}`);
+    if (typeof s.name === "string" && nameOnly(s.name) !== s.name) say(`its name holds a phone number or an email address. ${NUMBER}`);
   }
   return bad;
 }
@@ -348,6 +353,7 @@ export function checkAbout({ license, read, names, buildings, areas, stories }) 
     if (!ID.test(id)) say("isn't a map id");
     for (const k of Object.keys(b)) if (!ABOUT.includes(k)) say(`"${k}" isn't a field we use`);
     for (const k of ["website", "record"]) if (b[k] !== undefined) say(link(b[k], k));
+    if (typeof b.address === "string" && phoneIn(b.address)) say(`its address holds a phone number. ${NUMBER}`);
     if (b.entry !== undefined && !["free", "ticket"].includes(b.entry)) say("\"entry\" must be free or ticket");
   }
   return bad;
