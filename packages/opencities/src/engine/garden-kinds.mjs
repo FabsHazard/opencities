@@ -8,8 +8,9 @@ export const MEADOW = "#87854f";
 export const golden = (rain = 600) => { const t = Math.min(1, Math.max(0, (rain - 400) / 800)); return 1 - t * t * (3 - 2 * t); };
 /** The color of wild grass on the map, from above and from far away. The stems up close in `explore/meadow.ts` go from the same green to the same gold. @param {number} [rain] */
 export function wildColor(rain) {
-  const g = golden(rain), green = [0.38, 0.46, 0.2], gold = [0.66, 0.55, 0.32];
-  return `#${green.map((v, i) => Math.round((v + (gold[i] - v) * g) * 0.9 * 255).toString(16).padStart(2, "0")).join("")}`;
+  const g = golden(rain), green = [0.38, 0.46, 0.2], gold = [0.66, 0.55, 0.32], one = green.map((v, i) => v + (gold[i] - v) * g), gray = one[0] * 0.3 + one[1] * 0.59 + one[2] * 0.11, bleached = 0.45 * Math.min(1, Math.max(0, (560 - (rain ?? 600)) / 250));
+  // Where it hardly rains, the sun bleaches it, and dry soil shows between the stems.
+  return `#${one.map((v) => Math.round((v + (gray - v) * bleached) * 0.9 * 255).toString(16).padStart(2, "0")).join("")}`;
 }
 /** What stands in `gardens.json`. A `hedge` follows its line, and a `block` fills the outline it is given. */
 export const KINDS = ["hedge", "block", "bed", "shrub", ...TALL];
