@@ -512,6 +512,15 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
       }
       return height;
     },
+    /** Whether a sidewalk as drawn now covers a spot, or comes within `near` meters of it. */
+    paved(x: number, z: number, near = 0) {
+      for (const [u, v] of near ? [[0, 0], [near, 0], [-near, 0], [0, near], [0, -near]] : [[0, 0]]) {
+        if (!cells.has(cell(x + u) * 65536 + cell(z + v))) continue;
+        const base = ground(x + u, z + v);
+        if (this.floor(x + u, base, z + v) > base + 0.01) return true;
+      }
+      return false;
+    },
     floor(x: number, base: number, z: number) {
       if (!cells.length || Math.abs(base - ground(x,z)) > 0.05) return base;
       const key = cell(x) * 65536 + cell(z);

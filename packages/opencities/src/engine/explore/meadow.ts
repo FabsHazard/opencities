@@ -233,7 +233,7 @@ const fragment = /* glsl */ `
   }`;
 
 /** The tall grass around a person. It is only drawn, so people walk through it. */
-export function meadowOf(scene: THREE.Scene, roads: Roads, world: World, { defines, uniforms }: { defines: Record<string, number>; uniforms: Record<string, THREE.IUniform> }, file: GardenFile, spot: (at: [number, number]) => readonly [x: number, z: number], small: boolean) {
+export function meadowOf(scene: THREE.Scene, roads: Roads, world: World, { defines, uniforms }: { defines: Record<string, number>; uniforms: Record<string, THREE.IUniform> }, file: GardenFile, spot: (at: [number, number]) => readonly [x: number, z: number], small: boolean, paved?: (x: number, z: number) => boolean) {
   const meadows = meadowsOf(file, spot), size = small ? PHONE : DESKTOP, most = roomFor(size), still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const uFeet = { value: new THREE.Vector3() }, uTrail = { value: new THREE.Vector3() }, uTime = { value: 0 };
   const material = new THREE.ShaderMaterial({ defines: { ...(defines.PHOTO && { PHOTO: 1 }), ...(defines.STREAMED_SCENERY && { STREAMED_SCENERY: 1 }) }, vertexShader: vertex, fragmentShader: fragment, side: THREE.DoubleSide,
@@ -278,7 +278,9 @@ export function meadowOf(scene: THREE.Scene, roads: Roads, world: World, { defin
         const close = meadows.some(({ box: [a, b, c, d] }) => Math.hypot(Math.max(a - cx, 0, cx - c), Math.max(b - cz, 0, cz - d)) < size.reach + AGAIN);
         if (!close) { if (pages) for (const { mesh } of pages) mesh.visible = false; return; }
         pages ??= [make(), make()];
-        steps = choosing(meadows, cx, cz, size, pages[1 - shown].out, known, world.ground, roomOf(roads, world));
+        // A patch on the map can reach the street, and the sidewalk beside it is only drawn up close.
+        const room = roomOf(roads, world);
+        steps = choosing(meadows, cx, cz, size, pages[1 - shown].out, known, world.ground, paved ? (x, z) => paved(x, z) ? 0 : room(x, z) : room);
       }
       if (!steps || !pages) return;
       const end = performance.now() + 1;

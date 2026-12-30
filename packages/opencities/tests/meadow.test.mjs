@@ -66,6 +66,14 @@ test("the grass is made near a meadow and put away again", () => {
   meadow.dispose();
   assert.equal(scene.children.length, 0);
 });
+test("no grass grows through a sidewalk", () => {
+  const scene = new THREE.Scene(), world = { ground: () => 0, near: () => [], decksBy: () => [], push: () => false }, meadow = meadowOf(scene, roadsOf([]), world, { defines: {}, uniforms: {} }, file, spot, true, (x) => x > 0);
+  for (let i = 0; i < 3000 && !scene.children.some((m) => m.visible); i++) meadow.follow(new THREE.Vector3(0, 0, 0), 0.016);
+  const { geometry } = scene.children.find((m) => m.visible), roots = geometry.getAttribute("aRoot");
+  assert.ok(geometry.instanceCount > 100);
+  for (let i = 0; i < geometry.instanceCount; i++) assert.ok(roots.getX(i) <= 0);
+  meadow.dispose();
+});
 test("the ground under tall grass has its color, once, and farmland stays", () => {
   const farm = [1, 0, 0, 10, 0, 10, 10], old = [3, 0, 0, 1, 0, 1, 1], painted = paintTall({ green: [], fields: [farm, old] }, file.plants, place.center);
   assert.deepEqual(painted.fields[0], farm);
