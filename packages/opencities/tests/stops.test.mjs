@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { wrongWith } from "../../../site/scripts/art/stops.mjs";
+import { faceDown, wrongWith } from "../../../site/scripts/art/stops.mjs";
 
 /** The sides of a box around `[x, y]`, as triangles. */
 const box = (x, y, half, low, high) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([a, b], i, all) => { const [c, d] = all[(i + 1) % 4], at = (p, q, h) => [x + p * half, y + q * half, h]; return [at(a, b, low), at(c, d, low), at(c, d, high), at(a, b, low), at(c, d, high), at(a, b, high)]; });
@@ -20,4 +20,12 @@ test("what stops people has to stand high enough in the light version, or they s
   const post = box(0, 0, 0.3, 0, 1);
   assert.match(wrongWith(post, box(0, 0, 0.3, 0, 0.7), [ring(0, 0, 0.2)]), /too low/);
   assert.equal(wrongWith(post, box(0, 0, 0.3, 0, 1), [ring(0, 0, 0.2)]), undefined);
+});
+
+test("paving that faces down is refused, and the underside of a table isn't", () => {
+  const flat = (h) => [[0, 0, h], [4, 0, h], [4, 4, h], [0, 0, h], [4, 4, h], [0, 4, h]], over = (t) => t.toReversed();
+  assert.equal(faceDown(flat(0.24)), undefined);
+  assert.match(faceDown(over(flat(0.24))), /faces down/);
+  assert.match(faceDown([...flat(0.24), ...over(flat(0.24))]), /faces down/);
+  assert.equal(faceDown([...flat(0.24), ...over(flat(0.7))]), undefined);
 });

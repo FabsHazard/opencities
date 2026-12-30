@@ -1,3 +1,4 @@
+import { onlyPlaces } from "../../scripts/clearing.mjs";
 import { type Listed, REPO } from "./brand.ts";
 import { titled } from "./titled.ts";
 
@@ -15,7 +16,7 @@ export type Claude = "pass" | "unsure" | "reading" | "fail" | "none";
 export type Why = { k: "draft" | "conflicts" | "claude" | "small" } | { k: "check"; name: string } | { k: "approved" | "train"; who: string } | { k: "changes"; who: string; /** When they said Not yet on the review queue. */ at?: string };
 /** The newest word of a maintainer about the newest commit that its author hasn't answered, or null. `yes` says that it approved. */
 export type Spoke = { who: string; at: string; yes: boolean } | null;
-/** What its files need: places alone, more than that, or `.github`, which no merge train takes. */
+/** What its files need: only places with their own scripts, more than that, or `.github`, which no merge train takes. */
 export type Reach = "places" | "site" | "github";
 /** `review` is the link of Claude's check, which no other review of any version has. */
 export type QueuePull = { number: number; head: string; review: string | null; title: string; author: string | null; created: string; kind: Kind; state: State; why: Why[]; checks: { name: string; result: Result }[]; claude: Claude; labels: string[]; assigned: string[]; draft: boolean; /** The job for small changes may land it by itself. */ small: boolean; /** Its checks, Claude's review or a merge train haven't come for over an hour, so somebody has to look. */ slow: boolean; /** Somebody else wrote on it or reviewed it, or took it off a train, so the job for small changes leaves it to them. */ helper: string | null; spoke?: Spoke; reach?: Reach; /** Those of "assigned" whom it is assigned to, and not only asked for a review. */ owners?: string[] };
@@ -44,11 +45,13 @@ const UNSURE = /a person decides$/;
 /** The tabs of the page: what needs a person, what goes on without one, what its author has to change or somebody put on hold, and what landed in the last day. */
 export const TABS = ["person", "auto", "author", "landed"] as const;
 export type Tab = (typeof TABS)[number];
-export function tabOf(p: Pick<QueuePull, "state" | "small" | "slow" | "claude"> & { checks: { name: string; result: Result }[] }): Tab {
+/** Whether it conflicts with main. A train solves that only for one that a person cleared, so nothing lands it by itself. */
+export const conflicts = (p: Partial<Pick<QueuePull, "why">>) => !!p.why?.some((w) => w.k === "conflicts");
+export function tabOf(p: Pick<QueuePull, "state" | "small" | "slow" | "claude"> & Partial<Pick<QueuePull, "why">> & { checks: { name: string; result: Result }[] }): Tab {
   if (p.state === "hold" || p.state === "author") return "author";
   if (p.state === "train") return p.slow ? "person" : "auto";
   if (!passed(p.checks) || p.claude === "reading" || p.claude === "none") return p.slow ? "person" : "auto";
-  return p.small && p.claude === "pass" ? "auto" : "person";
+  return p.small && p.claude === "pass" && !conflicts(p) ? "auto" : "person";
 }
 
 type File = { path: string; changeType?: string };
@@ -135,12 +138,15 @@ export function standing(pr: Moving, small: boolean, now: Date): Live {
   // Who wrote last about the newest commit: a maintainer, or its author.
   const words = [...list(pr.comments).map((c) => ({ ...c, at: c.createdAt, yes: false })), ...reviews.map((r) => ({ ...r, at: r.submittedAt, yes: r.state === "APPROVED" }))].filter((w) => !!w.at && !!w.author && w.at > (commit?.committedDate ?? "~")).sort((a, b) => a.at!.localeCompare(b.at!));
   const last = words.findLast((w) => !other(w.author) || (MAINTAINER.test(w.authorAssociation) && w.author!.login !== "github-actions")), spoke = last && other(last.author) ? { who: last.author!.login, at: last.at!, yes: last.yes } : null;
+  // A conflict alone sends nothing back: a person can say Go, and the train or an agent solves it.
+  const clash = author.filter((w) => w.k === "conflicts"), stops = author.length > clash.length;
   const off = mark?.state === "FAILURE" ? { author: mark.creator } : null, person = off ?? helped, alone = small && !person;
   let state: State, why: Why[] = [];
   // A Not yet answers a card on hold too.
   if (labels.includes("hold")) { state = "hold"; why = author.filter((w) => w.k === "changes" && w.at); }
-  else if (author.length) { state = "author"; why = author; }
-  else if (mark?.state === "SUCCESS") { state = "train"; why = [{ k: "train", who: mark.creator?.login ?? "?" }]; }
+  else if (stops) { state = "author"; why = author; }
+  else if (mark?.state === "SUCCESS") { state = "train"; why = [{ k: "train", who: mark.creator?.login ?? "?" }, ...clash]; }
+  else if (clash.length) { state = "reviewer"; why = clash; }
   else if (passed(checks) && approved.length) { state = "ready"; why = approved.map((who) => ({ k: "approved", who })); }
   else if (passed(checks) && alone && claude === "pass") { state = "ready"; why = [{ k: "small" }]; }
   else state = "reviewer";
@@ -157,7 +163,7 @@ export function pullOf(pr: PullNode, live: (id: string) => boolean, places: List
   // What the page can see of the job's rules: small files of one place that is on the map, only added or changed. The job reads more before it lands one.
   const ids = new Set(files.map((f) => SMALL.exec(f)?.[1]));
   const small = files.length > 0 && files.length === total && files.length <= MOST && ids.size === 1 && !ids.has(undefined) && live([...ids][0]!) && list(pr.files).every((f) => f.changeType === "ADDED" || f.changeType === "MODIFIED");
-  const reach = files.some((f) => f.startsWith(".github/")) ? "github" : files.length > 0 && files.length >= total && files.every((f) => PLACE.test(f)) ? "places" : "site";
+  const reach = files.some((f) => f.startsWith(".github/")) ? "github" : files.length > 0 && files.length >= total && onlyPlaces(files, places.map((p) => p.id)) ? "places" : "site";
   return { number: pr.number, title: titled(pr.title, placesOf(files), places, files.length >= total), author: pr.author?.login ?? null, created: pr.createdAt, kind: kindOf(list(pr.files), total, live), reach, ...standing(pr, small, now) };
 }
 /** How one landed. A merge train pushes as whoever runs it, so its mark says whose Go it was, and the label says that nobody had to say anything. */

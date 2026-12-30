@@ -332,7 +332,7 @@ test("a card says up front why a Go can't be sent", () => {
   const why = (more, me = "andyszy") => barred(boardOf([raw(1)], [queued(1, { reach: "site", owners: [], ...more })], TRUSTED, "").items[0], me, FULL);
   assert.equal(why({}), null);
   assert.deepEqual(why(HELD), { why: "hold" });
-  assert.deepEqual(why({ why: [{ k: "conflicts" }] }), { why: "conflicts" });
+  assert.equal(why({ why: [{ k: "conflicts" }] }), null, "a Go counts in spite of a conflict");
   assert.deepEqual(why({ reach: "github" }), { why: "github" }, "also for those who may merge everything");
   assert.deepEqual(why({ checks: [{ name: "tests", result: "fail" }] }), { why: "checks" });
   assert.deepEqual([why({ claude: "fail" }), why({ claude: "reading" })], [{ why: "claude" }, { why: "waiting" }]);

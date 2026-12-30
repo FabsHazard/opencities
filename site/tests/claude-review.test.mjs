@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { answerIn, answerOnce, askClaude, cardIn, filesOf, kindOf, MODELS, orderOf, plain, readGitHub, resultOf, rulesFor, schemaFor, setLabel, shorter, textOf, waiting, WITH_CARD } from "../scripts/claude-review.mjs";
+import { answerIn, answerOnce, askClaude, cardIn, filesOf, kindOf, MODELS, orderOf, plain, readGitHub, resultOf, rulesFor, schemaFor, setLabel, shorter, textOf, TWICE, waiting, WITH_CARD } from "../scripts/claude-review.mjs";
 
 const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
 test("each kind gets its own rules", () => {
@@ -25,6 +25,12 @@ test("docks, solar panels, fences and stairs count as made by a command, but onl
   const file = (filename) => ({ filename, status: "added", changes: 9 });
   assert.deepEqual(textOf({ title: "T", files: ["piers", "solar", "fences", "stairs"].map((f) => file(`places/a/b/${f}.json`)) }).unread, []);
   const others = ["site/src/solar.json", "site/src/stairs.json", "places/a/b/buildings/fences.json", "places/a/b/my-piers.json"];
+  assert.deepEqual(textOf({ title: "T", files: others.map(file) }).unread, others);
+});
+test("the map files of a city's second map count as made by a command, and nothing else in examples", () => {
+  const file = (filename) => ({ filename, status: "added", changes: 9 });
+  assert.deepEqual(textOf({ title: "T", files: ["scene", "street", "about"].map((f) => file(`examples/west/map/${f}.json`)) }).unread, []);
+  const others = ["examples/west/build.mjs", "examples/west/map/buildings/w1.json", "examples/west/map/place.json", "examples/west/scene.json", "examples/west/map/more/scene.json"];
   assert.deepEqual(textOf({ title: "T", files: others.map(file) }).unread, others);
 });
 test("a large file is read whole when GitHub leaves out its changes, without its long lists of numbers", () => {
@@ -176,6 +182,14 @@ test("a round reads new versions once, the longest waiting first, and never draf
   const pulls = [pull(1, day), pull(2, "2026-12-27T10:00:00Z"), pull(3, day, { state: "SUCCESS" }), pull(4, day, { state: "ERROR" }), pull(5, day, null, { isDraft: true }), pull(6, day, { state: "PENDING", description: "Claude is reading it" }), pull(7, "2026-12-28T08:00:00Z"), pull(8, "2026-12-27T10:00:00Z", null, { timelineItems: { nodes: [{ createdAt: "2026-12-28T09:30:00Z" }] } })];
   assert.deepEqual(waiting(pulls, now), [2, 7, 1, 8]);
   assert.deepEqual(waiting([pulls[5]], now + 30 * 60_000), [6]);
+});
+test("a version that two reviews answered at once is read again in the next round, and shows as being read until then", async () => {
+  const pull = (description) => ({ number: 1, isDraft: false, createdAt: "2026-12-20T00:00:00Z", timelineItems: { nodes: [] }, commits: { nodes: [{ commit: { status: { contexts: [{ context: "claude-review", state: "PENDING", description, createdAt: "2026-12-28T10:00:00Z" }] }, checkSuites: { nodes: [] } } }] } });
+  const now = Date.parse("2026-12-28T10:00:01Z"), said = [];
+  await answerOnce({ last: async (_, nth = 0) => said.length === 0 || nth === 1, status: async (...s) => { said.push(s); return { id: 2 }; } }, 1, "success", "");
+  assert.deepEqual(said.at(-1), ["pending", TWICE]);
+  assert.deepEqual([waiting([pull(TWICE)], now), waiting([pull("Claude is reading it")], now)], [[1], []]);
+  assert.doesNotMatch(TWICE, /a person decides$/); // site/src/lib/queue.ts shows only those as a person's
 });
 test("a version that waits for a person isn't read again", () => {
   const as = ({ state, says }) => ({ context: "claude-review", state: state.toUpperCase(), description: says, createdAt: "2026-12-28T10:00:00Z" });

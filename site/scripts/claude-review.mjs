@@ -24,8 +24,8 @@ const MOST = 600_000;
 
 const SMALL = /^places\/[a-z]{2}\/[a-z0-9-]+\/((buildings|bridges|businesses)\/[a-z0-9-]+\.json|postboxes\.json|SOURCES\.md|LESSONS\.md)$/;
 const APP = [/^packages\/opencities\/src\/engine\/(?!styles\.ts$)/, /^packages\/opencities\/src\/[^/]+$/, /(^|\/)package(-lock)?\.json$/, /^site\/(?!public\/|scripts\/art\/|scripts\/check-regions\.mjs$|tests\/)/, /^live\//, /^\.github\//, /^(LICENSE|SECURITY\.md|CLAUDE\.md)$/];
-/** Made by a command from open map data, or not text. They are far too large to read, and `npm run check` tests them. */
-const MADE = /^places\/[^/]+\/[^/]+\/((scene|facts|street|about|road-facts|rails|sights|postboxes|christmas|signs|furniture|piers|solar|fences|stairs)\.json|(models|near|interiors)\/.*)$|\.(bin|webp|jpe?g|png|glb|gif|ico|woff2?|pbf)$|(^|\/)package-lock\.json$/;
+/** Made by a command from open map data, or not text. They are far too large to read, and `npm run check` tests them. A map that belongs to a city, in `examples/<name>/map`, has the same files, and `site/tests/example-maps.test.mjs` tests those. */
+const MADE = /^(?:places\/[^/]+\/[^/]+|examples\/[^/]+\/map)\/((scene|facts|street|about|road-facts|rails|lifts|sights|postboxes|gardens|christmas|signs|furniture|piers|solar|fences|stairs)\.json|(models|near|interiors)\/.*)$|\.(bin|webp|jpe?g|png|glb|gif|ico|woff2?|pbf)$|(^|\/)package-lock\.json$/;
 
 export const kindOf = (paths) => (paths.some((f) => APP.some((r) => r.test(f))) ? "app" : paths.length && paths.every((f) => SMALL.test(f)) && new Set(paths.map((f) => f.split("/").slice(0, 3).join("/"))).size === 1 ? "small" : "city");
 /** The part for everyone and the part for this kind, and with `card` also the one about the card. */
@@ -180,8 +180,10 @@ export function cardIn(answer, { unread, sha, review, number }) {
   // These letters as codes, so no word of a pull request can end the hidden part, call anyone or name another pull request.
   return `${CARD}${JSON.stringify(card).replace(/[<>&@#`]/g, (x) => `\\u00${x.charCodeAt(0).toString(16)}`)}\n-->`;
 }
-/** A pending check is either still being read, which this says, or waits for a person. */
+/** A pending check is being read, which this says, is read again soon, or waits for a person. */
 export const READING = "Claude is reading it";
+/** Two reviews that answer in the same moment cancel each other, so the next round reads that version once more. */
+export const TWICE = "Two reviews answered at once, so Claude reads it again";
 export { UNSURE };
 /** What GitHub shows. Only a clear pass counts as one: a doubt, or a file that Claude couldn't read, goes to a person. A doubt shows as waiting, because nothing has failed. */
 export function resultOf(answer, unread) {
@@ -210,7 +212,7 @@ export function waiting(pulls, now = Date.now()) {
   const since = (p) => [p.createdAt, p.commits.nodes[0]?.commit.checkSuites.nodes[0]?.createdAt, p.timelineItems.nodes[0]?.createdAt].filter(Boolean).sort().at(-1);
   return pulls.filter((p) => {
     const seen = p.commits.nodes[0]?.commit.status?.contexts.find((c) => c.context === CONTEXT);
-    return !p.isDraft && (!seen || (seen.state === "PENDING" && seen.description === READING && now - Date.parse(seen.createdAt) > 30 * 60_000));
+    return !p.isDraft && (!seen || (seen.state === "PENDING" && (seen.description === TWICE || (seen.description === READING && now - Date.parse(seen.createdAt) > 30 * 60_000))));
   }).sort((a, b) => since(a).localeCompare(since(b))).map((p) => p.number);
 }
 async function allOpen() {
@@ -258,12 +260,12 @@ export async function filesOf(pull, api) {
   return { files: listed, all: listed.length >= pull.changed_files };
 }
 
-/** Writes an answer only when no other review of the same version has written since this one began. Two can still write in the same moment, so it looks again afterwards, and then a person decides. */
+/** Writes an answer only when no other review of the same version has written since this one began. Two can still write in the same moment, so it looks again afterwards, and then the next round reads it once more. */
 export async function answerOnce({ status, last }, mine, state, says) {
   if (!await last(mine)) return false;
   const { id } = await status(state, says);
   if (await last(id) && await last(mine, 1)) return true;
-  await status("pending", "Two reviews answered at once, so a person decides");
+  await status("pending", TWICE);
   return false;
 }
 

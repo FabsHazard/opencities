@@ -211,7 +211,6 @@ export function barred(i: Item, me: string | null, full: string[]): No | null {
   if (i.reach === "github") return { why: "github" };
   if (i.draft) return { why: "draft" };
   if (i.state === "hold") return { why: "hold" };
-  if (i.why.some((w) => w.k === "conflicts")) return { why: "conflicts" };
   if (waits) return { why: "checks" };
   if (i.claude === "fail") return { why: "claude" };
   if (i.claude === "reading" || i.claude === "none") return { why: "waiting" };
@@ -220,6 +219,8 @@ export function barred(i: Item, me: string | null, full: string[]): No | null {
   const owners = i.owners ?? [];
   return small && owners.length && !owners.some(is) ? { why: "assigned", who: owners.join(", ") } : null;
 }
+/** Whether it conflicts with main. A Go counts all the same. */
+export const clashes = (i: Pick<Item, "why">) => i.why.some((w) => w.k === "conflicts");
 /** What can go into a note to the author with a tap: what was found, and what the card asks. What Claude couldn't read and what the page adds from GitHub are no news to an author. */
 export const pointsOf = (i: Item): string[] => (i.card ? [...new Set([...i.card.evidence.filter((e) => !i.card!.claude || e.startsWith("Claude found ")), ...i.card.questions])] : []);
 /** The note with that line, or without it when it is there already. A line that no longer fits stays out. */
