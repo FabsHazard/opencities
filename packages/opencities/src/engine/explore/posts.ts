@@ -208,7 +208,6 @@ export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms
     seat.position.set(x, world.ground(x, z), z); seat.rotation.y = turn; seat.updateMatrix();
     first.setX(m.count, Number(one)); m.setMatrixAt(m.count++, seat.matrix);
   };
-  const lit: LampSpot[] = [];
   return {
     round,
     /** The lamps that stand nearby and are lit after dark. */
