@@ -328,7 +328,7 @@ People who roam see the real postboxes of a city, in their country's own shape a
 Every street gets the generic lamp, a pole with an arm over the road. A street known for a lamp of its own can have that design instead, as Passeig de Lluís Companys in Barcelona has Pere Falqués' bench-lamps.
 
 - **Which streets** is in `LAMPED` in `engine/lamp-kinds.mjs`, by place and the whole name the map gives the street, with the source that says what stands there. A place or street that isn't there keeps the generic lamp, because we never make a local design up.
-- **What they look like** is in `LAMP_LOOKS` in `engine/explore/posts.ts`, following the description in the source named in `lamp-kinds.mjs` (Catalan Wikipedia, Mobiliari urbà de Barcelona) and kept low-poly, because every lamp of a kind is drawn at once.
+- **What they look like** is in `LAMP_LOOKS` in `engine/explore/posts.ts`, drawn from openly licensed photos of the real lamps (Wikimedia Commons) and the description in the source named in `lamp-kinds.mjs`, and kept low-poly, because every lamp of a kind is drawn at once.
 - **The registry says what a lamp looks like, never where lamps stand or how many there are.** Spots still come from the street layout, so an entry cannot invent a position or a count. Where sources disagree on a count, record neither.
 
 ## Add a business
