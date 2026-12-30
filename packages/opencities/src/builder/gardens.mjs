@@ -58,14 +58,18 @@ export function tallFrom(elements, list, { center }) {
     return [id, kind, line, high];
   });
 }
+/** The most corners of one plant. */
+const MOST = 2000;
 const idOf = (e) => `${e.type[0]}${e.id}`;
-/** One line around every part and hole of a way or a relation. `half` cuts it to the map's square, in half meters. */
-function outlineOf(e, { exact: to, from }, half) {
+/** One line around every part and hole of a way or a relation. `half` cuts it to the map's square, in half meters. One with too many corners for `npm run check` is drawn again with fewer, `off` half meters from the real ones. */
+function outlineOf(e, p, half, off = 4) {
+  const { exact: to, from } = p;
   const lines = !e ? [] : e.type === "way" ? [e.geometry] : (e.members ?? []).filter((m) => m.type === "way" && m.geometry).map((m) => m.geometry);
-  const rings = joined(lines.map((l) => l.filter(Boolean).map((p) => to(p)))).filter((r) => r.length > 3 && r[0].every((v, i) => v === r.at(-1)[i])).map((r) => simplify(r, 4)).filter((r) => r.length > 3);
+  const rings = joined(lines.map((l) => l.filter(Boolean).map((p) => to(p)))).filter((r) => r.length > 3 && r[0].every((v, i) => v === r.at(-1)[i])).map((r) => simplify(r, off)).filter((r) => r.length > 3);
   const kept = half ? rings.map((r) => clip(r.slice(0, -1), half)).filter((r) => r && Math.abs(area(r)) > 100).map((r) => [...r, r[0]]) : rings;
   if (!kept.length) return null;
   const [start] = kept[0], line = kept.length > 1 ? kept.flatMap((r) => [...r, start]) : kept[0].slice(0, -1);
+  if (line.length > MOST && off < 100) return outlineOf(e, p, half, off * 1.5);
   return pack(line.map((p) => { const q = from(p); return [q.lat, q.lon]; }));
 }
 

@@ -179,3 +179,9 @@ test("a hill that is cut into parts shows no line of low grass where they meet",
   assert.ok(whole.length > 100);
   assert.deepEqual(cut, whole);
 });
+test("grassland with thousands of corners keeps its shape with fewer", async () => {
+  const jagged = Array.from({ length: 6000 }, (_, i) => { const turn = (i / 6000) * 2 * Math.PI, far = i % 2 ? 900 : 895; return [far * Math.cos(turn), far * Math.sin(turn)]; });
+  const [[, , line]] = await wildFrom([{ type: "way", id: 3, tags: { natural: "grassland" }, geometry: [...jagged, jagged[0]].map(at) }], { ...place, wildGrass: { hills: false } });
+  assert.ok(unpack(line).length <= 2000);
+  assert.ok(within(meadowsOf({ plants: [["w3", "wild", line]] }, spot)[0], 0, 880));
+});
