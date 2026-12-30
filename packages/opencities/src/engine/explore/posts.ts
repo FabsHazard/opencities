@@ -72,6 +72,7 @@ export function streetOf(roads: Roads, [x, , z, wide]: LampSpot) {
   return best;
 }
 
+type Part = [g: THREE.BufferGeometry, color: string, lens?: number];
 const IRON = "#93aca8", STONE = "#cfc0aa", STONE_DARK = "#b3a189", GLASS = "#e8e2d2";
 const boxAt = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 /** A straight iron bar between two points. Open-ended: its ends are buried in what it joins. */
@@ -201,6 +202,7 @@ export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms
   let paths: Roads | undefined, names: ((x: number, z: number, far: number) => { x: number; z: number }[]) | undefined;
   let kindOfRoad: (road: number) => string = () => "generic";
   let cx = Infinity, cz = Infinity;
+  const lit: LampSpot[] = [];
   const put = ({ m, first }: Mesh, x: number, z: number, turn: number, one: boolean) => {
     if (m.count >= MOST) return;
     seat.position.set(x, world.ground(x, z), z); seat.rotation.y = turn; seat.updateMatrix();
@@ -208,6 +210,8 @@ export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms
   };
   return {
     round,
+    /** The lamps that stand nearby and are lit after dark. */
+    lit: lit as readonly LampSpot[],
     keepClear(net: Roads) { paths = net; cx = Infinity; },
     /** Posts with the names of streets, where a city has them. */
     named(near: NonNullable<typeof names>) { names = near; cx = Infinity; },
@@ -220,6 +224,7 @@ export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms
       cx = x; cz = z;
       const out = new Set<number>(), solid: Post[] = [], own = namedRoads ?? roads;
       for (const k of all()) k.m.count = 0;
+      lit.length = 0;
       spots.forEach((s, i) => {
         if (Math.hypot(s[0] - x, s[2] - z) > REACH) return;
         const p = streetOf(own, s);
@@ -228,7 +233,7 @@ export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms
         if (!p || (paths && paths.edge(px, pz) < 0.3) || own.edge(px, pz, p.road) < 0.3 || indoors(px, pz)) out.add(i);
         else {
           const turn = Math.atan2(ix, iz), lamp = lampMesh(kindOfRoad(p.road));
-          put(lamp, px, pz, turn, false); solid.push(...lampBody(lamp.kind, px, pz, turn));
+          put(lamp, px, pz, turn, false); solid.push(...lampBody(lamp.kind, px, pz, turn)); lit.push(s);
         }
       });
       for (const s of country ? [] : signalsNear(roads, x, z, REACH, left, junctions && insideOf(junctions(x, z).boxes))) if ((!paths || paths.edge(s.x, s.z) >= 0.3) && !indoors(s.x, s.z)) { put(fixed[0], s.x, s.z, s.turn, s.first); solid.push({ x: s.x, z: s.z, r: 0.1, tall: 4.4 }); }
