@@ -5,6 +5,8 @@ import { DBGT, venetoDecks, venetoRoofs } from "../veneto.mjs";
 const LOT = "LOTTO COMUNE DI VENEZIA";
 /** The faded plaster and brick of a row of houses that the map draws as one building. They are typical of the city, not recorded. */
 const WALLS = ["#c98f6b", "#d8b48a", "#b8735a", "#e0c8a4", "#cfa07c", "#d9c3b0", "#c27f66", "#e3d6c0"];
+/** Old clay tiles, as they look in openly licensed photos. */
+const TILES = ["#a9684a", "#9d5d43", "#b67757", "#93593f", "#ad7354"];
 // Every path over a footbridge, by map id, as [latitude, longitude, meters above the street]. site/scripts/art/venice-bridges.mjs makes the file from the map's stairs and the survey's decks.
 const PATHS = JSON.parse(readFileSync(new URL("./it-venice-bridges.json", import.meta.url), "utf8")), footbridges = Object.fromEntries(Object.entries(PATHS).map(([id, { line, ...about }]) => [id, Object.assign(line, about)]));
 // The three stairs of the Rialto Bridge, which stays out of that file because it has a model. They lie just under the model's steps, so people walk on it and see only the model.
@@ -15,6 +17,6 @@ const RIALTO = {
 };
 export default {
   box: [45.405, 12.28, 45.475, 12.395],
-  roofs: venetoRoofs(LOT, { walls: WALLS }), source: { ...DBGT, used: "Heights and shapes of roofs, and heights of bridges" },
-  flat: true, paths: true, footbridges: { ...footbridges, ...RIALTO }, bridges: venetoDecks(LOT),
+  roofs: venetoRoofs(LOT, { walls: WALLS, tiles: TILES }), source: { ...DBGT, used: "Heights and shapes of roofs, and heights of bridges" },
+  flat: true, lagoon: true, paths: true, footbridges: { ...footbridges, ...RIALTO }, bridges: venetoDecks(LOT),
 };

@@ -13,7 +13,8 @@ import { curbsTreesIn } from "./records.mjs";
 import { keepOffRoads } from "./curbs.mjs";
 import { comparesKinds, trueFloorsIn } from "./records.mjs";
 import { fullerIn, surfacePassages, typicalRoofIn, usualHeightsIn, widestIn } from "./records.mjs";
-import { countsFromSea } from "./records.mjs";
+import { countsFromSea, inLagoon } from "./records.mjs";
+import { lagoonWater } from "./lagoon.mjs";
 import { lakeShoreIn } from "./records.mjs";
 import { roadSurveyIn } from "./records.mjs";
 import { meetSea } from "./shore.mjs";
@@ -450,6 +451,8 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     const row = ring.length > whole.length ? yardRow(t, ring, top, base) : rowOf(t, ring, top, base);
     // One slope of a house is as small as a chimney, but its walls still have windows.
     if (e.windows && row[5] === 3) row[5] = 0;
+    // An old house has separate windows, however tall. Left to the viewer, a tall one may get the long bands of an office.
+    if (e.separate && !row[5]) row[5] = 4;
     return [{ ring, box: boxOf(ring), size: area(ring), top, base, row, closed: closed(t), typical: e.typical, used: false }];
   });
   // A section around a courtyard slopes on every side, which a plain hip roof can't show.
@@ -531,6 +534,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   const clearings = new Map();
   const put = (list, e, least) => { for (const r of outers(e)) { const c = clip(simplify(tidy(r) ?? [], 1.5), h); if (c && area(c) > least) list.push(c); } };
   const flooded = new Set(floodedIn(center));
+  const lagoon = inLagoon(center), shaped = (rings) => rings.flatMap((r) => { const c = clip(simplify(tidy(r) ?? [], 1.5), map.beyond ? h * BEYOND : h); return c ? [c] : []; });
   // A walking street that `street.json` paves is no street for cars. It stays in the map, so the houses on its two sides stay apart, and among the roads as `walked`, so what crosses it keeps its height.
   const walked = pavedWalkIn(center, known, p);
   for (const e of map.ground.map((q) => (flooded.has(idOf(q)) ? { ...q, tags: { ...q.tags, natural: "water" } } : q))) {
@@ -541,6 +545,8 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
       if (t.natural === "tree") mappedTrees.push([...at, treeHeight(e), shapeFrom(t)]);
       else if (t.natural === "peak" && t.name) peaks.push([t["name:en"] ?? t.name, ...at, Math.round(number(t.ele) ?? 0), fame[t.wikidata] ?? 0]);
     } else if (t.natural === "coastline" || t.natural === "beach") continue;
+    // Filled like islands in a pond, these would hide their own canals. The water reaches as far as the ground around the map does.
+    else if (lagoon && t.natural === "water" && e.type === "relation" && holes(e).length) water.push(...lagoonWater(shaped(outers(e)), shaped(holes(e))));
     else if (t.natural === "water" || t.water === "reflecting_pool" || isDock(e)) { if (t.intermittent !== "yes") { put(water, e, 60); for (const r of holes(e)) { const c = clip(tidy(r) ?? [], h); if (c && area(c) > 300) islands.push(c); } } }
     else if (t.leisure === "swimming_pool") { if (t.location !== "indoor" && t.location !== "roof" && t.covered !== "yes") put(water, e, 150); }
     else if (t.natural === "wood" || t.landuse === "forest") {
