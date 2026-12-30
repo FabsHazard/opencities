@@ -167,11 +167,12 @@ test("a porch leaves the whole sidewalk free on a small and on a main street", (
 
 test("a porch at a corner leaves the wider sidewalk of the side street free too", () => {
   // The front street is 7 m away and small. The side street is 14 m wide, 6.6 m from the house, and its sidewalk is 7 m.
-  const roads = roadsOf([[6, -200, -20, 200, -20], [14, 51.2, -200, 51.2, 200]]);
-  const yard = bounds(walk(houses([one]), styled(all), false, null, roads).boxes).filter((b) => b.max.z > 1);
-  assert.ok(yard.every((b) => b.max.x <= 25.6 - 7 - sidewalkWidth(14)));
-  const alone = bounds(walk(houses([one]), styled(all), false, null, roadsOf([[6, -200, -20, 200, -20]])).boxes);
-  assert.ok(alone.some((b) => b.max.z > 1), "without the side street there is room");
+  // Each house number has a porch of its own size and place, so many are tried.
+  const corner = roadsOf([[6, -200, -20, 200, -20], [14, 51.2, -200, 51.2, 200]]), alone = roadsOf([[6, -200, -20, 200, -20]]);
+  const reach = (n, roads) => { const row = [0, 8, ...one], walls = solidsOf({ buildings: [row], joinedFrom: 0 }, ground, true, { flat: [[n, ...row]], ordinary: () => true, houses: true }); return Math.max(...bounds(walk(walls, styled(all), false, null, roads).boxes).filter((b) => b.max.z > 1).map((b) => b.max.x)); };
+  const numbers = Array.from({ length: 40 }, (_, i) => i + 1);
+  assert.ok(numbers.every((n) => reach(n, corner) <= 25.6 - 7 - sidewalkWidth(14)));
+  assert.ok(numbers.some((n) => reach(n, alone) > 25.6 - 7 - sidewalkWidth(14)), "without the side street there is room");
 });
 
 test("the checks name what is wrong with homes and streets", () => {
