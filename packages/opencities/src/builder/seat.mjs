@@ -32,8 +32,8 @@ const BESIDE = 6, STEP = 30, STATION = 15, BEYOND = 1500;
 const MOST = 0.6;
 /** How many meters a moved track goes back toward its old height in each meter beyond the bridge, the steepest it leaves a spot that can't move, and how far apart in height two spots can be and still belong to one track. */
 const EASE = 0.03, STEEPEST = 0.05, SAME = 3;
-/** The kinds of track in `rails.json`: from 2 on it is a bridge, and 4 and 5 are the same two without posts. */
-const RAISED = 2, HUNG = 4;
+/** The kinds of track in `rails.json` that are a bridge: 2 and 3, and 4 and 5 are the same two without posts. */
+const RAISED = 2, HUNG = 4, raised = ([kind]) => kind >= RAISED && kind < HUNG + 2;
 
 /** Goes along the tracks from some spots on, with what is left of a value after each piece, and keeps the best for every spot. */
 function spread(nodes, start, step, better) {
@@ -56,7 +56,7 @@ export function seatOn(rails, b, { center, reach }, scene) {
     for (const end of [0, long]) { const t = (end - s) / (spot(q)[0] - s); if (t > 0 && t < 1 && t * apart(p, q) > 0.5 && (1 - t) * apart(p, q) > 0.5) spots.push(t); }
     return [...spots.sort((c, d) => c - d).map((t) => ({ ...mix(p, q, t), added: true })), q];
   });
-  const flat = rails.tracks.map((t) => unpacked(t.slice(1))), lines = flat.map((line, i) => (rails.tracks[i][0] >= RAISED && line.some(near) ? cut(line) : null));
+  const flat = rails.tracks.map((t) => unpacked(t.slice(1))), lines = flat.map((line, i) => (raised(rails.tracks[i]) && line.some(near) ? cut(line) : null));
 
   // 1. The tracks as one net, because a track goes on from another where they share a spot.
   const nodes = [], known = new Map(), name = (q) => `${Math.round(q.x * 5)},${Math.round(q.y * 5)}`;
@@ -84,7 +84,7 @@ export function seatOn(rails, b, { center, reach }, scene) {
   const lower = b.rails === "below" || under > all / 2, wanted = (q) => { if (typeof b.rails === "number") return b.rails + floorOf(scene.hills); const road = roadAt(q); return road === null ? q.up : road + (lower ? -UNDER : ON_ROAD); };
 
   // 3. How far each spot moves. Tracks on the ground, the mouths of tunnels and platforms stay where they are. The edge of the map can move.
-  flat.forEach((line, i) => { if (rails.tracks[i][0] < RAISED) for (const q of line) for (const n of known.get(name(q)) ?? []) if (Math.abs(nodes[n].up - q.up) < SAME) nodes[n].fixed = true; });
+  flat.forEach((line, i) => { if (!raised(rails.tracks[i])) for (const q of line) for (const n of known.get(name(q)) ?? []) if (Math.abs(nodes[n].up - q.up) < SAME) nodes[n].fixed = true; });
   const stands = (rails.platforms ?? []).flatMap((p) => unpacked(p).filter(near));
   for (const n of nodes) if ((n.next.length < 2 && Math.max(Math.abs(n.x), Math.abs(n.y)) < reach * 0.97) || (!n.held && stands.some((s) => apart(s, n) < STATION))) n.fixed = true;
 
@@ -96,7 +96,7 @@ export function seatOn(rails, b, { center, reach }, scene) {
   if (!moved.some(Boolean) && !posts.some(Boolean)) return rails;
 
   // 4. The tracks, without posts where the bridge carries them.
-  const tracks = rails.tracks.flatMap((t, i) => {
+  const parts = rails.tracks.map((t, i) => {
     if (!moved[i] && !posts[i]) return [t];
     const line = lines[i].map((q, k) => ({ ...q, up: q.up + by[ways[i][k]] })), out = [];
     line.slice(1).forEach((q, k) => { const kind = t[0] < HUNG && own(i, k) ? t[0] + 2 : t[0]; if (out.at(-1)?.kind === kind) out.at(-1).line.push(q); else out.push({ kind, line: [line[k], q] }); });
@@ -104,10 +104,12 @@ export function seatOn(rails, b, { center, reach }, scene) {
     const needed = (l) => l.reduce((kept, q, k) => { const p = kept.at(-1), next = l[k + 1]; if (p && next && q.added) { const m = mix(p, next, apart(p, q) / (apart(p, next) || 1)); if (apart(m, q) < 0.05 && Math.abs(m.up - q.up) < 0.03) return kept; } kept.push(q); return kept; }, []);
     return out.map((o) => [o.kind, ...packed(needed(o.line))]);
   });
+  // Some lists say something about each track, in the same order.
+  const tracks = parts.flat(), of = rails.of && parts.flatMap((list, i) => list.map(() => rails.of[i]));
 
   // 5. What follows the tracks. A way can leave out a spot that its track has, so it takes every spot where the slope of the moved track changes.
   const pieces = ways.flatMap((way, i) => (moved[i] ? way.slice(1).flatMap((n, k) => (by[n] || by[way[k]] ? [[way[k], n].map((o) => ({ ...nodes[o], by: by[o] }))] : [])) : []));
-  if (!pieces.length) return { ...rails, tracks };
+  if (!pieces.length) return { ...rails, tracks, ...(of && { of }) };
   const box = pieces.flat().reduce(([x0, y0, x1, y1], q) => [Math.min(x0, q.x), Math.min(y0, q.y), Math.max(x1, q.x), Math.max(y1, q.y)], [Infinity, Infinity, -Infinity, -Infinity]), within = (p, q) => Math.max(p.x, q.x) > box[0] - 5 && Math.min(p.x, q.x) < box[2] + 5 && Math.max(p.y, q.y) > box[1] - 5 && Math.min(p.y, q.y) < box[3] + 5;
   const byAt = (q, off) => { let best = off, v = 0; if (within(q, q)) for (const [c, d] of pieces) { const t = onto(q, c, d), m = mix(c, d, t), far = apart(m, q); if (far < best && Math.abs(m.up - q.up) < SAME) { best = far; v = c.by + (d.by - c.by) * t; } } return v; };
   const spots = pieces.flat(), full = (line) => line.flatMap((q, i) => {
@@ -123,7 +125,7 @@ export function seatOn(rails, b, { center, reach }, scene) {
     masts.push(...now.map((v, k) => v - last[k]), rails.masts[i + 3]); last = now;
   }
   const routes = rails.routes?.map((r) => { const line = unpacked(r.line); if (!line.some((q, i) => i && within(line[i - 1], q))) return r; const next = full(line).map((q) => ({ ...q, by: byAt(q, 2) })); return next.some((q) => q.by) ? { ...r, line: packed(next.map((q) => ({ ...q, up: q.up + q.by }))) } : r; });
-  return { ...rails, tracks, ...(rails.masts && { masts }), ...(routes && { routes }) };
+  return { ...rails, tracks, ...(of && { of }), ...(rails.masts && { masts }), ...(routes && { routes }) };
 }
 
 /** Does it for a place's `rails.json`. Where a script of its own made that, only a bridge that says how its tracks lie changes it. */

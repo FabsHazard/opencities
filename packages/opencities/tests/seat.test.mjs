@@ -30,6 +30,9 @@ test("tracks beside the road of a bridge lie level with it, without posts", () =
   const way = flat(up.routes[0].line);
   for (const [x, , z] of way) near(z, heightAt(up.tracks, x)[1], "the trains follow the track");
   assert.equal(up.routes[1], rails.routes[1]);
+  const listed = seatOn({ ...rails, of: [0, 1, 2, 3, 4] }, spec, place, scene);
+  assert.deepEqual(listed.of.filter((v) => v !== 1), [0, 2, 3, 4], "what a list says about each track stays with it");
+  assert.equal(listed.of.length, listed.tracks.length);
   assert.equal(seatOn(up, spec, place, scene), up, "the second time there is nothing to do");
 });
 
