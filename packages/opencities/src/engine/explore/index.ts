@@ -29,6 +29,7 @@ import { type GardenFile, gardenOf } from "./garden.ts";
 import { type BoxFile, postboxesOf } from "./postboxes.ts";
 import { junctionsNear } from "./boxes.ts";
 import { postsOf } from "./posts.ts";
+import { LAMPED, kindOf as lampKindOf } from "../lamp-kinds.mjs";
 import { FLYING, heldFor, ON_FOOT, rushOf, gearOf } from "./rush.ts";
 import { roadsOf } from "./roads.ts";
 import { type ShopFile, shopsOf, shopStreets } from "./shops.ts";
@@ -320,7 +321,8 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
   const lamp = lampOf(city.light), bubble = bubbleOf(), label = labelOf(), head = new THREE.Vector3(), gaze = new THREE.Vector3();
   avatar.group.position.copy(at);
   addTraveler(city.scene, avatar.group, avatar.jets, lamp.group, bubble.sprite, label.sprite);
-  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country, pits, arms, city.closeUp.small, junctions, marksOf(id, left), new Set(oneWay ? oneWay.map((i) => roads[i]) : roads.filter(([w]) => w >= FOUR_LANES))), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(city.scene, net, walls, surface, city.spots, city.dim, left, things.stand, city.country, junctions);
+  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country, pits, arms, city.closeUp.small, junctions, marksOf(id, left), new Set(oneWay ? oneWay.map((i) => roads[i]) : roads.filter(([w]) => w >= FOUR_LANES))), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(city.scene, net, walls, surface, city.spots, city.dim, left, things.stand, city.country, junctions, LAMPED[id] ? roadsOf(roads) : undefined);
+  if (LAMPED[id]) void roadFacts().then((facts) => { if (facts && !closed()) posts.lampKinds((i) => lampKindOf(id, facts.road(i)?.name)); }).catch(() => {});
   const fronts = frontages(city.scene, walls, city.district, city.light.uNight, things, net, streets, city.look, (id) => takesShops(id, useOf(id), landmarks));
   paving = streets;
   if (sides) void sides.then(() => { if (!closed() && sidewalk) streets.sidewalks(sidewalk); });
