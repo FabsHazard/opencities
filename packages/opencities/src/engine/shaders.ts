@@ -10,7 +10,7 @@ export const LIGHT = { sky: "#4a80b4", mid: "#9dbfd6", horizon: "#ecdcc6", storm
 export const SUN = [-0.62, 0.6, 0.5] as const;
 
 /** How common each thing is on small houses, from 0 to 1. */
-export type HomeShares = { /** Iron over the windows. */ bars: number; /** A gate for a car. */ gates: number; /** A porch, where there is room. */ porches: number; /** A low wall with iron at the front of the yard, where there is room. */ fences: number };
+export type HomeShares = { /** Iron over the windows. */ bars: number; /** A gate for a car. */ gates: number; /** A porch, where there is room. */ porches: number };
 /** Small houses up close, for someone who walks. A `town` on the same map can have shares of its own. */
 export type Homes = HomeShares & { coping: string[]; iron: string[]; doors: string[]; town?: HomeShares & { at: [lat: number, lon: number]; reach: number } };
 /** Streets up close: the paint of the curbs of main streets, grass on the strip between two roadways, lamps with two arms on that strip, and the colors of shop awnings. */

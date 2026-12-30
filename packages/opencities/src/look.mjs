@@ -17,7 +17,7 @@ const MAY = { about: [(v) => typeof v === "string" && v.length <= 600, "a text o
 const between = (low, high) => [(v) => Number.isFinite(v) && v >= low && v <= high, `a number from ${low} to ${high}`];
 // The window shader varies each inset by ±0.03 and sets the head at 0.82 of a floor.
 const FRONT = { bay: between(1, 10), inset: between(0.03, 0.46), sill: between(0.09, 0.81), frame: between(-1, 1), brick: between(1, 10) };
-const share = between(0, 1), SHARES = { bars: share, gates: share, porches: share, fences: share };
+const share = between(0, 1), SHARES = { bars: share, gates: share, porches: share };
 const PAINTS = { coping: [colors(1), "a list of colors"], iron: [colors(1), "a list of colors"], doors: [colors(1), "a list of colors"] };
 const TOWN = { at: [(v) => Array.isArray(v) && v.length === 2 && Math.abs(v[0]) <= 90 && Math.abs(v[1]) <= 180 && v.every(Number.isFinite), "a latitude and a longitude"], reach: between(100, 5000) };
 const STREET = { curb: [color, "a color"], median: [color, "a color"], twinLamps: [flag, "true or false"], awnings: [colors(1), "a list of colors"] };

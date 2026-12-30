@@ -338,6 +338,11 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
   // Traffic follows the same lights that people see.
   city.obey({ stops: streetsNow.map((_, i) => (met.has(i) && !city.country ? stopsOf(met.get(i)!, long.get(i)!) : [])), round: posts.round, who });
   const trim = trimOf(city.scene, walls, net, city.look, surface, city.closeUp.small);
+  let homes: ReturnType<typeof homesOf> = null;
+  // Only a place whose style asks for them loads the code.
+  if (city.look.homes || city.look.street?.awnings) void import("./homes.ts").then(({ homesOf }) => {
+    if (!closed()) homes = homesOf(city.scene, walls, net, city.look, surface, city.closeUp.small, city.look.homes?.town ? spot(city.look.homes.town.at) : null);
+  }).catch((e) => { if (!closed()) console.warn("Small houses:", e); });
   let shops: ReturnType<typeof shopsOf> | null = null, plates: ReturnType<typeof platesOf> | null = null, lens: THREE.PerspectiveCamera | null = null;
   // Signs go up when the list arrives. Without it, the streets work as before.
   const plated = PLATED[id];
@@ -379,13 +384,7 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
   void stairs?.then((f) => { if (f && !closed()) climbs = stairsOf(city.scene, net, walls, surface, f, spot, city.closeUp.small, mosaics, floors?.length ? (x, z) => laid(x, z) > -Infinity : undefined); });
   let fenced: ReturnType<typeof fenceline> | null = null;
   // Building sites have fences also where the map has no others.
-  const yard = (fences ?? Promise.resolve(null)).then((f) => (f ? readFences(f, spot, id, region, closed) : yardOf()));
-  void yard.then((yard) => { if (!closed()) fenced = fenceline(city.scene, net, walls, surface, yard, city.closeUp.small, things.fence, !city.country); });
-  let homes: ReturnType<typeof homesOf> = null;
-  // Only a place whose style asks for them loads the code.
-  if (city.look.homes || city.look.street?.awnings) void Promise.all([import("./homes.ts"), yard]).then(([{ homesOf }, yard]) => {
-    if (!closed()) homes = homesOf(city.scene, walls, net, city.look, surface, city.closeUp.small, city.look.homes?.town ? spot(city.look.homes.town.at) : null, yard);
-  }).catch((e) => { if (!closed()) console.warn("Small houses:", e); });
+  void (fences ?? Promise.resolve(null)).then((f) => (f ? readFences(f, spot, id, region, closed) : yardOf())).then((yard) => { if (!closed()) fenced = fenceline(city.scene, net, walls, surface, yard, city.closeUp.small, things.fence, !city.country); });
   let items: ReturnType<typeof streetFurniture> | undefined;
   if (furniture) void Promise.all([import("./street-furniture.ts"), furniture.read(), file]).then(([{ streetFurniture }, f, street]) => {
     // Walking streets come first, because `walks` counts them.

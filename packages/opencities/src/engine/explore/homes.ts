@@ -3,7 +3,6 @@ import { bayOf, facadeOf, rollOf } from "../facades.ts";
 import { holds, type Solid } from "../pick.ts";
 import { FACADE, type Homes, type HomeShares, type Look } from "../shaders.ts";
 import type { World } from "./collide.ts";
-import type { Yard } from "./fences.ts";
 import type { Roads } from "./roads.ts";
 import type { Sign } from "./shops.ts";
 import { sidewalkWidth } from "./sidewalk-width.ts";
@@ -35,15 +34,8 @@ export function sharesAt(homes: Homes, town: readonly [x: number, z: number] | n
   return homes.town && town && Math.hypot(x - town[0], z - town[1]) < homes.town.reach ? homes.town : homes;
 }
 
-/** Whether a fence on the map runs within 1.5 m of a spot. */
-const fencedAt = (recorded: Pick<Yard, "near"> | undefined, x: number, z: number) => Boolean(recorded?.near(x, z, 1.5).some((f) => f.lines.some((line) => line.some(([bx, bz], i) => {
-  if (!i) return false;
-  const [ax, az] = line[i - 1], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-  return Math.hypot(ax + dx * t - x, az + dz * t - z) < 1.5;
-}))));
-
-/** Works out one house. The same house always gets the same things, whoever walks past. `recorded` are the fences on the map. */
-export function dressOf(s: Solid, world: World, roads: Roads, look: Look, town: readonly [x: number, z: number] | null, recorded?: Pick<Yard, "near">): Dress | null {
+/** Works out one house. The same house always gets the same things, whoever walks past. */
+export function dressOf(s: Solid, world: World, roads: Roads, look: Look, town: readonly [x: number, z: number] | null): Dress | null {
   const homes = look.homes!, row = (s.flat ?? s.house)!, index = row[0], tall = s.high - s.low, foot = s.low;
   const { ring } = s, joined = !s.flat && Math.abs(THREE.ShapeUtils.area(ring)) > ONE, turn = Math.sign(THREE.ShapeUtils.area(ring)), roll = (salt: number) => rollOf(index, salt);
   const pick = (colors: string[], salt: number) => paint(colors[Math.floor(roll(salt) * colors.length) % colors.length]);
@@ -145,19 +137,6 @@ export function dressOf(s: Solid, world: World, roads: Roads, look: Look, town: 
       for (const side of size > 5.5 ? [-1, 0, 1] : [-1, 1]) put(plain, w, [u + side * (size / 2 - 0.14), (y + ground) / 2, 1.6, 0.22, y - ground, 0.22, stucco]);
       put(plain, w, [u, ground + 0.06, 0.9, size, 0.14, 1.8, shade(coping, 0.8)]);
     }
-    // A fence on the map is the real one.
-    const fenced = (d: number) => [-0.5, -0.25, 0, 0.25, 0.5].some((t) => fencedAt(recorded, w.x + w.nz * w.long * t + w.nx * d, w.z - w.nx * w.long * t + w.nz * d));
-    if (yard >= 2.2 && roll(42) < share.fences && clear(yard) && ![1.5, yard, yard + 2].some(fenced)) {
-      const gap = 1.3, left = w.long - gap - 0.2, a = left * (0.25 + 0.5 * roll(43)), b = left - a, wallTop = ground + 0.62;
-      for (const [size, u] of [[a, -w.long / 2 + a / 2 + 0.1], [b, w.long / 2 - b / 2 - 0.1]]) {
-        if (size < 0.5) continue;
-        put(plain, w, [u, (ground + wallTop) / 2, yard, size, wallTop - ground, 0.16, stucco]);
-        for (const side of [-1, 1]) put(plain, w, [u + side * (size / 2), ground + 0.9, yard, 0.26, 1.8, 0.26, stucco]);
-        put(plain, w, [u, ground + 1.62, yard, size, 0.045, 0.045, iron]);
-        const n = Math.max(2, Math.round(size / 0.32));
-        for (let i = 1; i < n; i++) put(fine, w, [u + (i / n - 0.5) * size, ground + 1.12, yard, 0.03, 1.02, 0.03, iron]);
-      }
-    }
   }
   return { plain: Float32Array.from(plain), fine: Float32Array.from(fine) };
 }
@@ -183,10 +162,10 @@ export function stripOf(sign: Sign, others: readonly Sign[]): [from: number, to:
 }
 
 /**
- * The painted strips behind shop signs, in a place whose style has `awnings`, and small houses up close, where it has `homes`: a coping along the roof, a painted foot, a metal door, a car gate, iron over the windows, a porch and a front fence.
+ * The painted strips behind shop signs, in a place whose style has `awnings`, and small houses up close, where it has `homes`: a coping along the roof, a painted foot, a metal door, a car gate, iron over the windows and a porch.
  * They are typical of the place, not a record of one house. Like the trim, they never stop anyone, and nothing here is made until someone walks.
  */
-export function homesOf(scene: THREE.Scene, world: World, roads: Roads, look: Look, uniforms: Record<string, THREE.IUniform>, small: boolean, town: readonly [x: number, z: number] | null, recorded?: Pick<Yard, "near">) {
+export function homesOf(scene: THREE.Scene, world: World, roads: Roads, look: Look, uniforms: Record<string, THREE.IUniform>, small: boolean, town: readonly [x: number, z: number] | null) {
   if (!look.homes && !look.street?.awnings) return null;
   const limit = small ? 1400 : 5200, material = new THREE.ShaderMaterial({ vertexShader: trimVertex, fragmentShader: trimFragment, uniforms });
   const boxes = new THREE.InstancedMesh(new THREE.BoxGeometry(), material, limit);
@@ -240,7 +219,7 @@ export function homesOf(scene: THREE.Scene, world: World, roads: Roads, look: Lo
         let dress = known.get(s);
         if (dress === undefined) {
           if (performance.now() > until) break;
-          known.set(s, (dress = dressOf(s, world, roads, look, town, recorded)));
+          known.set(s, (dress = dressOf(s, world, roads, look, town)));
         }
         next++;
         if (!dress) continue;

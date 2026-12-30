@@ -6,7 +6,6 @@ import { worldOf } from "../src/engine/explore/collide.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
 import { homesOf, sharesAt, stripOf, takesHome } from "../src/engine/explore/homes.ts";
 import { sidewalkWidth } from "../src/engine/explore/sidewalk-width.ts";
-import { yardOf } from "../src/engine/explore/fences.ts";
 import { postsOf } from "../src/engine/explore/posts.ts";
 import { streetsOf } from "../src/engine/explore/streets.ts";
 import { STYLES } from "../src/engine/styles.ts";
@@ -14,8 +13,8 @@ import { checkStyle } from "../src/look.mjs";
 
 const palette = {"walls": ["#eee8da", "#e3d6bc", "#d9c3a0", "#f3efe6", "#cf9f7c", "#d6b36f", "#c4917f", "#d8c9b6", "#dcb6a4", "#b9c7c8", "#c9b8a4"], "roofs": ["#c9c4b8", "#b4aea2", "#dcd8ce", "#ebe8e0"], "ground": "#a8a196", "road": "#68676a", "green": "#5f8145", "wild": "#6b7f4a", "glass": 0.25};
 /** A city of small houses, with a smaller town on the same map. */
-const dressed = { about: "A test", ...palette, front: {"bay": 3.4, "inset": 0.3, "sill": 0.32, "frame": 0.1, "brick": 2.6}, "homes": {"bars": 0.8, "gates": 0.55, "porches": 0.2, "fences": 0.35, "coping": ["#a9583f", "#f1ece1", "#c9b28c", "#8c8f8d"], "iron": ["#f0efea", "#2f3234", "#5b4032", "#2f3234"], "doors": ["#e9e7e0", "#4a3428", "#33373a", "#7a2f27", "#8b8f90"], "town": {"at": [10.05, 20.05], "reach": 1300, "bars": 0.75, "gates": 0.3, "porches": 0.6, "fences": 0.6}}, "street": {"curb": "#d9a62e", "median": "#64834a", "twinLamps": true, "awnings": ["#e2b32c", "#2b66a8", "#b8322b", "#e07a2c", "#2f7f56", "#f1ede4", "#9c2f5f"]} };
-const all = { bars: 1, gates: 1, porches: 1, fences: 1 }, none = { bars: 0, gates: 0, porches: 0, fences: 0 };
+const dressed = { about: "A test", ...palette, front: {"bay": 3.4, "inset": 0.3, "sill": 0.32, "frame": 0.1, "brick": 2.6}, "homes": {"bars": 0.8, "gates": 0.55, "porches": 0.2, "coping": ["#a9583f", "#f1ece1", "#c9b28c", "#8c8f8d"], "iron": ["#f0efea", "#2f3234", "#5b4032", "#2f3234"], "doors": ["#e9e7e0", "#4a3428", "#33373a", "#7a2f27", "#8b8f90"], "town": {"at": [10.05, 20.05], "reach": 1300, "bars": 0.75, "gates": 0.3, "porches": 0.6}}, "street": {"curb": "#d9a62e", "median": "#64834a", "twinLamps": true, "awnings": ["#e2b32c", "#2b66a8", "#b8322b", "#e07a2c", "#2f7f56", "#f1ede4", "#9c2f5f"]} };
+const all = { bars: 1, gates: 1, porches: 1 }, none = { bars: 0, gates: 0, porches: 0 };
 const styled = (shares) => ({ ...dressed, homes: { ...dressed.homes, town: undefined, ...shares } });
 const ground = () => 0, road = roadsOf([[6, -200, -40, 200, -40]]);
 /** Houses without a map id, as small ones from open outlines are. Coordinates are in half meters. */
@@ -65,10 +64,10 @@ test("a house is the same each time, and its things follow the shares", () => {
   assert.ok(bare.boxes.count > 0 && full.boxes.count > bare.boxes.count);
 });
 
-test("a porch and a fence stay off the sidewalk, and without room there are none", () => {
+test("a porch stays off the sidewalk, and without room there is none", () => {
   // The street's edge is 17 m from this wall, and the drawn sidewalk ends 4 m from the edge.
   const far = bounds(walk(houses([one]), styled(all)).boxes);
-  assert.ok(far.some((b) => b.max.z > 2));
+  assert.ok(far.some((b) => b.max.z > 1.5));
   assert.ok(far.every((b) => b.max.z < 13));
   const close = roadsOf([[6, -200, -14, 200, -14]]);
   assert.ok(bounds(walk(houses([one]), styled(all), false, null, close).boxes).every((b) => b.max.z < 0.4));
@@ -157,7 +156,7 @@ test("a junction isn't mistaken for a median, however wide its streets are", () 
   assert.ok(values.some((v) => v < 0), "the junction itself is part of the strip");
 });
 
-test("a fence leaves the whole sidewalk free on a small and on a main street", () => {
+test("a porch leaves the whole sidewalk free on a small and on a main street", () => {
   for (const width of [6, 14]) for (let gap = 5; gap <= 13; gap += 0.5) {
     // The wall stands at z = 0, and the street's edge is `gap` meters in front of it.
     const y = -2 * (gap + width / 2), roads = roadsOf([[width, -200, y, 200, y]]);
@@ -166,22 +165,13 @@ test("a fence leaves the whole sidewalk free on a small and on a main street", (
   }
 });
 
-test("a fence at a corner leaves the wider sidewalk of the side street free too", () => {
+test("a porch at a corner leaves the wider sidewalk of the side street free too", () => {
   // The front street is 7 m away and small. The side street is 14 m wide, 6.6 m from the house, and its sidewalk is 7 m.
   const roads = roadsOf([[6, -200, -20, 200, -20], [14, 51.2, -200, 51.2, 200]]);
   const yard = bounds(walk(houses([one]), styled(all), false, null, roads).boxes).filter((b) => b.max.z > 1);
   assert.ok(yard.every((b) => b.max.x <= 25.6 - 7 - sidewalkWidth(14)));
   const alone = bounds(walk(houses([one]), styled(all), false, null, roadsOf([[6, -200, -20, 200, -20]])).boxes);
   assert.ok(alone.some((b) => b.max.z > 1), "without the side street there is room");
-});
-
-test("a fence that the map records takes the place of the usual one", () => {
-  const front = (recorded) => { const scene = new THREE.Scene(), walls = houses([one]), homes = homesOf(scene, worldOf(walls, ground, []), road, styled({ ...none, fences: 1 }), {}, false, null, recorded); for (let i = 0; i < 40; i++) homes.follow(6, 14, walls); return bounds(scene.children[0]).filter((b) => b.max.z > 1).length; };
-  const line = (z) => yardOf([{ lines: [[[-2, z], [14, z]]], wide: 0.2, box: [-3, z - 1, 15, z + 1] }]);
-  assert.ok(front() > 0 && front(line(-30)) === front());
-  assert.equal(front(line(4)), 0);
-  // A fence far around the whole block isn't this house's.
-  assert.equal(front(yardOf([{ lines: [[[-40, -40], [60, -40], [60, 60], [-40, 60], [-40, -40]]], wide: 0.2, box: [-41, -41, 61, 61] }])), front());
 });
 
 test("the checks name what is wrong with homes and streets", () => {
