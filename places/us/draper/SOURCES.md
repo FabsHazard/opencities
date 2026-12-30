@@ -31,6 +31,10 @@ Every model here was made for this map by a script in `site/scripts/art/`, under
 | Draper Park School and its front | [The front](https://commons.wikimedia.org/wiki/File:Draper_Park_School.JPG) | slc.history | CC BY-SA 3.0 |
 | Square stone posts along the round plaza at the temple | [From the plaza](https://commons.wikimedia.org/wiki/File:Draper_Utah_Temple_(35081419543).jpg) | Ben P L | CC BY-SA 2.0 |
 
+The four-legged structure was built in 2009 for a concert tour, [designed by Willie Williams](https://www.u2.com/news/title/in_the_palm_of_the_audiences_hand_4653/). The map has only a simple shape of it: straight legs, a flat roof and a mast.
+
+The Bear Canyon Suspension Bridge was [completed in 2015](https://bridgemeister.com/bridge.php?bid=2926).
+
 The sides and the back of the school follow the description in its [National Register form of 1980](https://npgallery.nps.gov/NRHP/GetAsset/NRHP/80003913_text).
 
 The letters are drawn from [Noto Serif](https://github.com/notofonts/latin-greek-cyrillic), SIL Open Font License 1.1.
