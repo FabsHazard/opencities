@@ -15,3 +15,5 @@ The heights in `buildings/` were measured in the scan, unless their `notes` say 
 - **Audain Art Museum:** [the museum](https://audainartmuseum.com/architecture/). Dark metal outside.
 - **Squamish Lil'wat Cultural Centre:** [naturally:wood](https://www.naturallywood.com/project/squamish-lilwat-cultural-centre/). Red cedar, with a window wall to the north.
 - **Roundhouse Lodge:** [Pique Newsmagazine](https://www.piquenewsmagazine.com/whistler-news/roundhouse-lodge-2457327). Two floors of wood, glass and stone, and a dining hall with high windows.
+
+**Preview pictures:** `preview.jpg` and `preview-small.webp` are not photos. They are pictures of this 3D map, taken with `site/scripts/pictures.mjs`.
