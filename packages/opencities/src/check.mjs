@@ -123,7 +123,7 @@ export function checkBusiness(b, file, { center, reach, outlines }) {
   return bad;
 }
 
-const BRIDGE = ["id", "name", "by", "type", "facts", "deck", "rails", "width", "color", "towerColor", "legs", "legThickness", "towerWidth", "crossbars", "braced", "cables", "lowest", "ropes", "gathered", "clear", "stays", "backStays", "arch", "mast", "towers", "ends", "shapeSources", "notes"];
+const BRIDGE = ["id", "name", "by", "type", "facts", "deck", "rails", "width", "color", "towerColor", "legs", "legThickness", "towerWidth", "crossbars", "braced", "cables", "lowest", "ropes", "gathered", "clear", "stays", "backStays", "meet", "attach", "cableThickness", "arch", "mast", "towers", "ends", "shapeSources", "notes"];
 export function checkBridge(b, file) {
   const bad = [], say = (m) => m && bad.push(m), size = (v, most) => typeof v === "number" && v > 0 && v <= most;
   if (!NAME.test(b.id ?? "") || file !== `${b.id}.json`) say("\"id\" must be simple, such as brooklyn-bridge, and match the file name");
@@ -143,6 +143,9 @@ export function checkBridge(b, file) {
   if (b.gathered !== undefined && !(b.gathered === true && b.type === "suspension")) say("\"gathered\" is only true, and only for suspension bridges");
   if (b.braced !== undefined && b.braced !== true && b.braced !== false && !(Array.isArray(b.braced) && b.braced.length === 2 && b.braced.every((n) => Number.isInteger(n) && n >= 0 && n <= 12))) say("\"braced\" must be true, or how many crosses stand below and above the road, such as [2, 3]");
   if (b.backStays !== undefined && !["middle", "sides"].includes(b.backStays)) say("\"backStays\" must be middle or sides");
+  if (b.meet !== undefined && !(b.type === "stayed" && size(b.meet, 400) && b.meet > b.deck && b.towers?.every?.((t) => b.meet <= t.top))) say("\"meet\" is for stayed bridges: how high the leaning legs of a tower join, between the road and its top");
+  if (b.attach !== undefined && !(b.type === "stayed" && Array.isArray(b.attach) && b.attach.length === 2 && b.attach[0] > b.deck && b.attach[0] <= b.attach[1] && b.towers?.every?.((t) => b.attach[1] <= t.top))) say("\"attach\" is for stayed bridges: how high the lowest and the highest cable are fixed to a tower, between the road and its top");
+  if (b.cableThickness !== undefined && !(b.type === "stayed" && b.cableThickness >= 0.05 && b.cableThickness <= 1)) say("\"cableThickness\" is for stayed bridges: half the thickness of a cable in meters, up to 1");
   if (b.mast !== undefined && !(b.type === "stayed" && size(b.mast?.base, 30) && size(b.mast?.tip, 30) && (b.mast.metalFrom === undefined || size(b.mast.metalFrom, 400)) && (b.mast.metal === undefined || HEX.test(b.mast.metal)))) say("\"mast\" is for stayed bridges, and needs \"base\" and \"tip\", half its thickness in meters at the foot and the top");
   for (const c of ["color", "towerColor"]) if ((c === "color" || b[c] !== undefined) && !HEX.test(b[c] ?? "")) say(`"${c}" must be a color such as #a89b88`);
   if (!Array.isArray(b.towers) || b.towers.length < (b.type === "stayed" || b.gathered ? 1 : 2) || b.towers.length > 12 || !b.towers.every((t) => spot(t?.at) && t.top > b.deck && t.top <= 400)) say("needs \"towers\", at least two, or one for a stayed or a gathered one, each with \"at\" and a \"top\" above the road");
