@@ -9,7 +9,7 @@ import { worldOf } from "../src/engine/explore/collide.ts";
 import { nowIn, openNow, readHours } from "../src/engine/explore/hours.ts";
 import { signalsNear, streetOf } from "../src/engine/explore/posts.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
-import { hang, shopsOf } from "../src/engine/explore/shops.ts";
+import { hang, shopsOf, sortShops } from "../src/engine/explore/shops.ts";
 
 const at = (hours, day, h, m = 0) => openNow(readHours(hours), [day, h * 60 + m]);
 test("opening hours", () => {
@@ -95,6 +95,14 @@ test("a chain's shop window looks like any other shop's, and leaves with its wal
   assert.equal(lowest(2), Infinity);
 });
 
+test("only open, visible shop windows contribute reflections", (t) => {
+  const { shops, blocks, follow } = signFixture(t, [0, 40, 80], [{ hours: "24/7" }, { hours: "off" }, {}]);
+  follow(blocks);
+  assert.equal(shops.lights().length, 1);
+  follow([]);
+  assert.equal(shops.lights().length, 0);
+});
+
 test("a shop whose name hangs on an upper floor loses its sign on the street, also when the lights arrive late", (t) => {
   let names = null;
   const { shops, blocks, follow } = signFixture(t, [0, 40], undefined, () => names), ids = () => shops.up().map((s) => s.shop.id).sort();
@@ -145,4 +153,14 @@ test("a sign waiting for the next frame loses its wall before it can be drawn", 
   assert.equal(shops.count(), 3);
   follow(blocks);
   assert.equal(shops.count(), 4);
+});
+
+test("a long list of shops is sorted with rests, and every shop on the street stays in it", async () => {
+  const shops = Array.from({ length: 4000 }, (_, i) => ({ id: `n${i}`, name: `Shop ${i}`, kind: "cafe", at: [i % 7, i % 11] }));
+  let rests = 0;
+  const spot = ([lat, lon]) => [lon * 100, lat * 100];
+  const sorted = await sortShops({ shops }, spot, async () => { rests++; });
+  assert.equal(rests, 2);
+  assert.equal([...sorted.values()].flat().length, 4000);
+  assert.deepEqual([...sorted], [...await sortShops({ shops }, spot)]);
 });
