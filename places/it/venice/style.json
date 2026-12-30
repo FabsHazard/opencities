@@ -1,0 +1,10 @@
+{
+  "about": "Faded ocher, rose and cream plaster with white stone trim, under old clay tiles.",
+  "walls": ["#d2a27c", "#c48a68", "#dcc4a2", "#b9775c", "#d9c2b0", "#cf9d6f", "#e2d5bf"],
+  "roofs": ["#b08e79", "#a99a8b", "#b9a593"],
+  "ground": "#a9a398",
+  "road": "#8b8780",
+  "green": "#647a48",
+  "tiles": ["#ac6a4b", "#9d5d43", "#b67757", "#8f5841"],
+  "glass": 0.12
+}
