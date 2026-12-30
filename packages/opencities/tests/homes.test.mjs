@@ -13,8 +13,8 @@ import { checkStyle } from "../src/look.mjs";
 
 const palette = {"walls": ["#eee8da", "#e3d6bc", "#d9c3a0", "#f3efe6", "#cf9f7c", "#d6b36f", "#c4917f", "#d8c9b6", "#dcb6a4", "#b9c7c8", "#c9b8a4"], "roofs": ["#c9c4b8", "#b4aea2", "#dcd8ce", "#ebe8e0"], "ground": "#a8a196", "road": "#68676a", "green": "#5f8145", "wild": "#6b7f4a", "glass": 0.25};
 /** A city of small houses, with a smaller town on the same map. */
-const dressed = { about: "A test", ...palette, front: {"bay": 3.4, "inset": 0.3, "sill": 0.32, "frame": 0.1, "brick": 2.6}, "homes": {"bars": 0.8, "gates": 0.55, "tanks": 0.5, "porches": 0.2, "fences": 0.35, "coping": ["#a9583f", "#f1ece1", "#c9b28c", "#8c8f8d"], "iron": ["#f0efea", "#2f3234", "#5b4032", "#2f3234"], "doors": ["#e9e7e0", "#4a3428", "#33373a", "#7a2f27", "#8b8f90"], "tankColors": ["#2c2d2f", "#c9b48f", "#2c2d2f"], "town": {"at": [10.05, 20.05], "reach": 1300, "bars": 0.75, "gates": 0.3, "tanks": 0.6, "porches": 0.6, "fences": 0.6}}, "street": {"curb": "#d9a62e", "median": "#64834a", "twinLamps": true, "awnings": ["#e2b32c", "#2b66a8", "#b8322b", "#e07a2c", "#2f7f56", "#f1ede4", "#9c2f5f"]} };
-const all = { bars: 1, gates: 1, tanks: 1, porches: 1, fences: 1 }, none = { bars: 0, gates: 0, tanks: 0, porches: 0, fences: 0 };
+const dressed = { about: "A test", ...palette, front: {"bay": 3.4, "inset": 0.3, "sill": 0.32, "frame": 0.1, "brick": 2.6}, "homes": {"bars": 0.8, "gates": 0.55, "porches": 0.2, "fences": 0.35, "coping": ["#a9583f", "#f1ece1", "#c9b28c", "#8c8f8d"], "iron": ["#f0efea", "#2f3234", "#5b4032", "#2f3234"], "doors": ["#e9e7e0", "#4a3428", "#33373a", "#7a2f27", "#8b8f90"], "town": {"at": [10.05, 20.05], "reach": 1300, "bars": 0.75, "gates": 0.3, "porches": 0.6, "fences": 0.6}}, "street": {"curb": "#d9a62e", "median": "#64834a", "twinLamps": true, "awnings": ["#e2b32c", "#2b66a8", "#b8322b", "#e07a2c", "#2f7f56", "#f1ede4", "#9c2f5f"]} };
+const all = { bars: 1, gates: 1, porches: 1, fences: 1 }, none = { bars: 0, gates: 0, porches: 0, fences: 0 };
 const styled = (shares) => ({ ...dressed, homes: { ...dressed.homes, town: undefined, ...shares } });
 const ground = () => 0, road = roadsOf([[6, -200, -40, 200, -40]]);
 /** Houses without a map id, as small ones from open outlines are. Coordinates are in half meters. */
@@ -26,8 +26,8 @@ const one = [0, 0, 24, 0, 24, 20, 0, 20];
 function walk(walls, look, small = false, shops = null, roads = road) {
   const scene = new THREE.Scene(), homes = homesOf(scene, worldOf(walls, ground, []), roads, look, {}, small, null);
   for (let i = 0; i < 40; i++) homes?.follow(6, 14, walls, shops);
-  const [boxes, tanks] = scene.children;
-  return { scene, homes, boxes, tanks };
+  const [boxes] = scene.children;
+  return { scene, homes, boxes };
 }
 const bounds = (mesh) => Array.from({ length: mesh.count }, (_, i) => { const m = new THREE.Matrix4(); mesh.getMatrixAt(i, m); return new THREE.Box3(new THREE.Vector3(-0.5, -0.5, -0.5), new THREE.Vector3(0.5, 0.5, 0.5)).applyMatrix4(m); });
 
@@ -45,8 +45,8 @@ test("a place without homes keeps no rows of its joined houses", () => {
 
 test("a place can have painted strips behind its signs without dressing its houses", () => {
   const walls = houses([[0, 0, 40, 0, 40, 20, 0, 20], [60, 0, 84, 0, 84, 20, 60, 20]], 6), sign = { shop: { id: "n1" }, wall: walls[0], x: 10, y: 4.1, z: 0, nx: 0, nz: 1, wide: 4 };
-  const { boxes, tanks } = walk(walls, { ...dressed, homes: undefined }, false, { revision: () => 1, up: () => [sign] });
-  assert.deepEqual([boxes.count, tanks.count], [1, 0]);
+  const { boxes } = walk(walls, { ...dressed, homes: undefined }, false, { revision: () => 1, up: () => [sign] });
+  assert.equal(boxes.count, 1);
 });
 
 test("only small ordinary houses are dressed, and joined blocks may be larger", () => {
@@ -61,8 +61,6 @@ test("only small ordinary houses are dressed, and joined blocks may be larger", 
 test("a house is the same each time, and its things follow the shares", () => {
   const full = walk(houses([one]), styled(all)), again = walk(houses([one]), styled(all)), bare = walk(houses([one]), styled(none));
   assert.deepEqual([...full.boxes.instanceMatrix.array], [...again.boxes.instanceMatrix.array]);
-  assert.equal(full.tanks.count, 1);
-  assert.equal(bare.tanks.count, 0);
   assert.ok(bare.boxes.count > 0 && full.boxes.count > bare.boxes.count);
 });
 
@@ -127,7 +125,7 @@ test("a median gets one twin lamp for both roadways, only where the style asks",
   const roads = roadsOf(divided), world = worldOf([], ground, []);
   // The curbs that face each other are 4.5 m from each middle line, so the strip is 11 m wide.
   const spots = [[0, 8, -4.5, 9], [0, 8, -15.5, 9], [20, 8, 4.5, 9]], counts = (twins) => {
-    const scene = new THREE.Scene(), out = [], posts = postsOf(scene, roads, world, {}, spots, (o) => out.push(o), false, () => {}, false, twins);
+    const scene = new THREE.Scene(), out = [], posts = postsOf(scene, roads, world, {}, spots, (o) => out.push(o), false, () => {}, false, undefined, twins);
     posts.follow(0, 0, 0);
     return { counts: scene.children.map((m) => m.count), out: out.at(-1) };
   };
@@ -138,7 +136,7 @@ test("a median gets one twin lamp for both roadways, only where the style asks",
 });
 
 test("only the strip between two roadways is marked as a median, and other places keep the shared program", () => {
-  const draw = (style) => { const scene = new THREE.Scene(); streetsOf(scene, divided, [], ground, { defines: {}, uniforms: {} }, false, [], undefined, false, style).follow(0, -10, []); return scene.children[0]; };
+  const draw = (style) => { const scene = new THREE.Scene(); streetsOf(scene, divided, [], ground, { defines: {}, uniforms: {} }, false, [], undefined, false, undefined, undefined, undefined, undefined, false, style).follow(0, -10, []); return scene.children[0]; };
   const plain = draw(undefined), own = draw({ curb: "#d9a62e", median: "#64834a" });
   assert.equal(plain.material.defines.LOCAL_STREET, undefined);
   assert.equal(own.material.defines.LOCAL_STREET, 1);
@@ -151,7 +149,7 @@ test("only the strip between two roadways is marked as a median, and other place
 test("a junction isn't mistaken for a median, however wide its streets are", () => {
   // A side street of 14 m ends on a main street of 14 m, with no second roadway beside either.
   const tee = [[14, -200, 0, 0, 0, 200, 0], [14, 0, 0, 0, 200]], scene = new THREE.Scene();
-  streetsOf(scene, tee, [], ground, { defines: {}, uniforms: {} }, false, [], undefined, false, { curb: "#d9a62e", median: "#64834a" }).follow(0, 0, []);
+  streetsOf(scene, tee, [], ground, { defines: {}, uniforms: {} }, false, [], undefined, false, undefined, undefined, undefined, undefined, false, { curb: "#d9a62e", median: "#64834a" }).follow(0, 0, []);
   const mark = scene.children[0].geometry.getAttribute("aRoad"), values = Array.from({ length: mark.count }, (_, i) => mark.getZ(i) / 128);
   // The shader starts to paint grass below -1.1.
   assert.ok(values.length > 0 && Math.min(...values) >= -1.01, `lowest is ${Math.min(...values)}`);

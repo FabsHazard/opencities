@@ -14,7 +14,7 @@ const FADE = 96, FINE = 48, STEP = 8, DEEP = 26;
 /** Sizes and spots along a wall: how far along it, how high, how far out, then width, height and depth. */
 type Box = [along: number, y: number, out: number, w: number, h: number, d: number, color: THREE.Color];
 /** What one house wears. `fine` is iron too thin to see from down the street. */
-type Dress = { plain: Float32Array; fine: Float32Array; tank?: { matrix: THREE.Matrix4; color: THREE.Color } };
+type Dress = { plain: Float32Array; fine: Float32Array };
 const SIZE = 19;
 
 const paint = (hex: string) => { const n = parseInt(hex.slice(1), 16); return new THREE.Color().setRGB((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
@@ -75,7 +75,8 @@ export function dressOf(s: Solid, world: World, roads: Roads, look: Look, town: 
     const main = k === front, ground = world.ground(w.x + w.nx * 0.5, w.z + w.nz * 0.5);
     /** The street right before a spot on this wall, and the threshold there. On a slope a house stands on its lowest corner, so the street can be higher than its foot. */
     const step = (u: number) => { const under = world.ground(w.x + w.nz * u + w.nx * 0.5, w.z - w.nx * u + w.nz * 0.5); return { under, sill: Math.max(foot, under) }; };
-    put(plain, w, [0, s.high - 0.07, 0.05, w.long + 0.12, 0.2, 0.22, coping]);
+    // Walls over 7 m have a parapet, whose top rooftops.ts paints 3 cm above it and 32 cm deep. This one covers that.
+    put(plain, w, tall > 7 ? [0, s.high - 0.05, -0.09, w.long + 0.12, 0.2, 0.5, coping] : [0, s.high - 0.07, 0.05, w.long + 0.12, 0.2, 0.22, coping]);
     put(plain, w, [0, (ground + foot + 0.42) / 2, 0.015, w.long, Math.max(0.2, foot + 0.42 - ground), 0.07, shade(base, 0.82)]);
     // The middle of every whole window on this wall, in meters from the middle of the wall.
     const spots: number[] = [], last = w.from + w.bays;
@@ -148,15 +149,7 @@ export function dressOf(s: Solid, world: World, roads: Roads, look: Look, town: 
       }
     }
   }
-  // The roof of a taller house lies a little below the top of its walls.
-  const deck = tall > 7 ? s.high - 1 : s.high;
-  let tank: Dress["tank"];
-  const w = walls[front], tx = w.x - w.nx * 2.2 + w.nz * w.long * 0.2, tz = w.z - w.nz * 2.2 - w.nx * w.long * 0.2;
-  if (!joined && roll(44) < share.tanks && [[0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]].every(([x, z]) => holds(ring, tx + x, -(tz + z)))) {
-    put(plain, { ...w, x: tx, z: tz }, [0, deck + 0.2, 0, 1.3, 0.4, 1.3, stucco]);
-    tank = { matrix: new THREE.Matrix4().makeTranslation(tx, deck + 0.4, tz), color: pick(homes.tankColors, 45) };
-  }
-  return { plain: Float32Array.from(plain), fine: Float32Array.from(fine), tank };
+  return { plain: Float32Array.from(plain), fine: Float32Array.from(fine) };
 }
 
 /** The painted strip behind a shop's sign: how far it reaches to each side, up to the end of the wall or halfway to the next sign. */
@@ -180,21 +173,16 @@ export function stripOf(sign: Sign, others: readonly Sign[]): [from: number, to:
 }
 
 /**
- * The painted strips behind shop signs, in a place whose style has `awnings`, and small houses up close, where it has `homes`: a coping along the roof, a painted foot, a metal door, a car gate, iron over the windows, a water tank, a porch and a front fence.
+ * The painted strips behind shop signs, in a place whose style has `awnings`, and small houses up close, where it has `homes`: a coping along the roof, a painted foot, a metal door, a car gate, iron over the windows, a porch and a front fence.
  * They are typical of the place, not a record of one house. Like the trim, they never stop anyone, and nothing here is made until someone walks.
  */
 export function homesOf(scene: THREE.Scene, world: World, roads: Roads, look: Look, uniforms: Record<string, THREE.IUniform>, small: boolean, town: readonly [x: number, z: number] | null) {
   if (!look.homes && !look.street?.awnings) return null;
-  const limit = small ? 1400 : 5200, tanksMost = small ? 40 : 120, material = new THREE.ShaderMaterial({ vertexShader: trimVertex, fragmentShader: trimFragment, uniforms });
+  const limit = small ? 1400 : 5200, material = new THREE.ShaderMaterial({ vertexShader: trimVertex, fragmentShader: trimFragment, uniforms });
   const boxes = new THREE.InstancedMesh(new THREE.BoxGeometry(), material, limit);
-  // A ribbed plastic tank with a round shoulder and a lid.
-  const barrel = new THREE.LatheGeometry([[0.5, 0], [0.55, 0.05], [0.52, 0.35], [0.55, 0.4], [0.52, 0.75], [0.55, 0.8], [0.5, 1.05], [0.26, 1.22], [0.22, 1.3], [0, 1.31]].map(([x, y]) => new THREE.Vector2(x, y)), 12);
-  const tanks = new THREE.InstancedMesh(barrel, material, tanksMost);
-  for (const m of [boxes, tanks]) {
-    m.setColorAt(0, new THREE.Color());
-    m.count = 0; m.frustumCulled = false;
-    scene.add(m);
-  }
+  boxes.setColorAt(0, new THREE.Color());
+  boxes.count = 0; boxes.frustumCulled = false;
+  scene.add(boxes);
   const known = new WeakMap<Solid, Dress | null>();
   let px = Infinity, pz = Infinity, before: Solid[] | undefined, wanted: Solid[] = [], next = 0, taken: ReadonlySet<Solid> = new Set(), signs = -1;
   const add = (rows: Float32Array) => {
@@ -229,7 +217,7 @@ export function homesOf(scene: THREE.Scene, world: World, roads: Roads, look: Lo
         const far = new Map<Solid, number>();
         if (look.homes) for (const s of world.near(x, z, FADE)) if (!taken.has(s) && takesHome(s)) far.set(s, Math.hypot(Math.max(s.box.min.x - x, 0, x - s.box.max.x), Math.max(s.box.min.z - z, 0, z - s.box.max.z)));
         wanted = [...far.keys()].filter((s) => far.get(s)! < FADE).sort((a, b) => far.get(a)! - far.get(b)!);
-        next = 0; boxes.count = 0; tanks.count = 0;
+        next = 0; boxes.count = 0;
         const up = shops?.up() ?? [];
         for (const s of up) if (Math.hypot(s.x - x, s.z - z) < FADE) add(stripe(s, up));
         boxes.instanceMatrix.needsUpdate = boxes.instanceColor!.needsUpdate = true;
@@ -248,10 +236,9 @@ export function homesOf(scene: THREE.Scene, world: World, roads: Roads, look: Lo
         if (!dress) continue;
         if (!add(dress.plain)) { next = wanted.length; break; }
         if (Math.hypot(Math.max(s.box.min.x - x, 0, x - s.box.max.x), Math.max(s.box.min.z - z, 0, z - s.box.max.z)) < FINE) add(dress.fine);
-        if (dress.tank && tanks.count < tanksMost) { tanks.setMatrixAt(tanks.count, dress.tank.matrix); tanks.setColorAt(tanks.count++, dress.tank.color); }
       }
-      for (const m of [boxes, tanks]) { m.instanceMatrix.needsUpdate = true; m.instanceColor!.needsUpdate = true; }
+      boxes.instanceMatrix.needsUpdate = boxes.instanceColor!.needsUpdate = true;
     },
-    dispose() { for (const m of [boxes, tanks]) { m.removeFromParent(); m.dispose(); m.geometry.dispose(); } material.dispose(); },
+    dispose() { boxes.removeFromParent(); boxes.dispose(); boxes.geometry.dispose(); material.dispose(); },
   };
 }
