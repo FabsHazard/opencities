@@ -33,7 +33,7 @@ function hub(pulls, { me = "andyszy", main = [MAIN], before = () => {}, refuse =
       at.now += 300;
       if (query.includes("pageInfo")) { const nodes = [...state.values()].filter((s) => s.state === "OPEN").map((s) => ({ number: s.number, headRefOid: s.head })); return { repository: { pullRequests: { ...all(nodes), pageInfo: { hasNextPage: false } } } }; }
       before(++looks, state, { say, at, put });
-      return { repository: { main: { target: { history: { nodes: main.map((oid) => ({ oid })) } } }, page: { text: GUIDE }, ...Object.fromEntries([...query.matchAll(/p(\d+): pullRequest/g)].map(([, n]) => [`p${n}`, state.has(+n) ? shape(structuredClone(state.get(+n))) : null])) }, user: { databaseId: 7 } };
+      return { repository: { main: { target: { history: { nodes: main.map((oid) => ({ oid })) } } }, page: { text: GUIDE }, land: { entries: [{ name: "README.md", object: {} }, { name: "us", object: { entries: [{ name: "boston" }, { name: "bath" }] } }] }, ...Object.fromEntries([...query.matchAll(/p(\d+): pullRequest/g)].map(([, n]) => [`p${n}`, state.has(+n) ? shape(structuredClone(state.get(+n))) : null])) }, user: { databaseId: 7 } };
     },
     marks: async (sha, page = 1) => history.filter((m) => m.sha === sha).slice((page - 1) * 100, page * 100),
     write: async (method, path, body) => {
@@ -132,6 +132,10 @@ test("nobody can do more than Who can merge lets them", async () => {
   assert.deepEqual(await as("mia"), ["role", "train", "role"]);
   assert.deepEqual(await as("andyszy"), ["train", "train", "train"]);
   assert.deepEqual(await as("mallory"), ["role", "role", "role"]);
+  // A place with its own scripts, and one that brings another place's, a file of the engine or a workflow.
+  const own = [...place, "packages/opencities/src/builder/cities/us-boston.mjs", "site/scripts/art/boston-ships.mjs"], mia = hub([own, [...own, "site/scripts/art/bath.mjs"], [...own, "packages/opencities/src/engine/x.ts"], [...own, ".github/x.yml"]].map((files, i) => ({ number: i + 1, files })).concat({ number: 5, files: own, author: "mia" }, { number: 6, files: own, changed: { totalCount: 200, nodes: own.map((path) => ({ path, changeType: "MODIFIED" })) } }), { me: "mia" });
+  const got = await send(mia, [1, 2, 3, 4, 5, 6].map((n) => said(n)));
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map((n) => got[n].why ?? got[n].ok), ["train", "role", "role", "role", "role", "look"]);
   const h = hub([{ number: 1 }], { me: "mallory" });
   await send(h, [said(1, "No", { note: "x" })]); assert.deepEqual(h.wrote, []);
 });

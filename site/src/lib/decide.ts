@@ -35,7 +35,7 @@ type Status = { context: string; state: string; description: string | null; targ
 type Word = Comment & { id: string; createdAt: string; lastEditedAt: string | null };
 type Judged = { author: Who; authorAssociation: string; state: string; submittedAt: string; lastEditedAt: string | null; body: string; url: string; commit: { oid: string } | null };
 type Pull = Moving & { state: string; baseRefName: string; headRefName: string; body: string | null; tags: List<{ name: string }>; said: List<Word>; judged: List<Judged>; changed: List<{ path: string; changeType: string }> | null; shut?: { nodes: { actor: Who }[] }; newest: { nodes: { commit: { oid: string; status: { mark: Status | null; claude: Status | null } | null; statusCheckRollup: { contexts: { totalCount: number } } | null } }[] } };
-type Look = { pulls: Map<number, Pull>; main: string[]; people: Map<string, string>; /** The account that has the person's name on GitHub now. */ id: number | null; heads: Awaited<ReturnType<typeof openHeads>> };
+type Look = { pulls: Map<number, Pull>; main: string[]; people: Map<string, string>; /** The places on main, such as "us/boston". */ places: string[]; /** The account that has the person's name on GitHub now. */ id: number | null; heads: Awaited<ReturnType<typeof openHeads>> };
 
 const STATUS = "context state description targetUrl createdAt creator { __typename login }", WHO = "{ __typename login }";
 const FIELDS = `${MOVING} state baseRefName headRefName body tags: labels(first: 100) { totalCount nodes { name } } changed: files(first: 100) { totalCount nodes { path changeType } }
@@ -87,15 +87,15 @@ const since = (at: string, now: number) => Math.min(Math.floor(Date.parse(at) / 
 const alike = (a: string, b: string) => a.replace(/\r/g, "").trim() === b.trim();
 
 async function look(numbers: number[], heads: boolean, { ask, me }: Tools): Promise<Look> {
-  type Read = { repository: Record<`p${number}`, Pull | null> & { main: { target: { history: { nodes: { oid: string }[] } } } | null; page: { text: string | null } | null }; user: { databaseId: number } | null };
+  type Read = { repository: Record<`p${number}`, Pull | null> & { main: { target: { history: { nodes: { oid: string }[] } } } | null; page: { text: string | null } | null; land: { entries: { name: string; object: { entries?: { name: string }[] } | null }[] } | null }; user: { databaseId: number } | null };
   const list = () => openHeads(async (inside: string) => ((await ask(`{ ${PROJECT} { ${inside} } }`)) as { repository: unknown }).repository as never);
-  const [{ repository: { main, page, ...pulls }, user }, open] = await Promise.all([
-    ask(`{ ${PROJECT} { main: ref(qualifiedName: "refs/heads/main") { target { ... on Commit { history(first: 100) { nodes { oid } } } } } page: object(expression: "main:docs/reviewing.md") { ... on Blob { text } } ${numbers.map((n) => `p${n}: pullRequest(number: ${n}) { number ${FIELDS} }`).join(" ")} } user(login: ${JSON.stringify(me)}) { databaseId } }`) as Promise<Read>,
+  const [{ repository: { main, page, land, ...pulls }, user }, open] = await Promise.all([
+    ask(`{ ${PROJECT} { main: ref(qualifiedName: "refs/heads/main") { target { ... on Commit { history(first: 100) { nodes { oid } } } } } page: object(expression: "main:docs/reviewing.md") { ... on Blob { text } } land: object(expression: "main:places") { ... on Tree { entries { name object { ... on Tree { entries { name } } } } } } ${numbers.map((n) => `p${n}: pullRequest(number: ${n}) { number ${FIELDS} }`).join(" ")} } user(login: ${JSON.stringify(me)}) { databaseId } }`) as Promise<Read>,
     heads ? list() : null,
   ]);
   // Pull requests open and close while the list is read, so one that doesn't add up is read again once.
   const again = heads && numbers.some((n) => pulls[`p${n}`] && twinsOf(open, n, pulls[`p${n}`]!.headRefOid) === UNLISTED);
-  return { pulls: new Map(numbers.flatMap((n) => { const p = pulls[`p${n}`]; return p ? [[n, p]] : []; })), main: main?.target.history.nodes.map((c) => c.oid) ?? [], people: mergersOf(page?.text ?? ""), id: user?.databaseId ?? null, heads: again ? await list() : open };
+  return { pulls: new Map(numbers.flatMap((n) => { const p = pulls[`p${n}`]; return p ? [[n, p]] : []; })), main: main?.target.history.nodes.map((c) => c.oid) ?? [], people: mergersOf(page?.text ?? ""), places: land?.entries.flatMap((c) => c.object?.entries?.map((p) => `${c.name}/${p.name}`) ?? []) ?? [], id: user?.databaseId ?? null, heads: again ? await list() : open };
 }
 
 const commitOf = (p: Pull) => p.newest.nodes[0]?.commit, markOf = (p: Pull) => commitOf(p)?.status?.mark ?? null;
@@ -108,7 +108,7 @@ function cardOf(p: Pull, people: Map<string, string>) {
 const unsure = (p: Pull) => { const c = commitOf(p)?.status?.claude; return c?.state === "PENDING" && c.description === UNSURE; };
 
 /** Why a decision can't be sent as things are now, or null. The first that fits wins. A Go needs all that a merge train asks for and a web server can know. The train asks the rest. */
-export function whyNot(d: Said, p: Pull | undefined, l: Pick<Look, "main" | "people" | "id" | "heads">, files: string[] | null, { me, id, now }: { me: string; id: number; now: number }): No | null {
+export function whyNot(d: Said, p: Pull | undefined, l: Pick<Look, "main" | "people" | "places" | "id" | "heads">, files: string[] | null, { me, id, now }: { me: string; id: number; now: number }): No | null {
   if (l.id !== id) return { why: "signin" };
   if (!p) return { why: "look" };
   if (p.state !== "OPEN") return { why: p.state === "MERGED" ? "merged" : "closed" };
@@ -125,7 +125,7 @@ export function whyNot(d: Said, p: Pull | undefined, l: Pick<Look, "main" | "peo
   // What isn't shown could be the label hold, or a person who said no. A take-back has rules of its own, and a mark never counts for one.
   if (!l.main.includes(d.main)) return { why: "card" };
   if (!files || !p.author || [p.tags, p.said, p.judged].some((x) => x.nodes.length !== x.totalCount) || (commitOf(p)?.statusCheckRollup?.contexts.totalCount ?? 0) > 100 || p.body?.startsWith("<!-- take-back ") || p.headRefName.startsWith("take-back/")) return { why: "look" };
-  if (!mayClear(l.people, me, p.author.login, files)) return { why: "role" };
+  if (!mayClear(l.people, me, p.author.login, files, l.places)) return { why: "role" };
   if (files.some((f) => f.startsWith(".github/"))) return { why: "github" };
   const read = since(d.read, now), stands = standing(p, false, new Date(read));
   if (p.isDraft) return { why: "draft" };
@@ -164,7 +164,7 @@ export async function submit(b: Batch, tools: Tools, tell: (a: Answer) => void):
     if (!known.has(key)) known.set(key, read().catch((e: Error) => { console.warn(`/api/decide: the files of #${p.number}: ${e.message}`); return null; }));
     return known.get(key)!;
   };
-  const cleared = async (p: Pull, l: Look) => clearedBy(markOf(p), { number: p.number, author: p.author?.login, files: await files(p) }, l.people);
+  const cleared = async (p: Pull, l: Look) => clearedBy(markOf(p), { number: p.number, author: p.author?.login, files: await files(p) }, l.people, l.places);
   /** Whether a mark is there that a train still takes, so that this Go adds nothing: nobody spoke since, and it is from the same main or a newer one. */
   const stands = async (d: Said, p: Pull, l: Look) => { const c = await cleared(p, l), at = c ? l.main.findIndex((sha) => sha.startsWith(c.read)) : -1; return at >= 0 && at <= l.main.indexOf(d.main) && !objection({ author: p.author!.login, comments: p.said.nodes, reviews: p.judged.nodes }, c!); };
   /** Whether this person's Go from before is still on this commit and a train takes it, whatever stands in the way of a new one. */
