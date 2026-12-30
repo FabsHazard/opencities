@@ -1,6 +1,6 @@
 {
 "w147850323":{"name":"Colonne","height":4,"use":"retail"},
-"w257650846":{"name":"Castello Svevo di Brindisi","year":"1227","wikidata":"Q3662381"},
+"w257650846":{"name":"Castello Svevo","year":"1227","wikidata":"Q3662381"},
 "w267756655":{"name":"Monumento al Marinaio d'Italia","height":54,"use":"attraction","wikidata":"Q1946554"},
 "w272916364":{"name":"Liceo Scientifico \"Fermi-Monticelli\" Brindisi","height":10.8,"use":"school","website":"http://weareschool.fermiliceobrindisi.it"},
 "w272925175":{"name":"Guardia di Finanza","use":"police"},
@@ -85,7 +85,7 @@
 "w422355214":{"name":"Ibis","height":27.8,"use":"hotel"},
 "w422355237":{"name":"Palazzo Catanzaro"},
 "w422355268":{"name":"RCF Srl","use":"industrial","website":"https://www.rcfsrl.com/"},
-"w422355482":{"name":"Santa Maria del Casale","use":"church"},
+"w422355482":{"name":"Chiostro di Santa Maria del Casale","use":"church"},
 "w422355483":{"name":"Ferry ticket offices"},
 "w422355495":{"name":"Circolo Ufficiali"},
 "w422355514":{"name":"Piscina MariMisti"},
@@ -194,5 +194,8 @@
 "r18030880":{"name":"Palazzo del Seminario"},
 "r18174658":{"name":"Parrocchia San Leucio Protovescovo","use":"church"},
 "n2714492696":{"name":"Colonne Romane e Scalinata Virgiliana"},
+"w86637124":{"name":"Parcheggio Aeroporto"},
+"w700374070":{"name":"Parcheggi P8 e P9"},
+"w86637189":{"name":"Piazzale dell'aeroporto"},
 "r14680797":{"name":"Terrazza del Monumento al Marinaio"}
 }

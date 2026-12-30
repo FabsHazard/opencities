@@ -106,6 +106,30 @@ function vent(k, x, y, h) {
   }
   curtain([58, 139], [34, 98], true);
   curtain([78, 72], [97, 114], false);
+  // The mapped island extends beyond the walls. Follow the quay round the
+  // west battery and the toe of the southern scarp, leaving the basin open.
+  const shore = [[48, 101], [55, 115], [22, 127], [13, 118], [9, 110], [2, 82], [3, 77],
+    [-5, 49], [-9, 35], [-16, 19], [-12, 8], [-1, 3], [3, -13], [22, -10], [32, 10],
+    [83, 41], [104, 57], [114, 66], [112, 73], [94, 79], [78, 74], [68, 61],
+    [43, 40], [28, 57], [32, 89]];
+  const quay = ccw(shore);
+  block(k, "ashlar #907965", quay, -7, -1.29);
+  k.lid("stone #ac9a84", quay, -1.24);
+  for (const f of sides(shore).slice(0, 19)) {
+    const r = f.long / 2;
+    k.block(coping, f, -r, r, -1.28, -1.08, -0.67, 0.1);
+    if (f.mid[1] > 100) continue;
+    // Low irregular stones along the seaward edge, below the walking surface.
+    for (let i = 0; i < f.long / 2.2; i++) {
+      const t = Math.sin(i * 43 + r);
+      for (let j = 0; j < 3; j++) {
+        const [x, , z] = f.at(-r + i * 2.2 + j * 0.52, 0, 0.34 + 1.48 * j + t * 0.78);
+        const h = -1.44 - 1.22 * j + Math.cos(i * 11 + j * 4) * 0.74;
+        k.turned(["stone #716961", "stone #988875", "stone #b1a490"][(i + 2 * j) % 3], x, -z,
+          [[2.34, -6.2], [1.65 + 0.24 * t, h - 1.16], [0.67 + 0.45 * t, h]], 5);
+      }
+    }
+  }
   await save(k, "r6279079", "castello-alfonsino", "Castello Alfonsino", 42, 55,
     "Drawn by site/scripts/art/brindisi-castello.mjs. The plan follows both rings on OpenStreetMap and the two walls of the inner basin. The scarp, string courses, round bastion, parapets, openings and terrace levels are estimates. See SOURCES.md.");
 }

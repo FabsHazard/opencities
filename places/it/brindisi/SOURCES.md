@@ -1,6 +1,6 @@
-# Brindisi harbour models
+# Brindisi models
 
-The two scripts in `site/scripts/art` draw the models from local plans in metres. The plans use [OpenStreetMap contributors' data](https://www.openstreetmap.org/copyright) under the ODbL. Photographs guided the details and colours. The models contain no photographs.
+The Brindisi scripts in `site/scripts/art` draw the models from local plans in metres. The plans use [OpenStreetMap contributors' data](https://www.openstreetmap.org/copyright) under the ODbL. Photographs guided the details and colours. The models contain no photographs.
 
 ## Colonne Romane e Scalinata Virgiliana
 
@@ -18,3 +18,16 @@ The two scripts in `site/scripts/art` draw the models from local plans in metres
 - [Castle and court](https://www.openstreetmap.org/relation/6279079), [fort](https://www.openstreetmap.org/way/422354196) and the [two](https://www.openstreetmap.org/way/263838804) [walls](https://www.openstreetmap.org/way/263838805) around the basin.
 - The [municipality](https://www.comune.brindisi.it/vivere-il-comune/luoghi/castello-alfonsino-aragonese/), [restoration account](https://cobarspa.it/opere/forte-a-mare-brindisi/) and [castle guide](https://www.castellocarlov.it/castello-alfonsino-di-brindisi/) describe the bastions, scarp and mouldings. Heights, arch spans and opening counts are estimates.
 - [Outer wall](https://commons.wikimedia.org/wiki/File:Forte_a_mare_fianco.jpg), [water gate](https://commons.wikimedia.org/wiki/File:Brindisi_-_Castello_alfonsino_-_202209081222_18.jpg), [roof vents](https://commons.wikimedia.org/wiki/File:Brindisi_-_Castello_alfonsino_-_202209081222_23.jpg) and [gallery](https://commons.wikimedia.org/wiki/File:Brindisi_-_Castello_alfonsino_-_202209081222_24.jpg).
+- The low quay follows the [coastline of Sant'Andrea](https://www.openstreetmap.org/#map=18/40.65560/17.96747). Its level and individual rocks are illustrative.
+
+## Historic buildings
+
+- [Santa Maria del Casale](https://www.openstreetmap.org/way/422354215) and [its convent](https://www.openstreetmap.org/way/422355482) have separate outlines. The [west front](https://commons.wikimedia.org/wiki/File:Santa_Maria_del_Casale,_Brindisi_-FG1.jpg) guided the bands of alternating stone, lancet and projecting porch. Roofs, side windows and the cloister arcade are simplified.
+- [Cattedrale di Brindisi](https://www.openstreetmap.org/way/422354188). The [view across the square](https://commons.wikimedia.org/wiki/File:Brindisi_cathedral.jpg) and [second view](https://commons.wikimedia.org/wiki/File:Cattedrale_brindisi.jpg) show the bell tower, two orders of pilasters, four figures and cross. The storey heights are estimates from the width of the facade.
+- [Castello Svevo](https://www.openstreetmap.org/way/257650846). The [province](https://www.provincia.brindisi.it/index.php/storia-e-tradizioni/edifici-e-monumenti/castello-grande-o-svevo) describes the courtyard and successive lines of defence. The [harbour view](https://commons.wikimedia.org/wiki/File:Castello_Svevo_a_Brindisi.jpg) guided the relative heights. The inner ranges, towers and openings are approximate.
+
+## Aeroporto del Salento
+
+- The [two](https://www.openstreetmap.org/way/35185548) [runways](https://www.openstreetmap.org/way/679516411) and their extensions define the direction of the open grass strips. Their clearance in the scene is a visual estimate based on local feedback.
+- [P8](https://www.openstreetmap.org/way/366696408), [P9](https://www.openstreetmap.org/way/700374070), the [terminal car park](https://www.openstreetmap.org/way/86637124) and the [apron](https://www.openstreetmap.org/way/86637189) follow mapped edges. The airport script lists the other rental and staff car park ways. The lines show typical spacing and do not give a capacity or operating layout.
+- The [airport plan, section 5](https://corporate.aeroportidipuglia.it/wp-content/uploads/2024/03/20240321-Brindisi-RE.01_PSA_Relazione-generale.pdf#page=56) places the ENAV centre near the terminal car parks. [ENAV](https://www.enav.it/le-persone/guardare-alto/organizzazione-territoriale) lists it at Contrada Baroncino. The individual footprint is unconfirmed, so nearby buildings keep their mapped identities.

@@ -103,10 +103,10 @@
     "recorded": 12,
     "floors": 501,
     "guessed": 8614,
-    "sections": 303,
+    "sections": 367,
     "bridges": 294,
-    "trees": 13054,
-    "mappedTrees": 1527
+    "trees": 9089,
+    "mappedTrees": 0
   },
   "relief": 35,
   "built": "2026-12-30",
@@ -175,6 +175,48 @@
       "license": "ODbL-1.0",
       "url": "https://www.openstreetmap.org/way/422354196",
       "used": "Shape of Forte a Mare"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/422354215",
+      "used": "Shape of Santa Maria del Casale"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/422354188",
+      "used": "Shape of Cattedrale di Brindisi"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/257650846",
+      "used": "Shape of Castello Svevo"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/700374070",
+      "used": "Shape of Parcheggi P8 e P9"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/86637124",
+      "used": "Shape of Parcheggio Aeroporto"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/86637189",
+      "used": "Shape of Piazzale dell'aeroporto"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/422355482",
+      "used": "Shape of Chiostro di Santa Maria del Casale"
     }
   ]
 }
