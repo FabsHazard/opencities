@@ -3,7 +3,7 @@
 These parts of the map are under other terms than the rest of the city data. See [DATA-LICENSE.md](../../../DATA-LICENSE.md).
 
 - **Ground heights:** OpenGeoHub, GEDTM30 v1.2, CC BY 4.0, edited by OpenCities.
-- **Ground heights along the water:** Terrain Tiles (Mapzen, hosted by AWS), under [various open licenses](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Its worldwide parts, SRTM, GMTED2010 and ETOPO1, are in the public domain.
+- **Ground heights along the water:** Terrain Tiles (Mapzen, hosted by AWS). The tiles here are made from EU-DEM. Produced using Copernicus data and information funded by the European Union - EU-DEM layers. See the [credits of the tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
 - **Trees and farmland:** ESA WorldCover 2021, CC BY 4.0, and a Sentinel-2 picture of May 30, 2023. Contains modified Copernicus Sentinel data (2023).
 - **The landmarks:** outlines from OpenStreetMap, under the ODbL. The rest is drawn by eye in code by `site/scripts/art/nenagh.mjs`. Nothing is traced. These pages and open photos were looked at:
   - Nenagh Castle: [built around 1216, with a crown from 1861](https://en.wikipedia.org/wiki/Nenagh). The 30.5 m is from OpenStreetMap. [Photo 1](https://commons.wikimedia.org/wiki/File:Nenagh_Castle_-_geograph.org.uk_-_5150689.jpg) and [photo 2](https://commons.wikimedia.org/wiki/File:Castles_of_Munster,_Nenagh,_Tipperary_(2)_-_geograph.org.uk_-_6531686.jpg), CC BY-SA 2.0; [photo 3](https://commons.wikimedia.org/wiki/File:Nenagh_-_Nenagh_Castle_-_20210815181831.jpg) by Jonjobaker, CC BY-SA 4.0.
