@@ -3,6 +3,7 @@ import { bayOf, facadeOf, rollOf } from "../facades.ts";
 import { holds, type Solid } from "../pick.ts";
 import { FACADE, type Homes, type HomeShares, type Look } from "../shaders.ts";
 import type { World } from "./collide.ts";
+import type { Yard } from "./fences.ts";
 import type { Roads } from "./roads.ts";
 import type { Sign } from "./shops.ts";
 import { sidewalkWidth } from "./sidewalk-width.ts";
@@ -34,8 +35,24 @@ export function sharesAt(homes: Homes, town: readonly [x: number, z: number] | n
   return homes.town && town && Math.hypot(x - town[0], z - town[1]) < homes.town.reach ? homes.town : homes;
 }
 
-/** Works out one house. The same house always gets the same things, whoever walks past. */
-export function dressOf(s: Solid, world: World, roads: Roads, look: Look, town: readonly [x: number, z: number] | null): Dress | null {
+/** Whether a line crosses a box that is `wide` and `deep`. The line's corners are measured from the middle of the box. */
+function enters(line: readonly (readonly [u: number, v: number])[], wide: number, deep: number) {
+  return line.some((b, i) => {
+    if (!i) return false;
+    const a = line[i - 1];
+    let from = 0, to = 1;
+    for (const [k, half] of [[0, wide / 2], [1, deep / 2]] as const) {
+      const d = b[k] - a[k];
+      if (Math.abs(d) < 1e-9) { if (Math.abs(a[k]) > half) return false; continue; }
+      const p = (-half - a[k]) / d, q = (half - a[k]) / d;
+      from = Math.max(from, Math.min(p, q)); to = Math.min(to, Math.max(p, q));
+    }
+    return from < to;
+  });
+}
+
+/** Works out one house. The same house always gets the same things, whoever walks past. `recorded` are the fences on the map, which a porch leaves alone. */
+export function dressOf(s: Solid, world: World, roads: Roads, look: Look, town: readonly [x: number, z: number] | null, recorded?: Pick<Yard, "near">): Dress | null {
   const homes = look.homes!, row = (s.flat ?? s.house)!, index = row[0], tall = s.high - s.low, foot = s.low;
   const { ring } = s, joined = !s.flat && Math.abs(THREE.ShapeUtils.area(ring)) > ONE, turn = Math.sign(THREE.ShapeUtils.area(ring)), roll = (salt: number) => rollOf(index, salt);
   const pick = (colors: string[], salt: number) => paint(colors[Math.floor(roll(salt) * colors.length) % colors.length]);
@@ -129,9 +146,10 @@ export function dressOf(s: Solid, world: World, roads: Roads, look: Look, town: 
       return beyond(x, z) >= 0.15 && Math.abs(world.ground(x, z) - ground) < 0.35 && !world.near(x, z, 1).some((o) => o !== s && holds(o.ring, x, -z));
     });
     const floorAt = Math.max(foot, ground), under = Math.min(2.75, s.high - floorAt - 0.3);
-    if (yard >= 1.7 && under >= 2 && roll(39) < share.porches && clear(1.7)) {
-      const y = floorAt + under, pw = Math.max(3, w.long * (0.55 + 0.4 * roll(40))), u = (roll(41) - 0.5) * (w.long - Math.min(w.long, pw));
-      const size = Math.min(w.long, pw);
+    const pw = Math.max(3, w.long * (0.55 + 0.4 * roll(40))), size = Math.min(w.long, pw), u = (roll(41) - 0.5) * (w.long - size);
+    const fenced = () => recorded?.near(w.x, w.z, w.long).some((f) => f.lines.some((line) => enters(line.map(([x, z]) => [(x - w.x) * w.nz - (z - w.z) * w.nx - u, (x - w.x) * w.nx + (z - w.z) * w.nz - 0.95] as const), size - 0.1, 1.7)));
+    if (yard >= 1.7 && under >= 2 && roll(39) < share.porches && clear(1.7) && !fenced()) {
+      const y = floorAt + under;
       put(plain, w, [u, y, 0.85, size, 0.16, 1.8, stucco]);
       put(plain, w, [u, y + 0.03, 1.76, size + 0.1, 0.24, 0.12, coping]);
       for (const side of size > 5.5 ? [-1, 0, 1] : [-1, 1]) put(plain, w, [u + side * (size / 2 - 0.14), (y + ground) / 2, 1.6, 0.22, y - ground, 0.22, stucco]);
@@ -165,7 +183,7 @@ export function stripOf(sign: Sign, others: readonly Sign[]): [from: number, to:
  * The painted strips behind shop signs, in a place whose style has `awnings`, and small houses up close, where it has `homes`: a coping along the roof, a painted foot, a metal door, a car gate, iron over the windows and a porch.
  * They are typical of the place, not a record of one house. Like the trim, they never stop anyone, and nothing here is made until someone walks.
  */
-export function homesOf(scene: THREE.Scene, world: World, roads: Roads, look: Look, uniforms: Record<string, THREE.IUniform>, small: boolean, town: readonly [x: number, z: number] | null) {
+export function homesOf(scene: THREE.Scene, world: World, roads: Roads, look: Look, uniforms: Record<string, THREE.IUniform>, small: boolean, town: readonly [x: number, z: number] | null, recorded?: Pick<Yard, "near">) {
   if (!look.homes && !look.street?.awnings) return null;
   const limit = small ? 1400 : 5200, material = new THREE.ShaderMaterial({ vertexShader: trimVertex, fragmentShader: trimFragment, uniforms });
   const boxes = new THREE.InstancedMesh(new THREE.BoxGeometry(), material, limit);
@@ -219,7 +237,7 @@ export function homesOf(scene: THREE.Scene, world: World, roads: Roads, look: Lo
         let dress = known.get(s);
         if (dress === undefined) {
           if (performance.now() > until) break;
-          known.set(s, (dress = dressOf(s, world, roads, look, town)));
+          known.set(s, (dress = dressOf(s, world, roads, look, town, recorded)));
         }
         next++;
         if (!dress) continue;

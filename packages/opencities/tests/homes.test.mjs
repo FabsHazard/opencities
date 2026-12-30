@@ -6,6 +6,7 @@ import { worldOf } from "../src/engine/explore/collide.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
 import { homesOf, sharesAt, stripOf, takesHome } from "../src/engine/explore/homes.ts";
 import { sidewalkWidth } from "../src/engine/explore/sidewalk-width.ts";
+import { yardOf } from "../src/engine/explore/fences.ts";
 import { postsOf } from "../src/engine/explore/posts.ts";
 import { streetsOf } from "../src/engine/explore/streets.ts";
 import { STYLES } from "../src/engine/styles.ts";
@@ -173,6 +174,14 @@ test("a porch at a corner leaves the wider sidewalk of the side street free too"
   const numbers = Array.from({ length: 40 }, (_, i) => i + 1);
   assert.ok(numbers.every((n) => reach(n, corner) <= 25.6 - 7 - sidewalkWidth(14)));
   assert.ok(numbers.some((n) => reach(n, alone) > 25.6 - 7 - sidewalkWidth(14)), "without the side street there is room");
+});
+
+test("no porch stands where the map has a fence through it", () => {
+  const porch = (recorded) => { const scene = new THREE.Scene(), walls = houses([one]), homes = homesOf(scene, worldOf(walls, ground, []), road, styled({ ...none, porches: 1 }), {}, false, null, recorded); for (let i = 0; i < 40; i++) homes.follow(6, 14, walls); return bounds(scene.children[0]).some((b) => b.max.z > 1); };
+  const fence = (...line) => yardOf([{ lines: [line], wide: 0.2, box: [-60, -60, 60, 60] }]);
+  assert.ok(porch() && porch(fence([-2, 4], [14, 4])) && porch(fence([-40, -40], [40, -40], [40, 40])));
+  assert.ok(!porch(fence([-2, 1], [14, 1])), "one along the front");
+  assert.ok(!porch(fence([6, 0], [6, 9])), "one that starts at the wall");
 });
 
 test("the checks name what is wrong with homes and streets", () => {
