@@ -1,5 +1,7 @@
-/** Tall grass, from "tallGrass" in `place.json`: a `meadow` is hay before it is cut, a `prairie` stands in clumps, and `wild` grass covers hills with dry summers. */
-export const TALL = ["meadow", "prairie", "wild"];
+/** Grass that nobody planted or cuts: `wild` is thin and full of seeds, and `tropic` is the broad, leafy kind where no month is cool. */
+export const WILDS = ["wild", "tropic"];
+/** Tall grass. From "tallGrass" in `place.json`, a `meadow` is hay before it is cut, and a `prairie` stands in clumps. */
+export const TALL = ["meadow", "prairie", ...WILDS];
 /** The color of tall grass on the map, from above and from far away. */
 export const MEADOW = "#87854f";
 /** How golden wild grass is, from 0 to 1, by the rain of an average year in millimeters. */
@@ -30,6 +32,12 @@ export function unpack(steps) {
   let a = 0, b = 0;
   for (let i = 0; i < steps.length; i += 2) { a += steps[i]; b += steps[i + 1]; out.push([a / GRAIN, b / GRAIN]); }
   return out;
+}
+/** Which wild grass grows in a climate, how high it stands in meters, and whether it covers the hills by itself. Elsewhere sheep, mowers and woods keep hills from it, so it only grows where the map has grassland. @param {{ rain: number[], warm: number[] }} climate millimeters and degrees Celsius of each month @param {number} lat */
+export function wildIn({ rain, warm }, lat) {
+  // Köppen's rule for the tropics: even the coolest month has 18 degrees.
+  const tropic = Math.min(...warm) >= 18, year = rain.reduce((s, n) => s + n, 0), wet = Math.min(1, Math.max(0, (year - 500) / 1000));
+  return { kind: tropic ? "tropic" : "wild", high: tropic ? Math.round((0.6 + 0.8 * wet) * 10) / 10 : 0.5, hills: tropic || drySummer(rain, lat) };
 }
 /** Whether grass there dries out every summer, from the average rain of each month in millimeters. This is Köppen's rule for a Mediterranean climate: the driest summer month has less than 40 mm, and less than a third of the wettest winter month. South of the equator, summer is from October to March. @param {number[]} rain @param {number} lat */
 export function drySummer(rain, lat) {

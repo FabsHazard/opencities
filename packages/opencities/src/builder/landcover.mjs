@@ -5,6 +5,8 @@ import { getBytes } from "./net.mjs";
 const FILES = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_";
 /** The credit for it. */
 export const WORLDCOVER = { name: "ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, edited by OpenCities", license: "CC BY 4.0", url: "https://esa-worldcover.org/en/data-access", used: "Forest and mangroves that OpenStreetMap doesn't have" };
+/** The credit for its grass, see `grassFrom`. */
+export const GRASSLAND = { ...WORLDCOVER, used: "Where wild grass grows on the hills" };
 /** Trees and mangroves, in its list of kinds. Plantations of rubber and oil palm count as trees. */
 const WOODED = new Set([10, 95]);
 /** Every file is 3 degrees wide, in squares of 1/12000 of a degree. */
