@@ -12,8 +12,9 @@ export const LAMPED = {
     {
       kind: "falques-lluis-companys",
       street: /^Passeig de Lluís Companys$/,
-      // Pere Falqués, 1906: wrought iron on a stone base, bench and light in one, volutes, a fluted
-      // column, two diagonal arms and a central mast. Distinct from his Passeig de Gràcia bench-lamps
+      // Pere Falqués, 1906: pale painted iron on a stone volute bench, fluted stone column,
+      // two lattice arms with a globe lantern each and a central mast with a pinecone finial
+      // (checked against Wikimedia Commons photos). Distinct from his Passeig de Gràcia bench-lamps
       // (trencadís-clad), which this kind must not be used for.
       // Sources disagree on the count (eleven in the street-furniture survey, about twenty elsewhere),
       // so no count or position is recorded here.
