@@ -94,6 +94,23 @@ export const photo = /* glsl */ `
     #endif
   }
   #endif
+  /** From 0 where the photo is sharp enough to show an ordinary street, to 1 where a street is a pixel or two wide in it and only smears. */
+  float smeared(vec2 at) {
+    #ifdef TILED
+    float grain = uTile.z / float(textureSize(uPhotoTile, 0).x);
+    #else
+    vec2 to = vec2(at.x, -at.y), mid = abs(to - uMidAt), near = abs(to - uNearAt);
+    // Meters in one pixel of each photo.
+    #ifdef STREAMED_SCENERY
+    vec3 each = 2.0 * uWidth / (uPhotoGrid * ${PHOTO_SIZE}.0);
+    #else
+    vec3 each = 2.0 * uWidth / vec3(textureSize(uPhotoNear, 0).x, textureSize(uPhotoMid, 0).x, textureSize(uPhotoFar, 0).x);
+    #endif
+    float grain = mix(each.z, each.y, 1.0 - smoothstep(0.86 * uWidth.y, 0.993 * uWidth.y, max(mid.x, mid.y)));
+    grain = mix(grain, each.x, 1.0 - smoothstep(0.833 * uWidth.x, 0.992 * uWidth.x, max(near.x, near.y)));
+    #endif
+    return smoothstep(1.6, 3.2, grain);
+  }
   #endif
 `;
 /** Light from the sky on something that faces n: warm from the side of the sun, blue from the other. An overcast sky lights every side alike. Comes after `fog`. */
@@ -722,6 +739,8 @@ export const flatFragment = /* glsl */ `
       real = mix(real, sandy(uSandColor, real), beach);
       worn = mix(worn, 1.0, beach);
       #endif
+      // As on the slopes: a street that the photo only smears keeps its own color.
+      if (uLamp > 0.5) worn *= 1.0 - 0.75 * smeared(vPos.xz);
       c = mix(c, real, seen * worn);
     }
     #endif
@@ -797,7 +816,7 @@ export const terrainFragment = /* glsl */ `
   #ifdef CLOSE
   uniform sampler2D uPaintClose; uniform vec3 uWalkColor;
   #endif
-  uniform sampler2D uPaint; uniform vec3 uWaterColor; uniform vec3 uRoadColor; uniform float uHalf;
+  uniform sampler2D uPaint; uniform vec3 uWaterColor; uniform vec3 uRoadColor; uniform vec3 uGroundColor; uniform float uHalf;
   ${rained}
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist;
   #ifdef ROCK
@@ -916,6 +935,14 @@ export const terrainFragment = /* glsl */ `
     #ifdef CLOSE
     // Asphalt and sidewalks keep their own color, or shade and parked cars in the photo hide where one ends.
     town *= 1.0 - 0.6 * (1.0 - smoothstep(0.02, 0.07, min(distance(plain.rgb, uRoadColor), distance(plain.rgb, uWalkColor))));
+    #endif
+    #ifndef COUNTRY
+    // Where the photo is too coarse to show a street, the map's own street stays, or the houses would stand on bare ground.
+    // A street is only a pixel or two wide in this picture, so one that is mixed with the ground beside it counts too. The edge of a lawn is a mix as well, but of another color.
+    vec3 across = uRoadColor - uGroundColor;
+    float part = clamp(dot(plain.rgb - uGroundColor, across) / dot(across, across), 0.0, 1.0);
+    float paved = smoothstep(0.08, 0.4, part) * (1.0 - smoothstep(0.04, 0.09, distance(plain.rgb, uGroundColor + across * part) / max(part, 0.08)));
+    town *= 1.0 - 0.75 * max(paved, 1.0 - smoothstep(0.04, 0.11, distance(plain.rgb, uRoadColor))) * smeared(vPos.xz);
     #endif
     c = mix(c, mix(mix(real, uWaterColor, 0.6), real, dry), uPhoto * mix(town, 0.4 + 0.6 * town, max(1.0 - dry, smoothstep(1.02, 1.12, plain.g / max(plain.r, 0.001)))));
     // Snow settles on land, and little of it holds on a rock face.

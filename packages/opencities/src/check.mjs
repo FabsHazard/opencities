@@ -127,7 +127,7 @@ export function checkBusiness(b, file, { center, reach, outlines }) {
   return bad;
 }
 
-const BRIDGE = ["id", "name", "by", "type", "facts", "deck", "width", "color", "towerColor", "legs", "legThickness", "towerWidth", "crossbars", "braced", "cables", "lowest", "ropes", "gathered", "clear", "stays", "backStays", "arch", "mast", "towers", "ends", "shapeSources", "notes"];
+const BRIDGE = ["id", "name", "by", "type", "facts", "deck", "width", "color", "towerColor", "legs", "legThickness", "towerWidth", "crossbars", "braced", "cables", "lowest", "ropes", "gathered", "clear", "stays", "backStays", "meet", "attach", "cableThickness", "arch", "mast", "towers", "ends", "shapeSources", "notes"];
 export function checkBridge(b, file) {
   const bad = [], say = (m) => m && bad.push(m), size = (v, most) => typeof v === "number" && v > 0 && v <= most;
   if (!NAME.test(b.id ?? "") || file !== `${b.id}.json`) say("\"id\" must be simple, such as brooklyn-bridge, and match the file name");
@@ -146,6 +146,9 @@ export function checkBridge(b, file) {
   if (b.gathered !== undefined && !(b.gathered === true && b.type === "suspension")) say("\"gathered\" is only true, and only for suspension bridges");
   if (b.braced !== undefined && b.braced !== true && b.braced !== false && !(Array.isArray(b.braced) && b.braced.length === 2 && b.braced.every((n) => Number.isInteger(n) && n >= 0 && n <= 12))) say("\"braced\" must be true, or how many crosses stand below and above the road, such as [2, 3]");
   if (b.backStays !== undefined && !["middle", "sides"].includes(b.backStays)) say("\"backStays\" must be middle or sides");
+  if (b.meet !== undefined && !(b.type === "stayed" && size(b.meet, 400) && b.meet > b.deck && b.towers?.every?.((t) => b.meet <= t.top))) say("\"meet\" is for stayed bridges: how high the leaning legs of a tower join, between the road and its top");
+  if (b.attach !== undefined && !(b.type === "stayed" && Array.isArray(b.attach) && b.attach.length === 2 && b.attach[0] > b.deck && b.attach[0] <= b.attach[1] && b.towers?.every?.((t) => b.attach[1] <= t.top))) say("\"attach\" is for stayed bridges: how high the lowest and the highest cable are fixed to a tower, between the road and its top");
+  if (b.cableThickness !== undefined && !(b.type === "stayed" && b.cableThickness >= 0.05 && b.cableThickness <= 1)) say("\"cableThickness\" is for stayed bridges: half the thickness of a cable in meters, up to 1");
   if (b.mast !== undefined && !(b.type === "stayed" && size(b.mast?.base, 30) && size(b.mast?.tip, 30) && (b.mast.metalFrom === undefined || size(b.mast.metalFrom, 400)) && (b.mast.metal === undefined || HEX.test(b.mast.metal)))) say("\"mast\" is for stayed bridges, and needs \"base\" and \"tip\", half its thickness in meters at the foot and the top");
   for (const c of ["color", "towerColor"]) if ((c === "color" || b[c] !== undefined) && !HEX.test(b[c] ?? "")) say(`"${c}" must be a color such as #a89b88`);
   if (!Array.isArray(b.towers) || b.towers.length < (b.type === "stayed" || b.gathered ? 1 : 2) || b.towers.length > 12 || !b.towers.every((t) => spot(t?.at) && t.top > b.deck && t.top <= 400)) say("needs \"towers\", at least two, or one for a stayed or a gathered one, each with \"at\" and a \"top\" above the road");
@@ -369,6 +372,12 @@ export const checkNamed = (named) => (Array.isArray(named) ? named : [{}]).filte
 const LANDMARK = ["id", "name", "names", "also", "wikidata", "shape", "facing"], BLOCK = ["ends", "width", "low", "high"];
 /** The blocks that make a landmark clickable when the map has no building for it, such as a bridge. */
 const checkBlocks = (shape) => (Array.isArray(shape) && shape.length > 0 && shape.length <= 20 && shape.every((b) => b && Object.keys(b).every((k) => BLOCK.includes(k)) && Array.isArray(b.ends) && b.ends.length === 2 && b.ends.every(spot) && String(b.ends[0]) !== String(b.ends[1]) && b.width > 0 && b.width <= 300 && b.low >= -20 && b.high > b.low && b.high <= 900) ? null : "needs a \"shape\" of 1 to 20 blocks, each with two \"ends\", a \"width\", and \"low\" and \"high\" in meters above the map's zero");
+/** Neighborhoods where every house keeps its own outline, though the rest of a crowded map is joined into blocks. */
+export function checkOwnHouses(spots) {
+  const right = Array.isArray(spots) && spots.length && spots.every((s) => Array.isArray(s?.at) && s.at.length === 2 && s.at.every(Number.isFinite) && Math.abs(s.at[0]) <= 90 && Math.abs(s.at[1]) <= 180 && s.reach > 0 && s.reach <= 3000);
+  return right ? [] : ['"ownHouses" must list neighborhoods, such as { "at": [37.69, -122.48], "reach": 1500 }, at most 3000 m from their middle'];
+}
+
 /** Private homes keep their building and nothing that says who lives there. */
 export function checkPrivate(ids, { facts, about, shops, landmarks } = {}) {
   if (!Array.isArray(ids) || !ids.length || !ids.every((id) => /^[nwr]\d+$/.test(id))) return ['"private" must list the map ids of private homes, such as ["w123456"]'];
@@ -891,6 +900,7 @@ export function checkPlace(folder) {
   const known = new Set([...(scene.buildings ?? []).map((b) => b[0]), ...(scene.parts ?? []).map((p) => p[9]), ...(scene.models ?? []).flatMap((m) => [m.id, ...(m.houses ?? []).map((h) => h[0])]), ...shaped, ...sights, ...shapes.map((l) => l.id)].filter(Boolean));
   for (const m of checkLandmarks(place.landmarks, known)) say("place.json", m);
   const names = existsSync(join(folder, "facts.json")) ? read("facts.json") : {};
+  if (place.ownHouses !== undefined) for (const m of checkOwnHouses(place.ownHouses)) say("place.json", m);
   if (place.private !== undefined) {
     const from = (f, k) => { try { return read(f)[k]; } catch { return undefined; } };
     for (const m of checkPrivate(place.private, { facts: names, about: from("about.json", "buildings"), shops: from("street.json", "shops"), landmarks: place.landmarks })) say("place.json", m);

@@ -87,7 +87,7 @@ export type Options = {
 };
 export type CityView = Awaited<ReturnType<typeof start>>;
 type Pose = { angle: number; rise: number; distance: number; at: [lat: number, lon: number] };
-export type Gaze = { cam: Pose; goal: Pose; lift: number };
+export type Gaze = { cam: Pose; goal: Pose; lift: number; /** The building it is going to on the next map, by its map id. */ elsewhere?: string | null };
 const NEAREST = 90;
 /** How long the first picture waits, in milliseconds, for the graphics chip to be ready for it. */
 const PREPARE = 700;
@@ -507,11 +507,14 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (lit) Object.assign(lit.node.style, { background: "#ffffff", color: "#102638" });
   };
   let chosen: Tag | null = null, wanted: string | null = null, wantedTapped = false;
+  /** The building that the view is on its way to, on the other map of this city. */
+  let elsewhere: string | null = null;
   /** `tapped` says that someone clicked it on the map. It stays true when a slow part of the map delays the answer. */
   const select = (b: string | null, fly = false, tapped = false) => {
     if (gone()) return;
     wanted = b;
     wantedTapped = tapped;
+    elsewhere = null;
     const named = b ? tags.find((t) => t.sight === b) ?? null : null;
     light(named);
     if (selectionFailed) { selectionFailed = null; reportError(); }
@@ -519,6 +522,16 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       const request = ++selectRequest;
       void factsLoaded().then(() => { if (!gone() && wanted === b && selectRequest === request) select(b, fly, tapped); });
       return;
+    }
+    // The next map chooses it once the view is there. Whoever roams goes there themselves.
+    const there = b && !named ? facts[b]?.at : undefined;
+    if (there) {
+      selectRequest++;
+      if (person || enteringStreet || vehicle) return;
+      const [x, y] = flat(there);
+      Object.assign(goal, { x: x / 2, z: -y / 2, distance: Math.min(goal.distance, 260) });
+      elsewhere = b;
+      return wake();
     }
     if (b && !named && buildingStream && !solids().some((s) => s.id === b)) {
       if (person || enteringStreet || vehicle) {
@@ -658,7 +671,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (!next || !onEdge || person || vehicle || enteringStreet) return;
     const here = next.owner(goal.x, goal.z);
     if ((here?.id ?? null) === (over?.id ?? null)) return;
-    if (here && [[PAST, 0], [-PAST, 0], [0, PAST], [0, -PAST]].some(([a, b]) => next.owner(goal.x + a, goal.z + b)?.id !== here.id)) return;
+    if (here && !elsewhere && [[PAST, 0], [-PAST, 0], [0, PAST], [0, -PAST]].some(([a, b]) => next.owner(goal.x + a, goal.z + b)?.id !== here.id)) return;
     over = here;
     onEdge(here);
   };
@@ -1408,7 +1421,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       wake();
     },
     /** Where the view is and where it is going, so the map of the next city can go on from there. */
-    gaze: () => { const to = ({ angle, rise, distance, x, z }: typeof goal) => ({ angle, rise, distance, at: [place.center[0] - z / 111320, place.center[1] + x / (111320 * Math.cos((place.center[0] * Math.PI) / 180))] as [number, number] }); return { cam: to(cam), goal: to(goal), lift: aloft }; },
+    gaze: () => { const to = ({ angle, rise, distance, x, z }: typeof goal) => ({ angle, rise, distance, at: [place.center[0] - z / 111320, place.center[1] + x / (111320 * Math.cos((place.center[0] * Math.PI) / 180))] as [number, number] }); return { cam: to(cam), goal: to(goal), lift: aloft, elsewhere }; },
     /** Goes on from the view of another map, without a jump. */
     adopt(from: Gaze) {
       for (const [mine, theirs] of [[cam, from.cam], [goal, from.goal]] as const) { const [x, y] = flat(theirs.at); Object.assign(mine, { angle: theirs.angle, rise: theirs.rise, distance: theirs.distance, x: x / 2, z: -y / 2 }); }
@@ -1434,7 +1447,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     spotOf(id: string): [lat: number, lon: number] | null {
       if (parkSights[id]) return parkSights[id].at;
       const mine = solids().filter((o) => o.id === id);
-      if (!mine.length) return null;
+      if (!mine.length) return facts[id]?.at ?? null;
       const c = mine.reduce((o, m) => o.union(m.box), new THREE.Box3()).getCenter(new THREE.Vector3());
       return [place.center[0] - c.z / 111320, place.center[1] + c.x / (111320 * Math.cos((place.center[0] * Math.PI) / 180))];
     },
