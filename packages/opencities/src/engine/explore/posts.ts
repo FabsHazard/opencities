@@ -72,6 +72,7 @@ export function streetOf(roads: Roads, [x, , z, wide]: LampSpot) {
   return best;
 }
 
+const IRON = "#2e3234", STONE = "#b8ab94", STONE_DARK = "#9a8c74", GLASS = "#d9d4c4";
 const boxAt = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 /** A straight iron bar between two points. Open-ended: its ends are buried in what it joins. */
 const bar = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, r: number) => {
