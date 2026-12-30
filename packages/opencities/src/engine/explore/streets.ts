@@ -519,13 +519,15 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
       if (!is) mirror.dark();
       return is;
     },
-    /** Chooses the lights to mirror around a spot. Cars move, so this runs every frame, but shop windows change rarely. */
-    lights(file: Lights | null, cars: readonly VehicleSpot[], shops: () => NightSource[], spot: (at: [number, number]) => readonly [number, number], x: number, z: number) {
+    /** The signs, screens and shop windows that shine after dark. Shop windows change rarely, so this looks again four times a second. */
+    signs(file: Lights | null, shops: () => NightSource[], spot: (at: [number, number]) => readonly [number, number]): readonly NightSource[] {
       if (file !== sourceFile) { sourceFile = file; sources = file ? nightSources(file, spot, ground) : []; lastLights = -Infinity; }
       const now = performance.now();
       if (now - lastLights >= 250) { lastLights = now; fixed = [...sources, ...shops()]; }
-      mirror.lights(nearbyLights(fixed, cars, x, z));
+      return fixed;
     },
+    /** Chooses the lights to mirror around a spot. Cars move, so this runs every frame. */
+    lights(signs: readonly NightSource[], cars: readonly VehicleSpot[], x: number, z: number) { mirror.lights(nearbyLights(signs, cars, x, z)); },
     dispose() { cells.clear(); mirror.dispose(); for (const m of layers) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } },
   };
 }

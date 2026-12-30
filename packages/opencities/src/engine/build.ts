@@ -15,20 +15,26 @@ import { type Part, partSteps, partGeometry, setBack, trimsAttic } from "./parts
 import { buildDetail, type Extras } from "./detail.ts";
 import { buildingSurfaces } from "./surfaces.ts";
 import type { Piece } from "./explore/roofs.ts";
+import type { ShopSpace } from "./explore/shops.ts";
 import { numbersOf, type Rows, type Spot } from "./squares.ts";
-import { furnishRoofs, holds, plantOf } from "./rooftops.ts";
+import { furnishRoofs, holds, plantOf, type Stood } from "./rooftops.ts";
 import { roofTones } from "./styles.ts";
+import { Stage } from "./stage.ts";
 import { type Model, modelGeometry } from "./models.ts";
 import type { Box } from "./own-lines.ts";
 import { type Beam3, landmarkGeometry, type Taper } from "./landmarks.ts";
 import { buildFalls, type Fall } from "./falls.ts";
 import { airfield, type Airfield } from "./airfield.ts";
+import type { BoatFile, buildBoats } from "./boats.ts";
+import type { buildPiers, PierFile } from "./piers.ts";
 import type { buildRails, Rails } from "./rails.ts";
 import { FREEWAY, type Walks } from "./freeways.ts";
+import type { Lifts } from "./gondolas.ts";
 import type { Gate } from "./gates.ts";
 import { type Beyond, buildBeyond, buildHills, type Deck, type DeckPaths, decksOf, footing, type Ground, groundOf, type Hills, liningOf } from "./hills.ts";
 import { MEADOW } from "./garden-kinds.mjs";
 import { sandOnIslands } from "./islets.ts";
+import { BOX, fallBox, floorOf, MELT, snowLine } from "./weather.ts";
 import { buildingFragment, buildingVertex, carFragment, carVertex, FACADE, fallFragment, fallVertex, flatFragment, flatVertex, LIGHT, lightFragment, lightVertex, type Look, shadowFragment, shadowVertex, skyFragment, skyVertex } from "./shaders.ts";
 
 /** Bare soil, young crops, lush ones, and tall grass, whose stems `explore/meadow.ts` draws close by. */
@@ -257,7 +263,7 @@ function lights(count: number, scale: THREE.IUniform<number>, level: THREE.IUnif
 }
 
 /** The ground, the sky, the streets and the traffic. Buildings, landmarks and raised roads come after, a square at a time. `rest` lets the page answer between the longer steps. */
-export async function buildCity(data: SceneData, look: Look, extras: Extras & { stream?: boolean; country?: string; style?: string; /** Asks for a new picture, for a map that stands still. */ again?: () => void }, rest: () => Promise<void>) {
+export async function buildCity(data: SceneData, look: Look, extras: Extras & { /** Where the place is, and how high above the sea its zero is. They decide where rain turns to snow. */ latitude: number; zero: number; stream?: boolean; country?: string; style?: string; /** Asks for a new picture, for a map that stands still. */ again?: () => void }, rest: () => Promise<void>) {
   const scene = new THREE.Scene();
   const time = { value: 0 }, scale = { value: 1 }, ballpark = { value: 0.04 };
   const light = buildLight();
@@ -311,7 +317,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   let dressing:THREE.Mesh|undefined, lastX=Infinity,lastZ=Infinity, lastWalking=false;
   /** Tells the light from windows that a building came or went. */
   let spilling = () => {};
-  let closed = false, rails: Awaited<ReturnType<typeof buildRails>> | null = null;
+  let closed = false, rails: Awaited<ReturnType<typeof buildRails>> | null = null, piers: Awaited<ReturnType<typeof buildPiers>> | null = null, boats: ReturnType<typeof buildBoats> | null = null;
   const ground = groundOf(data.hills), decks = data.decks ?? [];
   const detail = buildDetail({ ...extras, town: look.photo, open: look.open, conifers: look.conifers }, scene, () => Array.from(standing).filter((s) => !held.has(s)).map((s) => s.solid.geometry), sun, ground, Boolean(data.hills), shadowOf);
   const extra = { defines: detail.defines, uniforms: detail.uniforms };
@@ -672,11 +678,13 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   if (cars.length) scene.add(traffic);
 
   // Weather: streaks for rain, flakes for snow.
+  const frost = light.uniforms.uFrost.value.set(snowLine(extras.latitude, extras.zero), 0, 0), from = new THREE.Vector3(), size = { value: 1 };
+  let fell = 0;
   const fall = (count: number, streak: boolean) => {
     const per = streak ? 2 : 1;
     const xyz = new Float32Array(count * per * 3), end = new Float32Array(count * per);
     for (let i = 0; i < count; i++) {
-      const p = [(rand() - 0.5) * 1000, rand() * 320, (rand() - 0.5) * 1000];
+      const p = [rand(), rand(), rand()];
       for (let k = 0; k < per; k++) {
         xyz.set(p, (i * per + k) * 3);
         end[i * per + k] = k;
@@ -685,13 +693,14 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(xyz, 3));
     g.setAttribute("aEnd", new THREE.BufferAttribute(end, 1));
-    const level = { value: 0 };
-    const m = new THREE.ShaderMaterial({ vertexShader: fallVertex, fragmentShader: fallFragment, uniforms: { uTime: time, uSpeed: { value: streak ? 260 : 26 }, uLength: { value: streak ? 13 : 0 }, uDrift: { value: streak ? 0 : 9 }, uScale: scale, uLevel: level, uRound: { value: streak ? 0 : 1 } }, transparent: true, depthWrite: false });
+    const level = { value: 0 }, box = fallBox(streak ? 260 : 26);
+    const m = new THREE.ShaderMaterial({ vertexShader: fallVertex, fragmentShader: fallFragment, uniforms: { ...light.uniforms, uSnow: snow, uTime: time, uLength: { value: streak ? 13 : 0 }, uDrift: { value: streak ? 0 : 9 }, uScale: scale, uLevel: level, uRound: { value: streak ? 0 : 1 }, uMoved: { value: box.moved }, uFrom: { value: from }, uSize: size }, transparent: true, depthWrite: false });
     const o = streak ? new THREE.LineSegments(g, m) : new THREE.Points(g, m);
     o.frustumCulled = false;
     o.renderOrder = 30;
+    o.visible = false;
     scene.add(o);
-    return { o, level };
+    return { o, level, box };
   };
   const rain = fall(5000, true), flakes = fall(6000, false);
   let weather: "rain" | "snow" | null = null, gray = 0, flowering = bloom.value;
@@ -701,11 +710,14 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const solid = cars.map(spotOf);
   let place: ReturnType<typeof placement> | undefined;
   let fleet: Awaited<ReturnType<typeof import("./explore/vehicles.ts").vehiclesOf>> | undefined, wanting = false, visit = 0;
-  const leave = () => { visit++; wanting = false; fleet?.dispose(); fleet = undefined; };
+  /** The models of the cars, once the graphics chip is ready for them. */
+  let garage: Stage | undefined;
+  const leave = () => { visit++; wanting = false; fleet?.dispose(); fleet = undefined; garage?.removeFromParent(); garage = undefined; };
   const loadFleet = async (url: string, turn: number) => {
     const { vehiclesOf } = await import("./explore/vehicles.ts");
     if (turn !== visit) return;
-    const made = await vehiclesOf(scene, traffic, solid, light.uniforms, uFar, storm, detail.small, url);
+    if (!garage) scene.add(garage = new Stage((what) => getReady(what)));
+    const made = await vehiclesOf(garage, traffic, solid, light.uniforms, uFar, storm, detail.small, url);
     if (turn !== visit) made.dispose(); else fleet = made;
   };
   const drive = (dt: number) => {
@@ -746,6 +758,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     scale,
     ballpark,
     far: uFar,
+    /** How stormy it is, from 0 to 1. */
+    storm,
     light: light.uniforms,
     pictures, sky, surfaces,
     /** How buildings and trees are drawn, to prepare before the first ones stand. */
@@ -774,18 +788,24 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       detail.follow(eye, target, distance, worn);
       hills?.follow?.(eye, target, distance);
       garlands?.follow(eye, target);
-      const size = Math.max(1, distance / 430);
-      for (const w of [rain.o, flakes.o]) {
-        w.position.set(target.x, ground(target.x, target.z), target.z);
-        w.scale.setScalar(size);
+      if (rain.level.value > 0.01 || flakes.level.value > 0.01) {
+        size.value = Math.max(1, distance / 430);
+        from.set(target.x, floorOf(ground, target.x, target.z, eye.y, size.value), target.z);
+        for (const w of [rain, flakes]) w.box.step(from, size.value, time.value - fell);
       }
+      fell = time.value;
+      const top = from.y + BOX.high * size.value;
+      rain.o.visible = rain.level.value > 0.01 && from.y < frost.x + MELT;
+      flakes.o.visible = flakes.level.value > 0.01 && (snow.value > 0.01 || top > frost.x - MELT);
       traffic.visible = distance < 3500;
       rails?.follow(distance);
+      piers?.follow(distance);
+      boats?.follow(distance, eye);
     },
     terrainStatus: () => hills?.status() ?? null,
-    /** Adds the tracks and trains of a place that has them. They come after the first view, in a file of their own. */
-    async addRails(data: Rails, rest: () => Promise<void>, ready: (what: THREE.Object3D) => Promise<void>) {
-      const { buildRails } = await import("./rails.ts"), made = await buildRails(data, ground, this.skin, rest);
+    /** Adds the tracks, trains and aerial lifts of a place that has them. They come after the first view, in a file of their own. */
+    async addRails(data: Rails | null, lifts: Lifts | null, center: [lat: number, lon: number], rest: () => Promise<void>, ready: (what: THREE.Object3D) => Promise<void>) {
+      const { buildRails, withLifts } = await import("./rails.ts"), made = await buildRails(withLifts(data, lifts, center), ground, this.skin, rest);
       if (!closed) await ready(made.group);
       if (closed || rails) return made.dispose();
       rails = made;
@@ -796,8 +816,33 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       gates = made.cross(Array.from(streets, (s) => s ?? { points: [] }));
       if (gates) lanes = lanesOf(cars);
     },
+    /** Adds the piers and floating docks of a place that has them, after the first view, like the trains. */
+    async addPiers(file: PierFile, center: [number, number], rest: () => Promise<void>, ready: (what: THREE.Object3D) => Promise<void>) {
+      const { buildPiers } = await import("./piers.ts"), made = await buildPiers(file, center, ground, this.skin, rest);
+      if (!closed) await ready(made.group);
+      if (closed || piers) return made.dispose();
+      piers = made;
+      scene.add(made.group);
+    },
+    /** Adds the boats in the marinas, after the piers. */
+    async addBoats(file: BoatFile, ready: (what: THREE.Object3D) => Promise<void>) {
+      const { buildBoats } = await import("./boats.ts"), made = buildBoats(file, ground, this.skin, detail.small);
+      if (!closed) await ready(made.group);
+      if (closed || boats) return made.dispose();
+      boats = made;
+      scene.add(made.group);
+    },
+    /** How high the deck of a pier or a boat is at a spot, or -Infinity. Null while there are none. */
+    afloat: () => (piers || boats ? (x: number, z: number) => Math.max(piers?.top(x, z) ?? -Infinity, boats?.top(x, z) ?? -Infinity) : null),
     /** The trains that run right now, or null where there are none. */
     rails: () => rails,
+    /** Gets the graphics chip ready for the cars that `close` shows. */
+    async readyClose() {
+      if (!cars.length || closed) return;
+      const twin = new THREE.InstancedMesh(near.body, near.paint, 0);
+      twin.instanceColor = traffic.instanceColor;
+      await getReady(twin);
+    },
     /** Draws things at their real size, for someone standing in the street. */
     close(on: boolean) {
       if (on === real) return;
@@ -849,15 +894,15 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     district,
 
     /** Draws the fronts of the houses near the camera that have a local style, such as the steps of a brownstone. A map without them never loads the code. True while there is more to do. */
-    face(squares: { box: Spot["box"]; rows: Rows }[], x: number, z: number, distance: number, made: number, walking: boolean) {
+    face(squares: { box: Spot["box"]; rows: Rows }[], x: number, z: number, distance: number, made: number, walking: boolean, shops?: ShopSpace[]) {
       if (closed || !squares.length) return false;
       if (distance > 800) { fronts?.clear(); return false; }
       if (distance > 680) return false;
       if (!fronts && !dressmaker) dressmaker = import("./house-fronts.ts").then(({ frontsOf }) => { fronts = frontsOf(scene, ground, () => paintFor({ PAINT: 1 }), detail.small); nudge(); }, () => {});
-      return fronts?.near(squares, x, z, made, walking) ?? false;
+      return fronts?.near(squares, x, z, made, walking, shops) ?? false;
     },
 
-    dress(roofTiles:{box:Spot["box"],rows:Rows}[],x:number,z:number,distance:number,revision:number,walking:boolean){
+    dress(roofTiles:{box:Spot["box"],rows:Rows}[],x:number,z:number,distance:number,revision:number,walking:boolean,usual?:(id:string|0)=>boolean){
       if(closed)return
       if(distance>800){
         pendingRoof=undefined;
@@ -874,7 +919,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
         for(const {box:b,rows:r} of roofTiles){
           if(b[0]<=2*x+400 && b[2]>=2*x-400 && b[1]<=-2*z+400 && b[3]>=-2*z-400)rows.push(r)
         }
-        pendingRoof=dressRoofs(rows,ground,x,z,district,look,walking)
+        pendingRoof=dressRoofs(rows,ground,x,z,district,look,walking,usual)
       }
       if(!pendingRoof)return
       const start=performance.now()
@@ -1023,9 +1068,10 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       toward(snow, weather === "snow" ? 1 : 0);
       toward(bloom, flowering);
       toward(rain.level, weather === "rain" ? 0.4 : 0);
-      toward(flakes.level, weather === "snow" ? 0.95 : 0);
-      rain.o.visible = rain.level.value > 0.01;
-      flakes.o.visible = flakes.level.value > 0.01;
+      // High in the cold, rain falls as snow, so the flakes are ready while it rains too.
+      toward(flakes.level, weather ? 0.95 : 0);
+      frost.y += ((weather === "rain" ? 1 : 0) - frost.y) * step;
+      frost.z = storm.value;
       light.settle(step, storm.value, detail.shade);
       reachShadows();
       for (const own of arriving) {
@@ -1077,6 +1123,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       leave();
       surfaces.dispose();
       rails?.dispose();
+      piers?.dispose();
+      boats?.dispose();
       for (const unload of mounted) unload();
       for (const own of standing) takeDown(own);
       hidden.clear();
@@ -1101,12 +1149,13 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   };
 }
 // Local camera study. Decorative pieces do not become walking surfaces.
-function* dressRoofs(rows: Rows[], ground:Ground, x:number,z:number, district:number, look:Look, walking:boolean) {
+function* dressRoofs(rows: Rows[], ground:Ground, x:number,z:number, district:number, look:Look, walking:boolean, usual?:(id:string|0)=>boolean) {
  const mesh=cornersOf({position:3,normal:3,aWall:2,aBuild:4,aPaint:3})
- const dressed=district>=0 && (yield* dressDistrict(mesh,rows,ground,x,z,district,look,walking))
- return (yield* furnishRoofs(mesh,rows,ground,x,z,look)) || dressed ? mesh.done() : null
+ const stood:Stood=new Map()
+ const dressed=district>=0 && (yield* dressDistrict(mesh,rows,ground,x,z,district,look,walking,stood))
+ return (yield* furnishRoofs(mesh,rows,ground,x,z,look,usual,stood)) || dressed ? mesh.done() : null
 }
-function* dressDistrict(mesh:ReturnType<typeof cornersOf>, rows: Rows[], ground:Ground, x:number,z:number, district:number, look:Look, walking:boolean) {
+function* dressDistrict(mesh:ReturnType<typeof cornersOf>, rows: Rows[], ground:Ground, x:number,z:number, district:number, look:Look, walking:boolean, stood:Stood) {
  const near:{p:Part,d:number,all:Part[]}[]=[]
  for(const row of rows){
    yield;
@@ -1143,6 +1192,8 @@ function* dressDistrict(mesh:ReturnType<typeof cornersOf>, rows: Rows[], ground:
    const deck=setBack(ring,free,dorm?rise*.45:.46)
    if(!deck || (dorm && rise<2.1))continue
    let lantern=false
+   const has={housed:false,taken:[]} as {housed:boolean,taken:[number,number,number][]}
+   stood.set(p,has)
    const about=[(group*7.31)%97,0,5,top]
    for(let i=0;i<n&&budget>=8;i++){
      if(!free[i])continue
@@ -1179,6 +1230,9 @@ function* dressDistrict(mesh:ReturnType<typeof cornersOf>, rows: Rows[], ground:
        for(const depth of stack?[3.5,5,8,12]:[6,10,15,21]){
          if(!insideDeck(depth))continue
          lantern=true
+         const middle=point(u,depth,0)
+         has.taken.push([middle[0],-middle[2],Math.hypot(half,wide)+.3])
+         if(!stack && district<2 && pick<.81)has.housed=true
          if(stack){
            const potCount=dorm?4:3, height=top+1.6+rollOf(group,54)*1.2
            const brick=dorm?[.61,.51,.38]:[.39,.23,.15]

@@ -4,6 +4,7 @@ import { carVertex } from "./shaders.ts";
 import { vehicleFrame, type VehiclePose } from "./vehicle.ts";
 import * as THREE from "three";
 import { buildCity, type SceneData } from "./build.ts";
+import { furnishes } from "./rooftops.ts";
 import { sceneryPlan } from "./scenery-plan.ts";
 import { demandFor, prepareDemand } from "./demand.ts";
 import { stream, type Mounted } from "./tiles.ts";
@@ -94,6 +95,8 @@ const PREPARE = 700;
 const HANDFUL = 4_000_000;
 /** How far people see at least in a park, where the mountains are the point. */
 const CLEAR = 11_000;
+/** How far people see at most in rain or snow. */
+const STORMY = 11_000;
 /** How far the haze sits, so the city stays clear however far out the view is. */
 const hazeAt = (distance: number) => 1500 + distance * 4.5;
 
@@ -290,7 +293,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   if (gone()) { disposeRenderer(); life.signal.throwIfAborted(); }
   const from = (a: [number, number]): [number, number] => { const [x, y] = flatten(place.center)(a); return [x / 2, y / 2]; }, { near, mid } = place.photoSpots ?? {};
   const taken = { ...(near && { near: from(near) }), ...(mid && { mid: from(mid) }) }, looked = [near, mid, place.view?.at, place.walk?.at].flatMap((a) => (a ? [from(a)] : [])).map(([x, y]): [number, number] => [x, -y]);
-  const extras = { base: files, photos: place.photos, spots: taken, ...(place.photoSpots && looked.length && { focus: looked }), style: place.style, country: place.id.split("/")[0], left: drivesLeft(place.id), ...(place.lit && { lights: place.center }), ...(place.merry && { christmas: place.center }), ...(place.clock && { hours: `${folder}/hours.json` }), blossoms: place.blossoms, again: () => { if (still) wake(); }, first: Boolean(plan), stream: streaming, scenery: streaming ? sceneryPlan(plan?.scenery, Boolean(place.photos)) : undefined };
+  const extras = { latitude: place.center[0], zero: zeroOf(data.hills, place), base: files, photos: place.photos, spots: taken, ...(place.photoSpots && looked.length && { focus: looked }), style: place.style, country: place.id.split("/")[0], left: drivesLeft(place.id), ...(place.lit && { lights: place.center }), ...(place.merry && { christmas: place.center }), ...(place.clock && { hours: `${folder}/hours.json` }), blossoms: place.blossoms, again: () => { if (still) wake(); }, first: Boolean(plan), stream: streaming, scenery: streaming ? sceneryPlan(plan?.scenery, Boolean(place.photos)) : undefined };
   const city = await buildCity(data, lookOf(place), extras, breath).catch((error) => {
     disposeRenderer(); throw error;
   });
@@ -311,6 +314,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     const ordinary = (id: string | 0) => !id || (!landmarks.has(id) && !edits.buildings[id] && rows.k?.[id] !== 3);
     return solidsOf({ ...data, ...listed(rows) }, city.ground, all, all ? { flat: rows.b, ordinary, houses: Boolean(city.look.homes) } : undefined);
   };
+  /** Which buildings may get estimated things on their roofs. It waits for the facts, which say what each one is. */
+  const furnished = (id: string | 0) => !id || (factsHere && !landmarks.has(id) && furnishes(facts[id]?.use));
   const blocks = blocksOf(place.landmarks, flat), known: Solid[] = [...blocks];
   const found = new Map<string, { upTo: number; list: Solid[] }>();
   let counted = 0, every: Solid[] | null = null;
@@ -345,6 +350,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   let vehicle: { frame: VehicleFrame | null; remove: () => void } | null = null, loadingVehicle = false;
   const camera = new THREE.PerspectiveCamera(38, 1, 4, 60_000), look = new THREE.Vector3();
   const up = place.view?.lookUp ?? 40, park = place.kind === "park", /** Also for a city in the mountains, when its style says how clear the air is. */ air = city.clear ?? (park ? CLEAR : 0);
+  /** The same in the weather now. Rain and snow hide what is far away, however clear the air is otherwise. */
+  const seen = () => air + (Math.min(air, STORMY) - air) * city.storm.value;
   const home = homeOf(place);
   const next = place.beside?.length ? besides({
     sky: city.pictures.uniforms, clock: city.clock,
@@ -695,7 +702,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     camera.updateProjectionMatrix();
     camera.lookAt(look.set(...ride.look));
     camera.updateMatrixWorld();
-    city.far.value = air || 3200;
+    city.far.value = seen() || 3200;
     city.follow(camera.position, look, 60);
   };
   // Other traffic still moves. Only move instances out of the shot if they overlap the coupe.
@@ -865,13 +872,13 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       headset?.sense(dt, elapsed);
       look.copy(person.step(dt, camera));
       if (headset) { headset.place(); city.scale.value = headset.scale(); }
-      city.far.value = air || headset?.far || 3200;
+      city.far.value = seen() || headset?.far || 3200;
       city.follow(camera.position, look, 60, headset?.far);
       // Move the scenery focus before releasing the landing's pinned trees.
       if (releaseLanding) cancelLanding();
     }
     else if (vehicle?.frame) chase(vehicle.frame);
-    else { aim(); city.far.value = Math.max(hazeAt(cam.distance), air); city.follow(camera.position, look, cam.distance); }
+    else { aim(); city.far.value = Math.max(hazeAt(cam.distance), seen()); city.follow(camera.position, look, cam.distance); }
     updateDemand();
     checkLanding();
     if (changedSquares) {
@@ -892,8 +899,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       for(const [key,{rows}] of held)if(rows.p.length||rows.b.length)roofTiles.push({box:squareByKey.get(key)!.box,rows})
       roofVersion=heldVersion
     }
-    if ((streaming || (coming && !coming.busy())) && city.face(styled, look.x, look.z, person ? 60 : cam.distance, roofVersion, !!person) && still) wake();
-    if((streaming || (coming && !coming.busy())) && city.dress(roofTiles,look.x,look.z,person?60:cam.distance,roofVersion,!!person) && still)wake();
+    if ((streaming || (coming && !coming.busy())) && city.face(styled, look.x, look.z, person ? 60 : cam.distance, roofVersion, !!person, person?.shopSpaces()) && still) wake();
+    if((streaming || (coming && !coming.busy())) && city.dress(roofTiles,look.x,look.z,person?60:cam.distance,roofVersion+(factsHere?0.5:0),!!person,furnished) && still)wake();
     if (vehicle?.frame) clearVehicle(vehicle.frame);
     city.showTraffic(camera, trafficUrl, headset?.far);
     // The highlight fades to an outline, so the building's own colors show.
@@ -1257,7 +1264,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       for (const step of city.first()) { step(); await breath(); life.signal.throwIfAborted(); }
       buildingStream = stream({ budget: city.closeUp.small ? 90_000_000 : 150_000_000, requests: 6, load: loadSquare, mount: mountSquare, change });
       aim();
-      city.far.value = Math.max(hazeAt(cam.distance), air);
+      city.far.value = Math.max(hazeAt(cam.distance), seen());
       updateDemand();
       // A stalled connection must not hold the usable ground map behind every retry.
       await whenSettled(buildingStream, 2500);
@@ -1336,7 +1343,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   opened = true;
   reportError();
   closeUp();
-  void factsLoaded();
+  // Roofs wait for the facts, also on a map that stands still.
+  void factsLoaded().then(() => { if (!gone()) wake(); });
   wake();
   if (still) view.style.transition = "none";
   if (!coming || coming.covered() || revealed) reveal();
@@ -1348,7 +1356,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   }
   if (next) setTimeout(() => void next.start(), initialPose ? 0 : 600);
   // Tracks and trains wait until the first view is up, so they never slow it down.
-  if (place.rails) void get<import("./rails.ts").Rails>("rails.json").then((rails) => city.addRails(rails, breath, prepare)).then(wake, () => {});
+  if (place.rails || place.lifts) void Promise.all([place.rails ? get<import("./rails.ts").Rails>("rails.json") : null, place.lifts ? get<import("./gondolas.ts").Lifts>("lifts.json").catch(() => null) : null])
+    .then(([rails, lifts]) => (rails || lifts) && city.addRails(rails, lifts, place.center, breath, prepare)).then(wake, () => {});
+  if (place.piers) void get<import("./piers.ts").PierFile>("piers.json").then((file) => city.addPiers(file, place.center, breath, prepare)).then(async () => { wake(); if (place.boats) await city.addBoats(await get<import("./boats.ts").BoatFile>("boats.json"), prepare); }).then(wake, () => {});
   if (streaming) window.addEventListener("online", () => {
     // A failed key can be outside current demand but still blocked on the next visit.
     const buildingsRetried = buildingStream?.retry();
@@ -1640,7 +1650,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         const own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
         select(null);
         const high = stop && approach(stop);
-        const version = wallVersion, next = await explorer({ mappedSidewalks: place.mappedSidewalks, cobbles: place.cobbles, fineGround: !!data.hills?.fine, furniture, fonts: `${base}/../viewer/`, signs, tunnels: data.hills?.tunnels, pits: data.hills?.pits, city, renderer, solids: streaming ? [] : walls(), useOf: (b) => facts[b]?.use, landmarks, street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], floors: data.floors, deckPaths: data.deckPaths, green: data.green, roads: data.roads, oneWay: data.oneWay?.roads, walks: data.walks, oneWayDecks: data.oneWay?.decks, ownLines: data.ownLines ?? boxesOf(data.models), reach: place.reach, highest: highestOf(data.hills), left: drivesLeft(place.id), urban: place.kind === "city", id: place.id, roadFacts, shops: shopsLoaded(), postboxes: place.postboxes ? (postboxes ??= get<BoxFile | null>("postboxes.json", null).catch(() => null)) : undefined, gardens: place.gardens ? (gardens ??= get<GardenFile | null>("gardens.json", null).catch(() => null)) : undefined, stairs: place.stairs ? (stairs ??= get<StairFile | null>("stairs.json", null).catch(() => null)) : undefined, mosaics: place.mosaics, fences: place.fences ? (fences ??= get<FenceFile | null>("fences.json", null).catch(() => null)) : undefined, region: place.region ?? undefined, spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, where && spot ? { x: Math.max(-place.reach, Math.min(place.reach, spot[0] / 2)), z: Math.max(-place.reach, Math.min(place.reach, -spot[1] / 2)), facing: where.facing ?? 0, exact: true, ...(where.y !== undefined && { high: where.y - zeroOf(data.hills, place) }), hold: true, beside: where.facing !== undefined } : high ? { ...high, exact: true } : spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
+        const version = wallVersion, next = await explorer({ mappedSidewalks: place.mappedSidewalks, cobbles: place.cobbles, fineGround: !!data.hills?.fine, furniture, fonts: `${base}/../viewer/`, signs, tunnels: data.hills?.tunnels, pits: data.hills?.pits, city, renderer, solids: streaming ? [] : walls(), useOf: (b) => facts[b]?.use, landmarks, prepare, street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], floors: data.floors, deckPaths: data.deckPaths, green: data.green, roads: data.roads, oneWay: data.oneWay?.roads, walks: data.walks, oneWayDecks: data.oneWay?.decks, ownLines: data.ownLines ?? boxesOf(data.models), reach: place.reach, highest: highestOf(data.hills), left: drivesLeft(place.id), urban: place.kind === "city", id: place.id, roadFacts, shops: shopsLoaded(), postboxes: place.postboxes ? (postboxes ??= get<BoxFile | null>("postboxes.json", null).catch(() => null)) : undefined, gardens: place.gardens ? (gardens ??= get<GardenFile | null>("gardens.json", null).catch(() => null)) : undefined, stairs: place.stairs ? (stairs ??= get<StairFile | null>("stairs.json", null).catch(() => null)) : undefined, mosaics: place.mosaics, fences: place.fences ? (fences ??= get<FenceFile | null>("fences.json", null).catch(() => null)) : undefined, region: place.region ?? undefined, spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, where && spot ? { x: Math.max(-place.reach, Math.min(place.reach, spot[0] / 2)), z: Math.max(-place.reach, Math.min(place.reach, -spot[1] / 2)), facing: where.facing ?? 0, exact: true, ...(where.y !== undefined && { high: where.y - zeroOf(data.hills, place) }), hold: true, beside: where.facing !== undefined } : high ? { ...high, exact: true } : spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
         if (cancelled()) { next?.leave(); return null; }
         if (!next) return null;
         person = next;

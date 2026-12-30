@@ -52,6 +52,8 @@ export function buildLight() {
     uBeam: { value: at(start.beam) }, uShade: { value: at(start.shade) }, uGround: { value: at(start.ground) }, uGlare: { value: at(start.glare) },
     uDark: { value: start.dark }, uNight: { value: start.night },
     uDome: { value: null as THREE.Texture | null }, uAir: { value: 0 }, ...spillUniforms(),
+    /** Rain and snow by height, see frostAt in shaders.ts. */
+    uFrost: { value: new THREE.Vector3() },
   };
   const clear = color(start.horizon), stormy = color(start.storm), beam = at(start.beam), glare = at(start.glare);
   let hour: Hour = start, turned = true, up = 1, dark = start.dark;

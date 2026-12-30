@@ -191,8 +191,8 @@ export const nearFragment = /* glsl */ `
     #endif
     if (weathered || vKind == 14) paint *= mix(vec3(0.88, 0.86, 0.82), vec3(1.0), smoothstep(0.05, 0.5, open));
     paint = mix(paint, vec3(dot(paint, vec3(0.3, 0.59, 0.11))), 0.12);
-    if (vKind == 15) paint = leafSnow(paint, n.y, clump);
-    else if (n.y > 0.35) paint = mix(paint, vec3(1.1), uSnow * 0.9 * open * smoothstep(0.35, 0.7, n.y));
+    if (vKind == 15) paint = leafSnow(paint, n.y, clump, vPos.y);
+    else if (n.y > 0.35) paint = mix(paint, vec3(1.1), frostAt(vPos.y) * 0.9 * open * smoothstep(0.35, 0.7, n.y));
 
     vec3 tone = uTone[3];
     paint = mix(paint, tone, uHelp * 0.6);

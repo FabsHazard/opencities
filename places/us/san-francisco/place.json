@@ -125,6 +125,7 @@
       "license": "MIT",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/painted-ladies.mjs",
       "used": "Shape of Painted Ladies"
-    }
+    },
+    {"name":"andyszy","license":"MIT","url":"https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/castro-rainbow-crosswalks.mjs","used":"Rainbow crosswalks at Castro and 18th Street"}
   ]
 }

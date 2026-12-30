@@ -61,7 +61,7 @@ export function reach(solids: Solid[], x: number, y: number, z: number, dx: numb
   return ground !== undefined && hit && (!solidWall(hit) || hit.low > ground) ? Infinity : near;
 }
 
-type Front = { left: number; right: number; sill: number; floor: number; top: number; awning: boolean };
+export type Front = { left: number; right: number; sill: number; floor: number; top: number; awning: boolean };
 // Reserve the full possible span before the async fitting pass trims it to the wall.
 export function frontReach(shop: Shop, wide: number, seed = seedOf(shop.id)) {
   const kind = waresOf(shop);
@@ -557,7 +557,7 @@ function build(data: Float32Array, slot: number, sign: Sign, front: Front, color
 }
 
 /** Windows use the same slots as the signs, but wait until all nearby signs have a wall. */
-export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniforms: Record<string, THREE.IUniform>, small: boolean, shown: (Sign | null)[], taken: Map<string, Sign[]>, colorOf: (kind: string) => string, plates?: (x: number, z: number) => Plate[], /** 1 while a shop is open, 0 while it is closed, and a half when nobody knows. */ openAt: (i: number) => number = () => 0.5, /** Told whether a window fits, once that is known. */ fitted: (i: number, fits: boolean) => void = () => {}, /** The place's own colors for awnings. */ cloths?: string[]) {
+export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniforms: Record<string, THREE.IUniform>, small: boolean, shown: (Sign | null)[], taken: Map<string, Sign[]>, colorOf: (kind: string) => string, plates?: (x: number, z: number) => Plate[], /** 1 while a shop is open, 0 while it is closed, and a half when nobody knows. */ openAt: (i: number) => number = () => 0.5, /** Told which window fits, once that is known. */ fitted: (i: number, front: Front | null) => void = () => {}, /** The place's own colors for awnings. */ cloths?: string[]) {
   const data = new Float32Array(shown.length * SLOT), buffer = new THREE.InterleavedBuffer(data, STRIDE).setUsage(THREE.DynamicDrawUsage);
   const geometry = new THREE.BufferGeometry(), pending = new Set<number>();
   for (const [name, size, offset] of [["position", 3, 0], ["normal", 3, 3], ["aLocal", 4, 6], ["aShop", 4, 10], ["aPaint", 3, 14], ["aOpen", 1, 17]] as const) {
@@ -565,9 +565,8 @@ export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniform
   }
   const material = new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, defines: small ? { SMALL: 1 } : {}, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.visible = false; mesh.frustumCulled = false; mesh.renderOrder = 11;
+  mesh.frustumCulled = false; mesh.renderOrder = 11;
   scene.add(mesh);
-  let started = false;
   const update = (i: number) => { buffer.addUpdateRange(i * SLOT, SLOT); buffer.needsUpdate = true; };
   const clear = (i: number) => {
     pending.delete(i);
@@ -588,13 +587,7 @@ export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniform
         if (s && !pending.has(i) && Math.abs(sign.x - s.x) < 9 && Math.abs(sign.z - s.z) < 9) replace(i);
       });
     },
-    follow(renderer: THREE.WebGLRenderer, ready: boolean) {
-      if (!started) {
-        started = true;
-        if (renderer.compileAsync) {
-          renderer.compileAsync(mesh, new THREE.PerspectiveCamera(), scene).then(() => { mesh.visible = true; }, (error) => console.error("Could not draw the shop windows", error));
-        } else mesh.visible = true;
-      }
+    follow(ready: boolean) {
       if (!ready || !pending.size) return;
       const until = performance.now() + 1.5;
       let count = 0;
@@ -609,7 +602,7 @@ export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniform
         }
         const front = fitFront(world, roads, s, neighbors, plates?.(s.x, s.z));
         if (front) { build(data, i, s, front, colorOf(s.shop.kind), openAt(i), cloths); update(i); }
-        fitted(i, Boolean(front));
+        fitted(i, front);
       }
     },
     dispose() { mesh.removeFromParent(); geometry.dispose(); material.dispose(); },
