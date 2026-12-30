@@ -33,7 +33,7 @@ function hub(pulls, { me = "andyszy", main = [MAIN], before = () => {}, refuse =
       at.now += 300;
       if (query.includes("pageInfo")) { const nodes = [...state.values()].filter((s) => s.state === "OPEN").map((s) => ({ number: s.number, headRefOid: s.head })); return { repository: { pullRequests: { ...all(nodes), pageInfo: { hasNextPage: false } } } }; }
       before(++looks, state, { say, at, put });
-      return { repository: { main: { target: { history: { nodes: main.map((oid) => ({ oid })) } } }, page: { text: GUIDE }, ...Object.fromEntries([...query.matchAll(/p(\d+): pullRequest/g)].map(([, n]) => [`p${n}`, state.has(+n) ? shape(structuredClone(state.get(+n))) : null])) }, user: { databaseId: 7 } };
+      return { repository: { main: { target: { history: { nodes: main.map((oid) => ({ oid })) } } }, page: { text: GUIDE }, land: { entries: [{ name: "README.md", object: {} }, { name: "us", object: { entries: [{ name: "boston" }, { name: "bath" }] } }] }, ...Object.fromEntries([...query.matchAll(/p(\d+): pullRequest/g)].map(([, n]) => [`p${n}`, state.has(+n) ? shape(structuredClone(state.get(+n))) : null])) }, user: { databaseId: 7 } };
     },
     marks: async (sha, page = 1) => history.filter((m) => m.sha === sha).slice((page - 1) * 100, page * 100),
     write: async (method, path, body) => {
@@ -88,7 +88,7 @@ test("sending the same again writes nothing twice", async () => {
 
 test("a dry run says what can't be sent, and writes nothing", async () => {
   const cases = {
-    moved: { head: "b".repeat(40) }, closed: { state: "CLOSED" }, merged: { state: "MERGED" }, draft: { draft: true }, hold: { labels: ["hold"] }, conflicts: { mergeable: "CONFLICTING" }, checks: { checks: checks("FAILURE") }, claude: { claude: ["FAILURE", "Found something"] }, waiting: { claude: ["PENDING", "Claude is reading it"] },
+    moved: { head: "b".repeat(40) }, closed: { state: "CLOSED" }, merged: { state: "MERGED" }, draft: { draft: true }, hold: { labels: ["hold"] }, checks: { checks: checks("FAILURE") }, claude: { claude: ["FAILURE", "Found something"] }, waiting: { claude: ["PENDING", "Claude is reading it"] },
     github: { files: [".github/workflows/check.yml"] }, assigned: { assigned: ["mia"] }, card: { comments: [card(11)] },
   };
   const list = Object.values(cases).map((c, i) => ({ number: i + 1, ...c, ...(c.comments && { comments: [card(i + 1)] }) }));
@@ -132,13 +132,17 @@ test("nobody can do more than Who can merge lets them", async () => {
   assert.deepEqual(await as("mia"), ["role", "train", "role"]);
   assert.deepEqual(await as("andyszy"), ["train", "train", "train"]);
   assert.deepEqual(await as("mallory"), ["role", "role", "role"]);
+  // A place with its own scripts, and one that brings another place's, a file of the engine or a workflow.
+  const own = [...place, "packages/opencities/src/builder/cities/us-boston.mjs", "site/scripts/art/boston-ships.mjs"], mia = hub([own, [...own, "site/scripts/art/bath.mjs"], [...own, "packages/opencities/src/engine/x.ts"], [...own, ".github/x.yml"]].map((files, i) => ({ number: i + 1, files })).concat({ number: 5, files: own, author: "mia" }, { number: 6, files: own, changed: { totalCount: 200, nodes: own.map((path) => ({ path, changeType: "MODIFIED" })) } }), { me: "mia" });
+  const got = await send(mia, [1, 2, 3, 4, 5, 6].map((n) => said(n)));
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map((n) => got[n].why ?? got[n].ok), ["train", "role", "role", "role", "role", "look"]);
   const h = hub([{ number: 1 }], { me: "mallory" });
   await send(h, [said(1, "No", { note: "x" })]); assert.deepEqual(h.wrote, []);
 });
 
 test("Not yet and No need a note, and nobody asks themselves for changes", async () => {
-  const h = hub([{ number: 1, author: "andyszy" }, { number: 2 }]);
-  assert.deepEqual(await send(h, [said(1, "Not yet"), said(2, "No", { note: "  " })]), { 1: { why: "note" }, 2: { why: "note" } });
+  const h = hub([{ number: 1, author: "andyszy" }, { number: 2 }, { number: 3 }]);
+  assert.deepEqual(await send(h, [said(3, "Not yet"), said(2, "No", { note: "  " })]), { 3: { why: "note" }, 2: { why: "note" } });
   assert.equal((await send(h, [said(1, "Not yet", { note: "Later." })]))[1].ok, "author");
   assert.deepEqual(h.wrote, ["POST issues/1/comments Later.", `POST statuses/${headOf(1)} pending`]);
   assert.equal(h.state.get(1).mark.description, "#1 not yet, says andyszy", "no train takes that commit, also when it is a small change of one's own");
@@ -533,12 +537,16 @@ test("what anybody wrote since the page was read stops a Go, but no bot does", a
   assert.equal(await why({ reviews: [review({ state: "CHANGES_REQUESTED", authorAssociation: "MEMBER", submittedAt: old })] }), "changes stranger", "from before, and it still stands");
 });
 
-test("GitHub gets a moment to work out the conflicts, and a Go counts when it still doesn't know", async () => {
-  const known = hub([{ number: 1, mergeable: "UNKNOWN" }], { before: (look, state) => { if (look === 3) state.get(1).mergeable = "CONFLICTING"; } });
-  assert.equal((await send(known, [said(1)]))[1].why, "conflicts"); assert.deepEqual(known.wrote, []);
-  let looks = 0;
-  const never = hub([{ number: 1, mergeable: "UNKNOWN" }], { before: () => { looks++; } });
-  assert.equal((await send(never, [said(1)]))[1].ok, "train"); assert.equal(looks, 10, "four and four looks, one right before the mark, and one after it");
+test("a Go counts in spite of a conflict with main, and the page says so", async () => {
+  const h = hub([{ number: 1, mergeable: "CONFLICTING" }, { number: 2 }, { number: 3, mergeable: "UNKNOWN" }]);
+  assert.deepEqual((await send(h, [said(1), said(2)], { dry: true })), { 1: { ok: "ready", conflicts: true }, 2: { ok: "ready" } });
+  assert.deepEqual(await send(h, [said(1), said(2), said(3)]), { 1: { ok: "train", conflicts: true }, 2: { ok: "train" }, 3: { ok: "train" } });
+  assert.equal(h.wrote.length, 3);
+});
+test("nobody has to write a note to themselves", async () => {
+  const h = hub([{ number: 1, author: "andyszy" }, { number: 2, author: "andyszy" }, { number: 3 }]), got = await send(h, [said(1, "Not yet"), said(2, "No"), said(3, "Not yet")]);
+  assert.deepEqual([got[1].ok, got[2].ok, got[3].why], ["author", "closed", "note"]);
+  assert.deepEqual(h.wrote, [`POST statuses/${headOf(1)} pending`, "PATCH pulls/2 closed"]);
 });
 
 test("a note goes out once, also on a commit that says it is from tomorrow", async () => {

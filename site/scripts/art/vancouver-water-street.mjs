@@ -37,10 +37,14 @@ const right = await picture({ long: LONG, wide: WIDE, pixels: [1024, 692], color
 const circle = await picture({ long: 2 * R, wide: 2 * R, pixels: [1024, 1024], color: wheel }), plain = await picture({ long: LONG / 2, wide: BRICK[1] * 20, pixels: [840, 882], color: (s, v) => { const row = Math.floor(s / BRICK[0]), t = v / BRICK[1] + (row % 2) / 2, joint = Math.min(wrap(s, BRICK[0]), wrap(t, 1) * BRICK[1]) < 0.012; return red(row % 38, Math.floor(t) % 20).map((c) => c * (joint ? 0.62 : 0.97)); } });
 
 const IRON = "paint #1c1d1f";
-/** Iron posts with a chain between them, along the curb. Every ninth gap is open, so people can cross. */
-function posts({ near, put }, line, from, to, u) {
+/** Iron posts with a chain between them, along the curb. Every ninth gap is open, so people can cross. From far away a run of them is a low wall in the color of the bricks, which stops people. */
+function posts({ near, far, put, stop }, line, from, to, u) {
   const n = Math.floor((to - from) / 2.2), spot = (i) => from + i * 2.2, ring = (s, r, h) => { const o = put(...line.at(s, u), h); return Array.from({ length: 6 }, (_, k) => [o[0] + r * Math.cos((k * Math.PI) / 3), o[1], o[2] - r * Math.sin((k * Math.PI) / 3)]); };
   for (let i = 0; i <= n; i++) {
+    if (i % 9 === 0) {
+      const end = Math.min(n, i + 8), wide = (half, past) => { const s = Array.from({ length: end - i + 1 }, (_, k) => spot(i + k) + (k === 0 ? -past : k === end - i ? past : 0)); return end > i ? [...s.map((v) => line.at(v, u + half)), ...s.reverse().map((v) => line.at(v, u - half))] : [[-past, half], [past, half], [past, -half], [-past, -half]].map(([a, b]) => line.at(spot(i) + a, u + b)); }, wall = wide(0.3, 0.3);
+      stop(wide(0.15, 0.15)); far.skin("stone #8f5a50", [0, UP + 0.75].map((h) => wall.map(([x, y]) => put(x, y, h))));
+    }
     near.skin(IRON, [[0.11, UP - 0.02], [0.11, UP + 0.16], [0.065, UP + 0.2], [0.045, UP + 0.8], [0.075, UP + 0.86], [0.02, UP + 0.98]].map(([r, h]) => ring(spot(i), r, h)));
     if (i === n || i % 9 === 8) continue;
     const link = (t) => put(...line.at(spot(i) + 2.2 * t, u), UP + 0.76 - 0.95 * t * (1 - t));
