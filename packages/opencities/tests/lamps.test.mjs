@@ -36,7 +36,9 @@ test("every kind has a look, stands on the ground, is light, and is as large as 
     assert.ok(box.max.y <= look.tall + 0.05 && box.max.y > look.tall - 0.6, `${kind} is ${box.max.y} tall, says ${look.tall}`);
     assert.ok(box.max.x - box.min.x <= look.wide + 0.05, `${kind} is ${box.max.x - box.min.x} wide, says ${look.wide}`);
     assert.ok(box.max.z - box.min.z <= look.deep + 0.05, `${kind} is ${box.max.z - box.min.z} deep, says ${look.deep}`);
-    assert.ok(triangles < 700, `${kind} has ${triangles} triangles`);
+    // A bench-lamp is instanced on one street only (~30 procedural spots), so it may
+    // carry more detail than a postbox; the generic lamp stays at 96.
+    assert.ok(triangles < 1200, `${kind} has ${triangles} triangles`);
     // Something on it glows after dark (aLens 3), or it is a post, not a lamp.
     assert.ok([...g.attributes.aLens.array].some((lens) => lens > 2.5), `${kind} has no lens`);
     g.dispose();
@@ -49,7 +51,10 @@ test("every kind has a look, stands on the ground, is light, and is as large as 
 test("the Falqués lamp is a bench with a column, not the generic arm", () => {
   const falques = lampGeometry("falques-lluis-companys"), generic = lampGeometry("generic");
   falques.computeBoundingBox(); generic.computeBoundingBox();
-  // Wider than it is deep (a bench along the street), and wider than the generic lamp.
+  // The arms span across the promenade, so it is deeper than it is wide, and far
+  // wider than the generic lamp. Two globe lanterns hang at the arm ends (lens parts
+  // low and out at the sides), and the central mast carries no lantern.
+  assert.ok(falques.boundingBox.max.z - falques.boundingBox.min.z > 5);
   assert.ok(falques.boundingBox.max.x - falques.boundingBox.min.x > 2);
   assert.ok(falques.boundingBox.max.x - falques.boundingBox.min.x > generic.boundingBox.max.x - generic.boundingBox.min.x);
   // Stone at bench height, iron above it: more than one color below a meter, iron near the top.
@@ -81,8 +86,8 @@ test("lamps instance by kind, by the street name order, and unknown kinds fall b
   // One bench-lamp (3 m wide) on the named street, one generic (0.4 m) on the other.
   assert.deepEqual(counts(), [[0.4, 1], [3, 1]]);
   // The bench is solid along its length, not just at its pole.
-  assert.equal(solid.length, 5);
-  assert.ok(solid.some((s) => s.r > 0.3 && s.tall < 1));
+  assert.equal(solid.length, 6); // 4 pedestal corners + column, plus the generic pole
+  assert.ok(solid.some((s) => s.r > 0.3 && s.tall < 1.2));
   posts.lampKinds(() => "no-such-kind");
   posts.follow(100, 0, 0.016);
   assert.deepEqual(counts(), [[0.4, 2]]);
