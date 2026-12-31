@@ -48,7 +48,7 @@ export function homesFound(said, ids, what = new Map()) {
     return {
       file: `${place}/facts.json and street.json`,
       problem: `${here.length === 1 ? "A name" : `${here.length} names`} may say who lives in a home: ${some.map((id) => (what.has(id) ? `${id} (${what.get(id)})` : id)).join(", ")}${here.length > some.length ? ` and ${here.length - some.length} more` : ""}.`,
-      change: "Read each one. Take out those that name the people who live there, as \"Keep private homes out\" in AGENTS.md says, and never write the name here. For the others, say why they are fine.",
+      change: "Read each one, and search the web for it together with the city, because a business may stay. Take out those that name the people who live there, as \"Keep private homes out\" in AGENTS.md says, and never write the name here. For the others, say why they are fine.",
     };
   });
 }
