@@ -443,9 +443,9 @@ export async function namesRead(files, { all = true, now, main, ask = askNames, 
   const doubt = (problem) => [{ file: "facts.json and street.json", problem, change: "A person has to read the new names, as \"Keep private homes out\" in AGENTS.md says." }];
   try {
     if (!all) return doubt("GitHub doesn't list all files, so Claude didn't read the names.");
-    const { ids, lines, tooMany } = await newNames(files, { now, main });
+    const { ids, what, lines, tooMany } = await newNames(files, { now, main });
     if (tooMany) return doubt("There are too many new names for Claude to read.");
-    return ids.size ? homesFound(await ask(rules(), lines), ids) : [];
+    return ids.size ? homesFound(await ask(rules(), lines), ids, what) : [];
   } catch (e) {
     // Never the message of a JSON error, because it can quote the file, and so a name.
     console.error(`The names couldn't be read: ${e instanceof SyntaxError ? "a file isn't valid JSON" : e.message}`);
@@ -506,7 +506,9 @@ async function github() {
 }
 const statusOn = (api, sha, context, url) => (state, description) => api(`statuses/${sha}`, "-X", "POST", "-f", `state=${state}`, "-f", `context=${context}`, "-f", `description=${description.slice(0, 140)}`, "-f", `target_url=${url}`);
 const statusesOf = async (api, sha, context) => (await api(`commits/${sha}/statuses?per_page=100`)).filter((s) => s.context === context);
-const findingsOf = (answer) => answer.findings.slice(0, 5).map((f) => `- **${plain(f.file)}:** ${plain(f.problem)} ${plain(f.change)}`).join("\n");
+/** Map ids as links to OpenStreetMap, so a reader sees at once what stands there. Only an id counts, never an address that the text gives. */
+export const withMapLinks = (text) => text.replace(/(?<![\w/`])([wrn])(\d{5,12})\b/g, (id, kind, n) => `[${id}](https://www.openstreetmap.org/${{ w: "way", r: "relation", n: "node" }[kind]}/${n})`);
+const findingsOf = (answer) => answer.findings.slice(0, 5).map((f) => `- **${plain(f.file)}:** ${withMapLinks(plain(f.problem))} ${plain(f.change)}`).join("\n");
 /** Changes the job's own comment that starts with `mark`, or writes it. */
 async function comment(api, number, mark, body) {
   const old = (await api(`issues/${number}/comments?per_page=100`, "--paginate", "--slurp")).flat().find((c) => c.user?.login === "github-actions[bot]" && c.body?.startsWith(mark));

@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { askNames, NAMES, namesRead, namesRules, resultOf } from "../scripts/claude-review.mjs";
+import { askNames, NAMES, namesRead, namesRules, resultOf, withMapLinks } from "../scripts/claude-review.mjs";
 import { homesFound, newNames, withHomes } from "../scripts/names-read.mjs";
 
 const at = "places/us/example", file = (name, status = "modified") => ({ filename: `${at}/${name}.json`, status, sha: name });
-const HEAD = { facts: { w1: { name: "The Doe Family", use: "house" }, w2: { name: "Old Mill", use: "house" }, w3: { name: "Town Hall", use: "townhall" } }, street: { shops: [{ id: "n4", name: "Jane Doe", kind: "shop" }] } };
+const HEAD = { facts: { w1: { name: "The Doe Family", use: "house" }, w2: { name: "Old Mill", use: "house" }, w3: { name: "Town Hall", use: "townhall" } }, street: { shops: [{ id: "n4", name: "Jane Doe", kind: "yes" }] } };
 const MAIN = { [`${at}/facts.json`]: { w2: { name: "Old Mill", use: "house" } } };
 const reads = (more = {}) => ({ on: "on", rules: () => "R", now: async (f) => JSON.stringify(HEAD[f.sha]), main: async (p) => (MAIN[p] ? JSON.stringify(MAIN[p]) : null), ...more });
 
@@ -14,6 +14,7 @@ test("only names that main doesn't have are read, of homes and shops", async () 
   const { ids, lines } = await newNames([file("facts"), file("street", "added")], reads());
   assert.deepEqual([...ids.keys()], ["w1", "n4"]);
   assert.doesNotMatch(JSON.stringify(lines), /Old Mill|Town Hall/);
+  assert.equal(lines[1].line, '["n4","shop","Jane Doe"]', "a shop whose kind the map leaves open isn't a building of an unknown kind");
 });
 
 test("nothing is read or asked unless NAMES_READ is exactly on, or when no file holds names", async () => {
@@ -26,7 +27,7 @@ test("nothing is read or asked unless NAMES_READ is exactly on, or when no file 
 
 test("a doubtful name makes a pass a doubt, by its id and never by its name", async () => {
   const found = await namesRead([file("facts"), file("street")], reads({ ask: async (_, lines) => { assert.equal(lines[0].line, '["w1","house","The Doe Family"]'); return ["w1", "w1", "n4", "Jane Doe", "w999"]; } }));
-  assert.match(found[0].problem, /^2 names may .*: w1, n4\.$/);
+  assert.match(found[0].problem, /^2 names may .*: w1 \(a house\), n4 \(a shop\)\.$/);
   assert.doesNotMatch(JSON.stringify(found), /Doe|w999/);
   const pass = { verdict: "pass", findings: [], summary: "Fine" };
   assert.equal(resultOf(withHomes(pass, found), []).state, "pending");
@@ -56,6 +57,14 @@ test("names that can't be read leave it to a person, and the log never quotes th
   assert.doesNotMatch(JSON.stringify(log.mock.calls.map((c) => c.arguments)), /Jane/);
 });
 
+test("a comment links each id to the map, and what stands there never comes from the pull request", async () => {
+  const facts = { w123456: { name: "Jane Doe", use: "service" } }, street = { shops: [{ id: "n654321", name: "Doe's home", kind: "Jane Doe" }] };
+  const [{ problem }] = await namesRead([file("facts"), file("street")], reads({ now: async (f) => JSON.stringify({ facts, street }[f.sha]), ask: async () => ["w123456", "n654321"] }));
+  assert.match(problem, /: w123456 \(a service building\), n654321 \(a shop\)\.$/);
+  assert.match(withMapLinks(problem), /\[w123456\]\(https:\/\/www\.openstreetmap\.org\/way\/123456\) .*\/node\/654321\)/);
+  for (const other of ["buildings/w123456.json", "n4 and w12", "sha w123456abc"]) assert.equal(withMapLinks(other), other);
+});
+
 test("many ids are cut, and each place has its own line", () => {
   const ids = new Map([...Array.from({ length: 40 }, (_, i) => [`w${i}`, "places/a/b"]), ["n1", "places/c/d"]]);
   const found = homesFound([...ids.keys()], ids);
@@ -65,7 +74,7 @@ test("many ids are cut, and each place has its own line", () => {
 
 test("the names have a part of their own in the rules, and the job can load what it needs", () => {
   const root = join(import.meta.dirname, "../..");
-  assert.match(namesRules(readFileSync(join(root, ".github/claude-review.md"), "utf8")), /who lives in a home/);
+  assert.match(namesRules(readFileSync(join(root, ".github/claude-review.md"), "utf8")), /who lives in a home:/);
   assert.match(readFileSync(join(root, ".github/workflows/claude-review.yml"), "utf8"), /\n            packages\/opencities\/src\n[\s\S]*NAMES_READ: \$\{\{ vars\.NAMES_READ \}\}/);
   // Trains load claude-review.mjs, and their checkout has no packages/.
   for (const f of ["names-read", "claude-review"]) assert.doesNotMatch(readFileSync(join(root, `site/scripts/${f}.mjs`), "utf8"), /^import .*packages\//m);
