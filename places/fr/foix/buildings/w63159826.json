@@ -3,7 +3,8 @@
   "name": "Hôtel de ville de Foix",
   "by": "mouette",
   "shapeSources": [
-    "https://www.openstreetmap.org/way/63159826"
+    "https://www.openstreetmap.org/way/63159826",
+    "https://commons.wikimedia.org/wiki/File:Foix_mairie.JPG"
   ],
   "notes": "Built from the OpenStreetMap outline of w63159826. Warm ochre plaster walls, dark burgundy cornice band, terracotta roofs on central block and two side wings, and central stone clock cupola estimated from photos (no flags).",
   "sections": [

@@ -4,7 +4,8 @@
   "by": "mouette",
   "shapeSources": [
     "https://www.openstreetmap.org/way/62716285",
-    "https://pop.culture.gouv.fr/notice/merimee/PA00093794"
+    "https://pop.culture.gouv.fr/notice/merimee/PA00093794",
+    "https://commons.wikimedia.org/wiki/File:Eglise_Saint_Volusien_-_Foix_(Ari%C3%A8ge).jpg"
   ],
   "notes": "Built from the OpenStreetMap outline of w62716285. Heights (nave ~22.2 m to ridge, unfinished west bell tower ~17.8 m, side chapels ~6.8 m, south sacristy ~11.8 m), brick/stone buttresses, slate nave roof and terracotta chapel/tower roofs are estimated from photos.",
   "sections": [

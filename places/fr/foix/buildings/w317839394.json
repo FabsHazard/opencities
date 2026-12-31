@@ -11,7 +11,8 @@
   },
   "shapeSources": [
     "https://www.openstreetmap.org/way/317839394",
-    "https://www.sites-touristiques-ariege.fr/chateau-de-foix/"
+    "https://www.sites-touristiques-ariege.fr/chateau-de-foix/",
+    "https://commons.wikimedia.org/wiki/File:Castle_of_Foix_01.jpg"
   ],
   "notes": "Medieval limestone cylinder with machicolation band and 18 crenellated merlons estimated from photos. OpenStreetMap and IGN BD TOPO give 32 m; French Wikipedia cites 34 m.",
   "sections": [

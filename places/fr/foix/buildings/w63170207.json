@@ -3,9 +3,11 @@
   "name": "Halle Saint-Volusien",
   "by": "mouette",
   "shapeSources": [
-    "https://www.openstreetmap.org/way/63170207"
+    "https://www.openstreetmap.org/way/63170207",
+    "https://commons.wikimedia.org/wiki/File:Foix_-_Place_Saint-Volusien_-_2016.jpg",
+    "https://commons.wikimedia.org/wiki/File:Foix_place_Saint_Volusien.jpg"
   ],
-  "notes": "Built from the OpenStreetMap outline of w63170207. Open-sided market hall with raised stepped stone plinth, 12 dark-red steel columns on stone pedestals, dark standing-seam metal gable roof and raised central ridge skylight estimated from photos (~8.3 m tall).",
+  "notes": "Built from the OpenStreetMap outline of w63170207. The hall dates from 1933 (https://www.ladepeche.fr/article/2012/12/09/1509857-foix-la-renaissance-de-la-halle-saint-volusien.html). Open-sided market hall with raised stepped stone plinth, 12 dark-red steel columns on stone pedestals and dark metal gable roof estimated from photos (~7.1 m tall).",
   "sections": [
     {
       "outline": [
@@ -159,33 +161,6 @@
       "roof": "gable",
       "roofHeight": 2.7,
       "roofColor": "#484e54"
-    },
-    {
-      "outline": [
-        [
-          42.9666377,
-          1.6064037
-        ],
-        [
-          42.9666428,
-          1.6067888
-        ],
-        [
-          42.9666806,
-          1.6067879
-        ],
-        [
-          42.9666755,
-          1.6064027
-        ]
-      ],
-      "base": 5.9,
-      "top": 8.3,
-      "wall": "#7c8791",
-      "windows": "none",
-      "roof": "gable",
-      "roofHeight": 2,
-      "roofColor": "#636d76"
     },
     {
       "outline": [

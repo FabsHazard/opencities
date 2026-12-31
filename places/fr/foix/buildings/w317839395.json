@@ -6,7 +6,8 @@
     "https://www.openstreetmap.org/way/317839395",
     "https://www.openstreetmap.org/way/989515456",
     "https://www.openstreetmap.org/way/989515460",
-    "https://www.sites-touristiques-ariege.fr/chateau-de-foix/"
+    "https://www.sites-touristiques-ariege.fr/chateau-de-foix/",
+    "https://commons.wikimedia.org/wiki/File:Castle_of_Foix_01.jpg"
   ],
   "notes": "Built from the OpenStreetMap footprints of w317839395, Tour Centrale (w989515460) and Tour d'Arget (w989515456). Heights of Tour Centrale (~28 m with turret cap), Tour d'Arget (~35 m with slate roof and lantern), curtain wall (~15 m), crenellations and limestone/slate colors are estimated visually relative to the 32 m Tour Ronde.",
   "sections": [
