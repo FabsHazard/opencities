@@ -32,6 +32,8 @@ const within = ([s, w, n, e]) => ([lon, lat]) => lat > s && lat < n && lon > w &
 export const touches = ([s, w, n, e]) => ([x0, y0], [x1, y1]) => y1 > s && y0 < n && x1 > w && x0 < e;
 const open = (r) => r.slice(0, -1).map(([x, y]) => [x, y]);
 
+/** Above this many meters the viewer gives some houses long bands of windows. */
+const TALL = 18;
 /** What a volume stands on. Anything else hangs over an alley, a portico or a loggia, so its foot is not the ground. */
 const ON_THE_GROUND = "01", UNDERGROUND = "08", CELL = 0.0004;
 /** Every volume in a box: the heights of its gutter (`m`) and its top above the ground, its outline and its courtyards. A volume over a passage counts from the ground under its neighbors. */
@@ -63,15 +65,15 @@ export const venetoVolumes = async (lot, box, say = () => {}) => volumesIn(await
 /** Below this rise, in meters, a roof counts as flat. A roof without a simple shape gets a low rim of tiles this high. */
 const FLAT = 0.7, LOW = 1.3;
 const SHAPES = { hipped: 1, dome: 2, gabled: 3, mansard: 5 };
-/** The roof of one volume: its shape, how far it rises, and how high its top is drawn. The survey measures the gutter and the top, and the outline says the rest: a round one is a dome, a small one with a high top a spire, and a house with a simple outline gets a ridge along its longer side. */
+/** The roof of one volume: its shape, how far it rises, and how high its top is drawn. The survey measures the gutter and the top, and the outline says the rest: a round one is a dome, a small one with a high top a spire, and a house that fills most of its box gets a ridge along its longer side. */
 export function roofOf({ m, top, ring, holes = [] }) {
   const rise = tenth(top - m);
   if (rise < FLAT) return { shape: "flat", rise: 0, top };
-  const { size, round, full, wide, long } = formOf(ring), plain = !holes.length && ring.length <= 10 && full > 0.72;
+  const { size, round, full, wide, long } = formOf(ring), plain = !holes.length && ring.length <= 40 && full > (ring.length <= 10 ? 0.72 : 0.62);
   const drum = !holes.length && (round > 0.87 || (ring.length >= 12 && long < wide * 1.2 && full > 0.62 && full < 0.86));
   if (drum && size > 12 && rise > wide * 0.22) return { shape: "dome", rise, top };
   if (rise > 4.5 && size < 260 && long < wide * 1.6) return { shape: "hipped", rise, top };
-  if (plain) return { shape: size > 200 || long < wide * 1.15 ? "hipped" : "gabled", rise, top };
+  if (plain) return { shape: ring.length <= 10 && (size > 200 || long < wide * 1.15) ? "hipped" : "gabled", rise, top };
   return rise > LOW ? { shape: "mansard", rise: LOW, top: tenth((m + top + LOW) / 2) } : { shape: "mansard", rise, top };
 }
 
@@ -97,38 +99,53 @@ function volumesUnder(volumes) {
 }
 const half = (found, of) => { const list = [...found].map(([q, n]) => [of(q), n]).sort((a, b) => a[0] - b[0]), all = list.reduce((s, [, n]) => s + n, 0); let sum = 0; for (const [v, n] of list) if ((sum += n) * 2 >= all) return v; };
 const linesOf = (e, role) => (e.type === "way" ? (role === "outer" ? [e.geometry] : []) : (e.members ?? []).filter((m) => m.type === "way" && (m.role === "inner") === (role === "inner")).map((m) => m.geometry)).map((l) => (l ?? []).filter(Boolean).map((q) => [q.lon, q.lat])).filter((l) => l.length > 3 && l[0][0] === l.at(-1)[0] && l[0][1] === l.at(-1)[1]).map((l) => l.slice(0, -1));
+/** A corner of the survey that lies outside the map's outline moves onto its nearest wall. The two are often half a meter apart, and the builder leaves out a section with too many corners outside its house. */
+export function onto(ring, q) {
+  if (inside(q, ring)) return q;
+  let best = q, far = Infinity;
+  ring.forEach(([x, y], i) => {
+    const [a, b] = ring[(i + 1) % ring.length], [dx, dy] = [a - x, b - y], t = Math.max(0, Math.min(1, ((q[0] - x) * dx + (q[1] - y) * dy) / (dx * dx + dy * dy || 1))), at = [x + dx * t, y + dy * t], d = Math.hypot(at[0] - q[0], at[1] - q[1]);
+    if (d < far) { far = d; best = at.map(Math.round); }
+  });
+  return best;
+}
 const roll = (n) => { const x = Math.sin((n % 100003) * 12.9898) * 43758.5453; return x - Math.floor(x); };
 
 /**
  * Gives every building its measured roof, for `roofs` in a city's file. The map often draws a row of houses as one building, and the survey cuts it into volumes, so a building whose volumes differ in height is drawn as those, each with its own roof.
- * `walls` are typical colors for the houses in such a row, which the map gives no colors for.
+ * `walls` are typical colors for the houses in such a row, and `tiles` those of old roofs, which the map gives no colors for.
  */
-export function placeRoofs(buildings, volumes, { center, drawn = [], walls = [] } = {}) {
+export function placeRoofs(buildings, volumes, { center, drawn = [], walls = [], tiles = [] } = {}) {
   const under = volumesUnder(volumes), { to, from } = project(center), sections = [], differ = [];
-  const shown = drawn.filter((e) => parseFloat(e.tags?.height) > 0 || parseFloat(e.tags?.["building:levels"]) > 0).flatMap((e) => linesOf(e, "outer").slice(0, 1)).map(middle);
+  const shown = drawn.filter((e) => parseFloat(e.tags?.height) > 0 || parseFloat(e.tags?.["building:levels"]) > 0).flatMap((e) => linesOf(e, "outer").slice(0, 1).map((r) => ({ e, at: middle(r) })));
   let added = 0;
   for (const b of buildings) {
     const t = (b.tags ??= {}), ring = linesOf(b, "outer").sort((p, q) => formOf(q).size - formOf(p).size)[0];
     if (!ring || isUndrawn(t) || /^(roof|ship|boat|houseboat|bridge|portal|column|carport|greenhouse)$/.test(t.building)) continue;
     const holes = linesOf(b, "inner"), { share, found, within } = under(ring, holes);
     if (share < 0.5) continue;
-    const m = half(found, (q) => q.m), top = half(found, (q) => q.top), said = parseFloat(t.height), church = solemn(t), own = shown.some((p) => inside(p, ring));
+    const m = half(found, (q) => q.m), top = half(found, (q) => q.top), said = parseFloat(t.height), church = solemn(t), own = shown.filter(({ at }) => inside(at, ring)), old = !church && !/^(industrial|parking|garages?|office)$/.test(t.building);
+    // Sections from the map get the windows of an old house too.
+    if (old) for (const { e } of own) e.separate = true;
     if (said > 0) { if (Math.abs(said - top) > Math.max(6, top * 0.35)) differ.push([Math.abs(said - top), `${b.type[0]}${b.id} ${t.name ?? ""} (map ${said} m, survey ${top} m)`]); }
     const pieces = within.filter((q) => formOf(q.ring).size >= 4), tops = pieces.map((q) => q.m), covers = pieces.reduce((s, q) => s + formOf(q.ring).size - q.holes.reduce((n, h) => n + formOf(h).size, 0), 0) / (formOf(ring).size - holes.reduce((n, h) => n + formOf(h).size, 0));
-    if (!own && pieces.length > 1 && share > 0.85 && covers > 0.8 && (church || pieces.length > 2 || Math.max(...tops) - Math.min(...tops) > 1)) {
+    if (!own.length && pieces.length > 1 && share > 0.85 && covers > 0.8 && (church || pieces.length > 2 || Math.max(...tops) - Math.min(...tops) > 1)) {
       let k = 0;
+      const outline = ring.map(([lon, lat]) => to({ lat, lon }));
       for (const q of pieces) {
-        const at = tidy(q.ring.map(([lon, lat]) => to({ lat, lon })));
+        const at = tidy(q.ring.map(([lon, lat]) => onto(outline, to({ lat, lon }))));
         if (!at || area(at) < 3) continue;
         const roof = roofOf(q), line = (r) => [...r, r[0]].map((p) => from(p)), n = b.id * 100 + k++;
-        const tags = { "building:part": "yes", height: String(roof.top), ...(roof.rise && { "roof:shape": roof.shape, "roof:height": String(roof.rise), "roof:material": roof.shape === "dome" ? "metal" : "roof_tiles" }), ...(t["building:colour"] ? { "building:colour": t["building:colour"] } : !church && walls.length && { "building:colour": walls[Math.floor(roll(n) * walls.length)] }) };
-        sections.push({ type: "relation", id: 9e14 + sections.length, tags, members: [{ type: "way", role: "outer", geometry: line(at) }, ...q.holes.map((h) => ({ type: "way", role: "inner", geometry: line(h.map(([lon, lat]) => to({ lat, lon }))) }))] });
+        const tags = { "building:part": "yes", height: String(roof.top), ...(roof.rise && { "roof:shape": roof.shape, "roof:height": String(roof.rise), "roof:material": roof.shape === "dome" ? "metal" : "roof_tiles", ...(roof.shape !== "dome" && tiles.length && { "roof:colour": tiles[Math.floor(roll(n + 7) * tiles.length)] }) }), ...(t["building:colour"] ? { "building:colour": t["building:colour"] } : !church && walls.length && { "building:colour": walls[Math.floor(roll(n) * walls.length)] }) };
+        sections.push({ type: "relation", id: 9e14 + sections.length, tags, windows: !church && roof.top > 5, separate: !church, members: [{ type: "way", role: "outer", geometry: line(at) }, ...q.holes.map((h) => ({ type: "way", role: "inner", geometry: line(h.map(([lon, lat]) => to({ lat, lon }))) }))] });
       }
       if (k > 1) { if (!(said > 0)) { t.height = String(Math.max(...pieces.map((q) => q.top))); added++; } continue; }
     }
     const roof = roofOf({ m, top: Math.max(m, top), ring, holes });
     if (!(said > 0)) { t.height = String(roof.top); added++; }
-    if (roof.rise && !own) b.official = { eaves: tenth(roof.top - roof.rise), rise: roof.rise, shape: SHAPES[roof.shape], across: 0, color: "", church, lowered: true };
+    if (roof.rise && !own.length) b.official = { eaves: tenth(roof.top - roof.rise), rise: roof.rise, shape: SHAPES[roof.shape], across: 0, color: roof.shape !== "dome" && tiles.length ? tiles[Math.floor(roll(b.id) * tiles.length)] : "", church, lowered: true };
+    // Left to the viewer, a tall house with a flat roof may look like an office, so it becomes a section too.
+    else if (old && !own.length && roof.top > TALL && !(said > 0)) sections.push({ type: "relation", id: 9e14 + sections.length, tags: { "building:part": "yes", height: String(roof.top), ...(t["building:colour"] && { "building:colour": t["building:colour"] }) }, separate: true, members: [...linesOf(b, "outer").map((r) => ["outer", r]), ...holes.map((r) => ["inner", r])].map(([role, r]) => ({ type: "way", role, geometry: [...r, r[0]].map(([lon, lat]) => ({ lat, lon })) })) });
   }
   return { added, sections, differ: differ.sort((a, b) => b[0] - a[0]).map(([, d]) => d) };
 }
@@ -175,9 +192,10 @@ const STEEPEST = 0.55;
 const FLIGHT = 14;
 /**
  * The paths over footbridges, as lines of [latitude, longitude, meters above the street]. `ways` are the map's pieces of bridges, and `areas` their outlines, which say how wide they are.
+ * `road` says how high a road bridge is at a spot, for a path that runs beside its cars.
  * A bridge starts and ends on the street, its stairs climb, and what lies between them is its deck. Pieces in a row become one line. Every line is told apart by a map id, and has a name when the map's own path has none, because the builder draws only paths with a name.
  */
-export function bridgesIn(ways, areas, decks, p) {
+export function bridgesIn(ways, areas, decks, p, road = () => undefined) {
   const flat = (q) => p.exact(q).map((v) => v / 2), away = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const fits = (w) => w.nodes?.length === w.geometry?.length && w.geometry.every(Boolean) && w.nodes.length > 1, isBridge = (w) => Boolean(w.tags.bridge) && w.tags.bridge !== "no", at = new Map(), met = new Map(), long = (w) => w.nodes.slice(1).reduce((s, n, i) => s + away(at.get(n), at.get(w.nodes[i])), 0);
   for (const w of ways) if (fits(w)) w.nodes.forEach((n, i) => at.set(n, flat(w.geometry[i])));
@@ -227,6 +245,12 @@ export function bridgesIn(ways, areas, decks, p) {
       const line = stops.map((s) => { const j = Math.max(1, far.findIndex((d) => d >= s - 1e-6)), [a, b] = [at.get(nodes[j - 1]), at.get(nodes[j])], t = (s - far[j - 1]) / (far[j] - far[j - 1] || 1), q = p.from([(a[0] + (b[0] - a[0]) * t) * 2, (a[1] + (b[1] - a[1]) * t) * 2]); return [q.lat, q.lon, heightAt(s), s]; });
       // No flight is steeper than a real one. A short one stays lower.
       for (const way of [1, -1]) for (let i = way > 0 ? 1 : line.length - 2; i >= 0 && i < line.length; i += way) if (i - way >= 0 && i - way < line.length) line[i][2] = Math.min(line[i][2], line[i - way][2] + STEEPEST * Math.abs(line[i][3] - line[i - way][3]) + (ends.has(way > 0 ? nodes[0] : nodes.at(-1)) ? 0 : 9));
+      // A path beside the cars is as high as their bridge, and leaves it on a ramp.
+      const lanes = line.flatMap(([lat, lon, , s]) => { const h = road(lat, lon); return h === undefined ? [] : [[s, h]]; });
+      if (lanes.length) for (const q of line) {
+        const on = lanes.findLast(([s]) => s <= q[3]), off = lanes.find(([s]) => s >= q[3]), [s, h] = on ?? off;
+        q[2] = on && off ? h + ((off[1] - h) * (q[3] - s)) / (off[0] - s || 1) : Math.max(q[2], h - STEEPEST * Math.abs(s - q[3]));
+      }
       const mid = line[line.length >> 1], width = widthAt(flat({ lat: mid[0], lon: mid[1] }), line.map(([lat, lon]) => flat({ lat, lon })), shapes) ?? 2.6;
       steepest.push([Math.max(...line.slice(1).map((q, i) => Math.abs(q[2] - line[i][2]) / (q[3] - line[i][3] || 1))), w.id]);
       const named = row.find((o) => o.tags.name)?.tags.name, own = read(w);

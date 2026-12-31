@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { project } from "../src/builder/geo.mjs";
+import { buildScene } from "../src/builder/scene.mjs";
 import { bridgesIn, decksAt, isWhole, opened, placeRoofs, readHeights, roofOf, touches, volumesIn } from "../src/builder/veneto.mjs";
 
 const CENTER = [45.4385, 12.3375], p = project(CENTER), at = (x, y) => p.from([x * 2, y * 2]), lonlat = ([x, y]) => { const { lat, lon } = at(x, y); return [lon, lat]; };
@@ -51,6 +52,8 @@ test("the outline says which shape a measured roof has", () => {
   assert.equal(roof(square(0, 0, 6), 40, 52).shape, "hipped");
   assert.equal(roof(circle, 30, 45).shape, "dome");
   assert.deepEqual(roof(square(0, 0, 8, 14), 9, 9.3), { shape: "flat", rise: 0, top: 9.3 });
+  // An outline with many small corners still gets a ridge where it fills most of its box.
+  assert.equal(roof([[0, 0], [8, 0], [8, 3], [8.4, 3], [8.4, 5], [8, 5], [8, 14], [5, 14], [5, 13.6], [3, 13.6], [3, 14], [0, 14]], 9, 11.2).shape, "gabled");
   // An L has no simple ridge, so it gets a low rim of tiles and half of its height.
   assert.deepEqual(roof([[0, 0], [20, 0], [20, 6], [6, 6], [6, 20], [0, 20]], 9, 12), { shape: "mansard", rise: 1.3, top: 11.2 });
 });
@@ -59,14 +62,42 @@ const way = (id, s, tags = {}) => ({ type: "way", id, tags: { building: "yes", .
 const volume = (s, m, top) => ({ m, top, kind: "01", ring: s.map(lonlat), holes: [] });
 test("a row that the map draws as one house is drawn as the survey's houses", () => {
   const row = way(1, square(0, 0, 30, 10)), known = way(2, square(100, 0, 10), { height: "30" }), bare = way(3, square(200, 0, 10)), open = way(4, square(0, 0, 30, 10), { building: "roof" });
-  const out = placeRoofs([row, known, bare, open], [volume(square(0, 0, 10), 9, 11), volume(square(10, 0, 10), 12, 14), volume(square(20, 0, 10), 6, 6.2), volume(square(100, 0, 10), 8, 10)], { center: CENTER, walls: ["#c98f6b", "#d8b48a"] });
+  const out = placeRoofs([row, known, bare, open], [volume(square(0, 0, 10), 9, 11), volume(square(10, 0, 10), 12, 14), volume(square(20, 0, 10), 6, 6.2), volume(square(100, 0, 10), 8, 10)], { center: CENTER, walls: ["#c98f6b", "#d8b48a"], tiles: ["#a9684a"] });
   assert.deepEqual(out.sections.map((s) => [s.tags.height, s.tags["roof:height"]]), [["11", "2"], ["14", "2"], ["6.2", undefined]]);
   assert.ok(out.sections.every((s) => /^#/.test(s.tags["building:colour"])));
+  // Only a roof that rises has tiles.
+  assert.deepEqual(out.sections.map((s) => s.tags["roof:colour"]), ["#a9684a", "#a9684a", undefined]);
   assert.equal(row.tags.height, "14");
   // The map's own height stays, and one far from the survey is named. What the survey doesn't have stays without a height.
   assert.equal(known.tags.height, "30"); assert.equal(out.differ.length, 1); assert.match(out.differ[0], /w2 .*map 30 m, survey 10 m/);
   assert.equal(bare.tags.height, undefined); assert.equal(open.tags.height, undefined);
   assert.equal(out.added, 1);
+});
+
+test("a tall narrow house in a row has separate windows, and a church none", () => {
+  const kinds = (building) => {
+    const row = way(1, square(0, 0, 30, 6), { building }), { sections } = placeRoofs([row], [0, 10, 20].map((x, i) => volume(square(x, 0, 10, 6), 24 + i * 2, 26 + i * 2)), { center: CENTER });
+    return buildScene({ center: CENTER, reach: 1000, kind: "city", map: { buildings: [row], parts: sections, ground: [] } }).scene.parts.map((q) => q[5]);
+  };
+  assert.deepEqual(kinds("yes"), [4, 4, 4]);
+  assert.deepEqual(kinds("church"), [3, 3, 3]);
+});
+
+test("the map's own sections and a tall flat house get separate windows too, but not a garage", () => {
+  const part = (x) => ({ type: "way", id: 900 + x, tags: { "building:part": "yes", height: "22" }, geometry: [...square(x, 0, 10), [x, 0]].map(([a, b]) => at(a, b)) });
+  const list = [way(1, square(0, 0, 10)), way(2, square(50, 0, 10), { building: "industrial" }), way(3, square(100, 0, 10)), way(4, square(150, 0, 10))], drawn = [part(0), part(50)];
+  const { sections } = placeRoofs(list, [volume(square(0, 0, 10), 22, 22), volume(square(50, 0, 10), 22, 22), volume(square(100, 0, 10), 21, 21), volume(square(150, 0, 10), 12, 12)], { center: CENTER, drawn });
+  assert.deepEqual(drawn.map((e) => Boolean(e.separate)), [true, false]);
+  assert.deepEqual(sections.map((e) => [e.tags.height, e.separate]), [["21", true]]);
+  const kinds = buildScene({ center: CENTER, reach: 1000, kind: "city", map: { buildings: list, parts: [...drawn, ...sections], ground: [] } }).scene.parts.map((q) => [q[9], q[5]]);
+  assert.deepEqual(kinds.filter(([id]) => id !== "w2"), [["w1", 4], ["w3", 4]]);
+});
+
+test("a survey half a meter outside the map's outline still gives the house its sections", () => {
+  const house = way(1, square(0, 0, 20, 10)), { sections } = placeRoofs([house], [volume(square(-0.5, -0.5, 10.5, 11), 9, 11), volume(square(10, -0.5, 10.5, 11), 12, 14)], { center: CENTER });
+  const { parts, buildings } = buildScene({ center: CENTER, reach: 1000, kind: "city", map: { buildings: [house], parts: sections, ground: [] } }).scene;
+  assert.equal(buildings.length, 0); assert.deepEqual(parts.map((q) => q[0] / 2).sort((a, b) => a - b), [11, 14]);
+  for (const q of parts) for (let i = 10; i < q.length; i += 2) assert.ok(q[i] >= 0 && q[i] <= 40 && q[i + 1] >= 0 && q[i + 1] <= 20, q.slice(10).join());
 });
 
 test("sections that somebody drew on the map win over the survey's", () => {
@@ -86,6 +117,13 @@ test("a bridge climbs its stairs to the measured deck, and both ends lie on the 
   assert.equal(lines[12].name, undefined); assert.ok(Math.abs(lines[12].width - 4) < 0.3, String(lines[12].width));
 });
 
+test("a path beside the cars is as high as their bridge, and leaves it on a ramp", () => {
+  const road = (lat, lon) => { const [x] = p.exact({ lat, lon }).map((v) => v / 2); return x > 7 && x < 13 ? 9.4 : x > 27 && x < 33 ? 7.4 : undefined; };
+  const { lines } = bridgesIn([path(31, [1, 2, 3, 4, 5, 6], [[0, 0], [8, 0], [12, 0], [20, 0], [28, 0], [80, 0]], { highway: "footway", bridge: "yes" })], [], [], p, road), up = Object.values(lines)[0].line.map(([lat, lon, h]) => [Math.round(p.exact({ lat, lon })[0] / 2), h]), high = (x) => up.find(([at]) => at === x)[1];
+  assert.equal(high(8), 9.4); assert.equal(high(12), 9.4); assert.equal(high(28), 7.4);
+  assert.ok(Math.abs(high(20) - 8.4) < 0.05, `${high(20)} between two decks`);
+  assert.ok(Math.abs(high(0) - 5) < 0.05, `${high(0)} on the ramp`); assert.equal(high(80), 0);
+});
 test("a bridge without a survey, a name or stairs still gets a gentle arch", () => {
   const { lines, measured } = bridgesIn([path(21, [1, 2], [[0, 0], [20, 0]], { highway: "footway", bridge: "yes" })], [], [], p), [[id, one]] = Object.entries(lines), up = one.line.map((q) => q[2]);
   assert.equal(id, "900000000021"); assert.equal(one.name, "Footbridge"); assert.equal(measured, 0);
@@ -115,11 +153,12 @@ test("a road bridge that starts outside the map still counts, at the height of i
   assert.equal(on(480, 40), undefined);
 });
 
-test("every bridge in Venice's table starts low, stays over the street and can be walked", () => {
+test("every bridge in Venice's table stays over the street, at a height that the survey has", () => {
   const table = JSON.parse(readFileSync(new URL("../src/builder/cities/it-venice-bridges.json", import.meta.url), "utf8")), all = Object.entries(table);
   assert.ok(all.length > 600);
   for (const [id, { line, width }] of all) {
-    assert.ok(line.length > 1 && line.every((q) => q.length === 3 && q.every(Number.isFinite) && q[2] >= 0 && q[2] < 9), id);
+    // The highest is a path on the flyover to the port, which the survey has at 9.7 m.
+    assert.ok(line.length > 1 && line.every((q) => q.length === 3 && q.every(Number.isFinite) && q[2] >= 0 && q[2] < 9.8), id);
     assert.ok(width >= 1.4 && width <= 12, id);
   }
 });

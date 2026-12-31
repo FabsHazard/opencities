@@ -104,13 +104,13 @@
     "recorded": 7765,
     "floors": 48,
     "guessed": 376,
-    "sections": 26540,
+    "sections": 34856,
     "bridges": 824,
-    "trees": 3371,
+    "trees": 7635,
     "mappedTrees": 3371
   },
   "relief": 7,
-  "built": "2026-12-30",
+  "built": "2026-12-31",
   "added": "2026-12-30",
   "view": {
     "at": [
@@ -123,10 +123,10 @@
   },
   "walk": {
     "at": [
-      45.43322,
-      12.33935
+      45.43355,
+      12.3396
     ],
-    "facing": 12
+    "facing": 338
   },
   "landmarks": [
     {"id":"w252637693","name":"St Mark's Campanile","names":{"zh":"圣马可钟楼","es":"Campanario de San Marcos","fr":"Campanile de Saint-Marc","ja":"サン・マルコの鐘楼","de":"Markusturm","pt":"Campanário de São Marcos","it":"Campanile di San Marco","ko":"산마르코의 종탑","pl":"Dzwonnica św. Marka w Wenecji","ru":"Кампанила собора Святого Марка","he":"הקמפנילה של סן מרקו","fi":"Pyhän Markuksen kellotorni","id":"Menara Lonceng Santo Markus","tr":"Aziz Mark'ın Çan kulesi","th":"หอระฆังซันมาร์โก"}},

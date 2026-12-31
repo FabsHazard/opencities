@@ -1,4 +1,4 @@
-// Draws Venice's landmarks: St Mark's Campanile, the Doge's Palace, the Rialto Bridge and Santa Maria della Salute.
+// Draws Venice's landmarks: St Mark's Campanile and Basilica, the Doge's Palace, the Rialto Bridge and Santa Maria della Salute.
 //   node site/scripts/art/venice.mjs FOLDER [name]
 // Saves a .glb file for each in FOLDER and puts it on the map. With a name, such as rialto, it does only that one. DRAW_ONLY=1 saves the files and leaves the map alone. Run all of it again after "npm run new", which takes the models off the map.
 // Outlines, gutters and tops are measured in the region's own map (Database Geotopografico, IODL 2.0). Windows, columns and ornaments are estimated from openly licensed photos, which LESSONS.md of the place lists. Every wall and pattern is drawn in code.
@@ -12,7 +12,7 @@ import { box, sides } from "./masonry.mjs";
 const folder = process.argv[2], only = process.argv[3];
 if (!folder) { console.error("Name a folder for the models"); process.exit(1); }
 const PLACE = new URL("../../../places/it/venice", import.meta.url).pathname, { PI, cos, sin, max, min, abs, hypot, sqrt, round } = Math;
-const WHITE = "stone #e4ded0", PALE = "stone #d6cfbf", SHADE = "stone #b9b1a0", DEEP = "stone #57504a", BRICK = "brick #a8583c", TILE = "tiles #a8623f", LEAD = "lead #a9b0b3", COPPER = "copper #7ba48b", GOLD = "gold #d0a548", BRONZE = "metal #5c554b", GLASS = "glass #343d44", WOOD = "wood #5b4636";
+const WHITE = "stone #e4ded0", PALE = "stone #d6cfbf", SHADE = "stone #b9b1a0", DEEP = "stone #57504a", BRICK = "brick #8c5b49", TILE = "tiles #a8623f", LEAD = "lead #a9b0b3", COPPER = "copper #6b9a7c", GOLD = "gold #d0a548", BRONZE = "metal #5c554b", GLASS = "glass #343d44", WOOD = "wood #5b4636";
 
 /** A spot in a model's own axes, `turn` degrees counterclockwise from east, as [latitude, longitude]. */
 const spotOf = ([lat, lon], turn) => (x, y) => { const a = (turn * PI) / 180, e = x * cos(a) - y * sin(a), n = x * sin(a) + y * cos(a); return [round((lat + n / 110940) * 1e6) / 1e6, round((lon + e / (111320 * cos((lat * PI) / 180))) * 1e6) / 1e6]; };
@@ -53,8 +53,8 @@ const draw = {
     // The brick shaft: four tall niches on each side, with small windows for the ramp inside.
     const W = 1.72, U = spread(-3.94, 3.94, 4).map((u) => u * 1.235);
     for (const f of S) {
-      k.wall(BRICK, f, -H, H, 1.9, 50.2, 0, U.map((u) => ({ u0: u - W / 2, u1: u + W / 2, y0: 3.2, y1: 50.2, deep: 0.4, fill: (h, e) => k.pane("brick #9d5238", f, h.u0, h.u1, h.y0, h.y1, e) })));
-      k.wall(WHITE, f, -H, H, 50.2, 52.8, 0, U.map((u) => ({ u0: u - W / 2, u1: u + W / 2, y0: 50.2, y1: 51.9, deep: 0.4, arch: true, open: true, fill: (h, e) => { k.pane("brick #9d5238", f, h.u0, h.u1, h.y0, h.y1, e); k.face(PALE, f, k.arched(u, W * 0.92, 50.9, 51.85, W * 0.46), e + 0.1); } })));
+      k.wall(BRICK, f, -H, H, 1.9, 50.2, 0, U.map((u) => ({ u0: u - W / 2, u1: u + W / 2, y0: 3.2, y1: 50.2, deep: 0.4, fill: (h, e) => k.pane("brick #805140", f, h.u0, h.u1, h.y0, h.y1, e) })));
+      k.wall(WHITE, f, -H, H, 50.2, 52.8, 0, U.map((u) => ({ u0: u - W / 2, u1: u + W / 2, y0: 50.2, y1: 51.9, deep: 0.4, arch: true, open: true, fill: (h, e) => { k.pane("brick #805140", f, h.u0, h.u1, h.y0, h.y1, e); k.face(PALE, f, k.arched(u, W * 0.92, 50.9, 51.85, W * 0.46), e + 0.1); } })));
       for (let i = 0; i < 7; i++) { const u = U[0], y = 7 + i * 6.1; k.block(WHITE, f, u - 0.42, u + 0.42, y - 0.2, y + 1.75, -0.4, -0.25); k.pane(DEEP, f, u - 0.24, u + 0.24, y, y + 1.5, -0.24); }
     }
     k.ledge(WHITE, box(-H, H, -H, H), [[0, 52.8], [0.2, 52.9], [0.2, 53.4], [0, 53.5], [0, 53.8], [0.35, 54], [0.85, 54.5], [0.85, 54.9], [0, 55.2]]);
@@ -158,7 +158,7 @@ const draw = {
     front(side([0, N], [0, 0]), 18, [-28.5, -19, -9.5, 9.5, 19, 28.5].map((u) => [u, 16.2, 4.7, 3.2]), [-32.5, -23.7, -14.2, -5.4, 5.4, 14.2, 23.7, 32.5]);
     // The canal side: brick at the corner, then pale stone, with rows of windows.
     const EN = 103, canal = side([X, 0], [X + 2.5, EN]), CL = canal.long / 2, rows = (f, u0, u1, step, list, m, frame = WHITE) => { for (const u of spread(u0, u1, max(1, round((u1 - u0) / step)))) for (const [y0, y1, w] of list) { k.block(frame, f, u - w / 2 - 0.22, u + w / 2 + 0.22, y0 - 0.25, y1 + 0.3, 0, 0.14); k.pane(m, f, u - w / 2, u + w / 2, y0, y1, 0.16); } };
-    k.pane("brick #a9634a", canal, -CL, -CL + 14, 0, G - 1.6, 0); k.pane("stone #d8d1c3", canal, -CL + 14, CL, 0, G - 1.6, 0); k.block(WHITE, canal, -CL, CL, 0, 1.8, 0, 0.25);
+    k.pane("brick #956452", canal, -CL, -CL + 14, 0, G - 1.6, 0); k.pane("stone #d8d1c3", canal, -CL + 14, CL, 0, G - 1.6, 0); k.block(WHITE, canal, -CL, CL, 0, 1.8, 0, 0.25);
     rows(canal, -CL + 2, -CL + 13, 5, [[3, 5.4, 1.4], [8.2, 11, 1.5], [15, 19, 2]], GLASS); rows(canal, -CL + 15, CL - 1, 4.2, [[2.6, 4.6, 1.3], [7.4, 10.4, 1.5], [12.6, 15.8, 1.6], [18, 20.8, 1.6]], GLASS); for (const y of [6, 11.6, 17]) k.block(WHITE, canal, -CL + 14, CL, y, y + 0.4, 0, 0.3); k.mould(WHITE, canal, -CL, CL, [[0, G - 1.9], [0.45, G - 1.5], [0.45, G - 1.2], [-1, G - 1.2]]);
     // Around the courtyard: arcades below, and brick or pale stone above.
     const court = [[[18.2, 27.8], [52.9, 27.8], BRICK], [[52.9, 27.8], [52.9, 76.7], "stone #d9d2c4"], [[18.6, N], [18.2, 27.8], BRICK]];
@@ -169,14 +169,79 @@ const draw = {
       k.pane(m, f, -L, L, 12, G, 0); rows(f, -L + 1, L - 1, m === BRICK ? 7 : 3.9, [[14.5, 18.6, m === BRICK ? 2.4 : 1.5], ...(m === BRICK ? [] : [[20.4, 23, 1.4]])], GLASS);
       for (const y of [6, 12, G - 0.5]) k.block(WHITE, f, -L, L, y - 0.15, y + 0.35, 0, 0.35);
     }
-    for (const [a, b] of [[[18.6, N], [0, N]], [[X + 2.5, EN], [53.2, EN]], [[53.2, EN], [52.9, 76.7]]]) { const f = side(a, b); k.pane(BRICK, f, -f.long / 2, f.long / 2, 0, G, 0); }
+    for (const [a, b] of [[[18.6, N], [0, N]], [[X + 2.5, EN], [53.2, EN]], [[53.2, EN], [52.9, 76.7]]]) { const f = side(a, b), L = f.long / 2; k.pane(BRICK, f, -L, L, 0, G, 0); if (a[0] > 20) { rows(f, -L + 1.5, L - 1.5, 5, [[3, 5.2, 1.3], [8, 10.6, 1.5], [14.5, 18, 1.7]], GLASS); for (const y of [6.4, 12]) k.block(WHITE, f, -L, L, y, y + 0.35, 0, 0.25); k.block(WHITE, f, -L, L, G - 0.6, G, 0, 0.35); } }
     // Low roofs of lead over the three wings, highest 5 m above the gutter, and tiles at the far end of the canal wing.
     const R = 30.6, roof = (m, ...p) => { const q = p.map(([x, y, z]) => k.xyz([x, y], z)); if (q.length === 4) s.quad(m, ...q); else s.tri(m, ...q); }, z = G + 0.05, g = [[9.3, 13.9], [63.5, 13.9]], E1 = 76, xe = (y) => X + (2.5 * y) / EN;
     roof(LEAD, [0.2, 0.2, z], [X, 0.2, z], [...g[1], R], [...g[0], R]); roof(LEAD, [0.2, N, z], [0.2, 0.2, z], [...g[0], R], [9.3, N, R]); roof(LEAD, [18.2, 27.8, z], [18.6, N, z], [9.3, N, R], [...g[0], R]); roof(LEAD, [52.9, 27.8, z], [18.2, 27.8, z], [...g[0], R], [...g[1], R]);
     roof(LEAD, [X, 0.2, z - 1.2], [xe(E1), E1, z - 1.2], [64.5, E1, R], [...g[1], R]); roof(LEAD, [52.9, E1, z], [52.9, 27.8, z], [...g[1], R], [64.5, E1, R]); roof(TILE, [xe(E1), E1, z - 1.2], [X + 2.5, EN, z - 1.2], [64.8, EN - 9, R - 1], [64.5, E1, R - 1]); roof(TILE, [53.2, EN, z - 0.3], [52.9, E1, z - 0.3], [64.5, E1, R - 1], [64.8, EN - 9, R - 1]); roof(TILE, [X + 2.5, EN, z - 1.2], [53.2, EN, z - 0.3], [64.8, EN - 9, R - 1]);
     roof(BRICK, [18.6, N, G], [0, N, G], [9.3, N, R]); roof(BRICK, [xe(E1), E1, z - 1.2], [52.9, E1, z], [64.5, E1, R]);
-    for (const y of [36, 58]) k.square("brick #9d5a43", 60, y, [[0.6, 27], [0.6, 32], [0.9, 32.2], [0.9, 32.6]]);
+    for (const y of [36, 58]) k.square("brick #8c5b49", 60, y, [[0.6, 27], [0.6, 32], [0.9, 32.2], [0.9, 32.6]]);
     return save(k, "doge-s-palace", "Doge's Palace", "w138803915", [45.433491, 12.34001], 15.55, "The outline, the courtyard, the gutter at 25.5 m and the ridge at 30.6 m are from the region's survey. The 17 arches on the water and the 18 on the Piazzetta are counted on it.wikipedia (read December 30, 2026). Windows, tracery and the crest are estimated from openly licensed photos. The courtyard's walls are simplified, and the carvings are plain stand-ins.");
+  },
+
+  // x runs along the nave toward the altar, y to the north. The front is in the west.
+  async basilica() {
+    const k = gothic(), MARBLE = "stone #d8cdb9", WARM = "stone #c6b296", MOSAIC = "gold #a98d4c", BLUE = "paint #33496f", DARK = "stone #3b3733";
+    const mass = (m, x0, x1, y0, y1, z, roof = 0, along = true) => {
+      const b = box(x0, x1, y0, y1); for (const f of sides(b)) { k.pane(m, f, -f.long / 2, f.long / 2, 0, z, 0); k.block(WHITE, f, -f.long / 2, f.long / 2, z - 0.5, z, 0, 0.3); }
+      if (!roof) return k.lid(LEAD, b, z);
+      // A round roof of lead, like the vault under it.
+      const N = 8, [c, w, a, e] = along ? [(y0 + y1) / 2, (y1 - y0) / 2, x0, x1] : [(x0 + x1) / 2, (x1 - x0) / 2, y0, y1], at = (i, l) => { const t = (i / N) * PI, o = c - w * cos(t), h = z + roof * sin(t); return along ? k.xyz([l, o], h) : k.xyz([o, l], h); }, mid = (l) => (along ? k.xyz([l, c], z) : k.xyz([c, l], z));
+      for (let i = 0; i < N; i++) {
+        const q = [at(i, a), at(i, e), at(i + 1, e), at(i + 1, a)], g = [at(i, a), at(i + 1, a), mid(a)], h = [at(i, e), at(i + 1, e), mid(e)];
+        k.s.quad(LEAD, ...(along ? q : q.reverse())); k.s.tri(m, ...(along ? g : g.reverse())); k.s.tri(m, ...(along ? h.reverse() : h));
+      }
+    };
+    /** A curve that swings up to a point, as a row of [u, z]. */
+    const ogee = (u, w, z, tip) => { const half = [[-w, z], [-w * 0.94, z + w * 0.38], [-w * 0.74, z + w * 0.72], [-w * 0.45, z + w * 0.98], [-w * 0.2, z + w * 1.16 + (tip - z - w * 1.2) * 0.35], [0, tip]]; return [...half, ...half.slice(0, -1).toReversed().map(([a, b]) => [-a, b])].map(([a, b]) => [a + u, b]); };
+    const bow = (u, r, z, n = 14) => Array.from({ length: n + 1 }, (_, i) => [u + r * cos((i / n) * PI), z + r * sin((i / n) * PI)]);
+    const spot = (f, u, d) => { const [x, , z] = f.at(u, 0, d); return [x, -z]; };
+    /** One side with deep portals below, a terrace over them, and gables above that stand back by `back`. */
+    const front = (f, g, bays, high) => {
+      const L = f.long / 2;
+      k.wall(MARBLE, f, -L, L, 0, 12.3, 0, bays.map(({ u, w, main }) => ({ u0: u - w, u1: u + w, y0: 0, y1: main ? 12 : 9.9, deep: 2.6, arch: true, rise: w, fill: (h, e) => {
+        k.pane(MARBLE, f, h.u0, h.u1, 0, h.y1, e); const spring = h.y1 - w; k.face(MOSAIC, f, bow(u, w * 0.94, spring), e + 0.06); k.block(WHITE, f, h.u0, h.u1, spring - 0.35, spring, e, e + 0.35);
+        k.face(DARK, f, k.arched(u, w * (main ? 0.85 : 0.6), 0, spring - 0.9, w * 0.3), e + 0.12); k.hoop(WHITE, f, [u, spring - 0.9 - w * 0.3], [[w * (main ? 0.6 : 0.46), 0.05 + e], [w * (main ? 0.6 : 0.46), 0.3 + e], [w * (main ? 0.44 : 0.32), 0.3 + e]], 14);
+      } })));
+      for (const { u, w, main } of bays) {
+        k.slab(WHITE, f, [...bow(u, w + 0.75, (main ? 12 : 9.9) - w), ...bow(u, w, (main ? 12 : 9.9) - w).toReversed()], 0, 0.3);
+        // Columns of colored marble in two rows, on both sides of every portal.
+        for (const e of [-1, 1]) for (const [d, o] of [[-0.35, 0.35], [-1.2, 0.05], [0.35, 0.8]]) for (const [z0, z1] of [[0.4, 3.9], [4.3, 7]]) column(k, z0 > 1 ? "stone #a59a90" : "stone #8e8378", spot(f, u + e * (w - 0.3 + o), d), 0.24, z0, z1, 7);
+      }
+      k.block(WHITE, f, -L, L, 12, 12.4, -0.3, 0.45); railing(k, f, -L, L, 12.4, 0.2, { high: 1.05, pitch: 0.5 });
+      // The upper front.
+      const M = g.long / 2; k.pane(MARBLE, g, -M, M, 12.3, 17.6, 0);
+      for (const { u, w, main } of bays) {
+        const r = w + (main ? 0.2 : 0.25), z = main ? 16.3 : 15.6, tip = main ? high : 21.4;
+        k.slab(main ? BLUE : WHITE, g, ogee(u, r + 0.55, z, tip), -0.8, 0.25); k.slab(WHITE, g, [...bow(u, r + 0.25, z), ...bow(u, r - 0.3, z).toReversed()], 0.25, 0.5);
+        k.face(main ? GLASS : MOSAIC, g, bow(u, r - 0.3, z), 0.3); if (main) { k.pane(GLASS, g, u - r + 0.3, u + r - 0.3, 13, z, 0.3); for (const v of [-0.33, 0.33]) k.block(WHITE, g, u + v * r - 0.12, u + v * r + 0.12, 13, z + r * 0.85, 0.3, 0.45); } else { k.face(DARK, g, k.arched(u, 1.3, 12.7, 15, 0.65), 0.05); k.block(WHITE, g, u - r, u + r, z - 0.3, z, 0, 0.45); }
+        // Leaves of white stone climb along the gable, up to a statue.
+        const line = ogee(u, r + 0.6, z, tip); for (const [a, b] of line) k.square(WHITE, ...spot(g, a, -0.1), [[0.2, b - 0.1], [0.26, b + 0.35], [0.03, b + 0.85]]);
+        statue(k, WHITE, spot(g, u, -0.2), tip, main ? 3 : 2);
+      }
+      // Between the gables stand small towers with a statue inside and a spire.
+      const ends = [-M + 0.6, ...bays.slice(1).map((b, i) => (bays[i].u + bays[i].w + b.u - b.w) / 2), M - 0.6];
+      for (const u of ends) { const c = spot(g, u, 0.1); k.square(WHITE, ...c, [[0.62, 12.4], [0.62, 18.4], [0.8, 18.6], [0.8, 18.9]]); for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) k.turned(WHITE, c[0] + i * 0.5, c[1] + j * 0.5, [[0.12, 18.9], [0.12, 21]], 6); statue(k, WHITE, c, 18.9, 1.7); k.square(WHITE, ...c, [[0.72, 21], [0.72, 21.4]]); k.turned("stone #b9b3a6", ...c, [[0.6, 21.4], [0.04, 24.8]], 8); }
+    };
+    // The masses, each as high as its surveyed gutter: the west end, the arms of the cross, and the lower rooms around them.
+    mass(WARM, -25.4, -10, -24.6, 23, 17.4); mass(WARM, -20, 5, -11.9, 12.5, 19.1, 4.2); mass(WARM, -11, 3.5, -18.2, 22.6, 15.6); mass(WARM, 2.4, 28.4, -34.4, 28.8, 18.4, 4, false); mass(WARM, 23.5, 46.5, -19, 11.2, 18.1, 4.3); mass(WARM, 28, 55.5, -2.7, 8.6, 9.5); mass(WARM, -10, 20, -33.8, -17.6, 10.6);
+    for (const f of [side([28.4, 28.8], [2.4, 28.8]), side([2.4, -34.4], [28.4, -34.4])]) for (const u of [-7.5, 0, 7.5]) { k.face(DARK, f, k.arched(u, 2.2, 11.5, 16.4, 1.1), 0.05); k.hoop(WHITE, f, [u, 15.3], [[1.5, 0], [1.5, 0.2], [1.15, 0.2]], 14); }
+    front(side([-30.3, 23.5], [-30.3, -24.6]), side([-26, 23.2], [-26, -24.3]), [[18, 3.3], [10, 3.1], [-0.6, 4.9, true], [-11.3, 3.1], [-19.1, 3.1]].map(([y, w, main]) => ({ u: -0.55 - y, w, main })), 24.6);
+    front(side([-30.3, -25], [-9.9, -25]), side([-29.5, -23.6], [-10, -23.6]), [[-8, 1.7], [-1.9, 3.3], [6.1, 3.1]].map(([u, w]) => ({ u, w })), 21.4);
+    front(side([1.6, 24], [-30.3, 24]), side([1, 22.9], [-29.5, 22.9]), [-11.4, -4, 3.6, 11.2].map((u) => ({ u, w: 2.7 })), 21.4);
+    k.lid(LEAD, box(-30.2, -20, -25, 24), 12.35); for (const [a, b] of [[[-30.3, -24.6], [-30.3, -25]], [[-30.3, 24], [-30.3, 23.5]]]) { const f = side(a, b); k.pane(MARBLE, f, -f.long / 2, f.long / 2, 0, 12.3, 0); }
+    // Five domes. The survey gives the middle, the width, the foot and the top of each.
+    for (const [x, y, r, foot, top] of [[-3.5, -2.6, 7.1, 25.4, 39.1], [15.2, -3.4, 7.4, 25.1, 42.3], [15.9, 16.4, 6.6, 24, 36.5], [14.6, -23.6, 6.6, 23.9, 36.3], [33.4, -3.8, 7.3, 23.9, 37.3]]) {
+      const c = [x, y], tall = r * 0.66, high = top - tall, drum = high - r * 1.06;
+      for (const f of sides(box(x - r - 0.6, x + r + 0.6, y - r - 0.6, y + r + 0.6))) k.pane(WARM, f, -r - 0.6, r + 0.6, 15, foot - 0.6, 0); k.lid(LEAD, box(x - r - 0.6, x + r + 0.6, y - r - 0.6, y + r + 0.6), foot - 0.6);
+      k.lathe(WARM, c, 24, [[r - 0.15, foot - 0.6], [r - 0.15, max(drum, foot + 0.4)]], 0, false); k.lathe(WHITE, c, 24, [[r - 0.15, max(drum, foot + 0.4) - 0.3], [r + 0.2, max(drum, foot + 0.4)], [r, max(drum, foot + 0.4) + 0.15]], 0, false);
+      for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * 2 * PI, d = [cos(a), sin(a)], q = r - 0.12, f = side([x + d[0] * q + d[1], y + d[1] * q - d[0]], [x + d[0] * q - d[1], y + d[1] * q + d[0]]); if (drum - foot > 1.6) k.face(DARK, f, k.arched(0, 0.9, foot, drum - 0.6, 0.45), 0.08); }
+      dome(k, LEAD, c, r, max(drum, foot + 0.4), high, 1, 24, "lead #899094");
+      // A small onion of lead on eight columns, and a gilded cross.
+      const z = high - 0.15, b = r * 0.17; k.lathe(LEAD, c, 12, [[b * 1.25, z], [b * 1.25, z + 0.35]]); k.lathe(DEEP, c, 8, [[b * 0.62, z + 0.3], [b * 0.62, z + tall * 0.4]]); for (let i = 0; i < 8; i++) k.turned(WHITE, x + b * cos((i / 4) * PI), y + b * sin((i / 4) * PI), [[0.1, z + 0.3], [0.1, z + tall * 0.4]], 6);
+      k.lathe(LEAD, c, 12, [[b * 1.1, z + tall * 0.4], [b * 1.5, z + tall * 0.55], [b * 1.35, z + tall * 0.7], [b * 0.6, z + tall * 0.86], [0.08, top]]); k.square(GOLD, x, y, [[0.07, top - 0.1], [0.05, top + 2.6]]); for (const h of [1.1, 1.8]) k.square(GOLD, x, y, [[0.55 - h * 0.12, top + h], [0.55 - h * 0.12, top + h + 0.12]]);
+    }
+    return save(k, "st-mark-s-basilica", "St Mark's Basilica", "w138800932", [45.434545, 12.339705], 18.7, "The outline, the gutters and the middle, the width and the top of each dome are from the region's survey: 42.3 m for the one in the middle. Portals, gables, small towers and lanterns are estimated from openly licensed photos, and so are the crosses, which the survey doesn't show. The mosaics are plain gold, and the statues are plain stand-ins.");
   },
 
   // x runs along the bridge toward the southeast, y to its left.
@@ -239,6 +304,8 @@ const draw = {
       k.lid(SHADE, plan, top - 0.6, true);
     }
     const at = [45.438053, 12.335931], turn = -39.7, spot = spotOf(at, turn), along = [-23.8, -18, -12, -FLAT, 0, FLAT, 12, 18, 23.8].map((x) => [...spot(x, 0), max(0.05, round(slope(x) * 100) / 100)]);
+    // A bridge's model is counted from its road, which the builder puts 0.2 m lower. So its steps lie just above the path that people walk on.
+    for (const p of s.sets.values()) for (let i = 1; i < p.length; i += 3) p[i] -= TOP - 0.25;
     return save(k, "rialto-bridge", "Rialto Bridge", "w1287188470", at, turn, "The outline, the rows of shops, the deck 6.8 m above the street and the tops of the roofs are from the region's survey. The arch is 28 m wide, as published (it.wikipedia, read December 30, 2026). The published rise of 7.5 m counts from the water, which this map draws level with the street, so the arch is 5.9 m high here. Steps, shop fronts and the two high arches are estimated from openly licensed photos.", { road: { height: TOP, width: 4.6, across: 4.6, ends: [spot(-23.8, 0), spot(23.8, 0)], along } });
   },
 
