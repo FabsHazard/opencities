@@ -280,6 +280,8 @@ export const cardKeyOf = (i: Item) => (i.card ? `${i.card.url}@${i.card.at}` : "
 /** Whether a kept choice still answers this card, and nothing was pushed since. */
 export const answers = (c: Choice | undefined, i: Item): c is Choice => !!c && c.sha === shaOf(i) && c.card === cardKeyOf(i) && (!c.head || c.head === i.head);
 export const optionsOf = (i: Item): string[] => i.card?.options ?? [...PLAIN];
+/** The commit that somebody approved here before the author pushed again, or null. */
+export const approvedBefore = (c: Choice | undefined, i: Pick<Item, "head">): string | null => (c && /^go(?=:|$)/i.test(c.choice) && c.head && SHA.test(c.head) && c.head !== i.head ? c.head : null);
 /** At most `most` characters. What is too long ends at a word. */
 const cutAt = (s: string, most: number) => (s.length <= most ? s : `${s.slice(0, most - 1).replace(/\s+\S*$/u, "")}…`);
 const firstOf = (text: string, most: number) => cutAt(text.split(/(?<=[.!?])\s+(?=\p{Lu})/u)[0].trim(), most);

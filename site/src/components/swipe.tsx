@@ -93,7 +93,7 @@ function Wide({ i, back, asks, line, word, mark, moved, about, says, top, acts }
 }
 
 export function Swipe({ order, find, choices, can, asks, tells, line, word, mark, set, back, sheet, send, close, wide }: {
-  /** What is there to go through, the easy ones first. */ order: Item[]; /** One that is open, wherever it is in the list by now. */ find: (n: number) => Item | undefined; choices: Record<number, Choice>;
+  /** What is there to go through. */ order: Item[]; /** One that is open, wherever it is in the list by now. */ find: (n: number) => Item | undefined; choices: Record<number, Choice>;
   /** Whether a Go can be marked, or its card has more than one, so somebody has to read which. */ can: (i: Item) => "yes" | "which" | "no";
   /** The note to the author when the card suggests sending it back, or null. */ tells: (i: Item) => { note: string; short: string } | null; /** What somebody has to answer first, or null. */ asks: (i: Item) => ReactNode; /** The line under the title, or null where the question says enough. */ line: (i: Item) => ReactNode; word: (i: Item) => ReactNode; mark: (i: Item) => ReactNode;
   set: (i: Item, choice: string) => void; /** Puts back what was chosen before. */ back: (n: number, before: Choice | undefined) => void;
@@ -104,8 +104,8 @@ export function Swipe({ order, find, choices, can, asks, tells, line, word, mark
   const { t } = useText(), box = useRef<HTMLElement>(null), dialog = () => box.current as HTMLDialogElement | null, inner = useRef<HTMLDialogElement>(null), top = useRef<HTMLElement>(null), drag = useRef<{ id: number; x: number; y: number; at: number; dx: number; moved: boolean } | null>(null), pad = useRef({ dx: 0, over: false, least: Infinity, timer: 0 });
   const [past, setPast] = useState<{ n: number; before: Choice | undefined }[]>([]), [on, setOn] = useState<{ n: number; sha: string; card: string; before: Choice | undefined } | null>(null), [busy, setBusy] = useState(false), [more, setMore] = useState<"" | "answer" | "all">("");
   const seen = new Set(past.map((p) => p.n)), chosen = (i: Item) => answers(choices[i.number], i) && !!choices[i.number].choice;
-  // The one on the screen stays there while the list behind it changes, until somebody goes on or it has landed.
-  const held = on && find(on.n), rest = order.filter((i) => i !== held && !seen.has(i.number) && !chosen(i)), i = held ?? rest[0], [under, third] = held ? rest : rest.slice(1);
+  // The one on the screen stays there while the list behind it changes, until somebody goes on, it has landed, or it can't be approved anymore. One that somebody reads or answers in full stays even then.
+  const now = on && find(on.n), held = now && (more || chosen(now) || can(now) !== "no") ? now : undefined, rest = order.filter((i) => i !== held && !seen.has(i.number) && !chosen(i)), i = held ?? rest[0], [under, third] = held ? rest : rest.slice(1);
   /** What was chosen before "Not yet" or "No" on the card, until its note is done. */
   const sending = useRef<{ before: Choice | undefined; note: string } | null>(null), [flies, rests] = wide ? [FLIES_WIDE, REST_WIDE] : [FLIES, REST];
   const moved = !!i && on?.n === i.number && (on.sha !== i.head || on.card !== cardKeyOf(i)), may = i && !moved ? can(i) : "no";
