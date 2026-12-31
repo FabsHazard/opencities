@@ -3,34 +3,16 @@
   "name": "Khandbari",
   "region": "Koshi Province",
   "country": "Nepal",
-  "names": {
-    "ja": {
-      "name": "サンクワサバー",
-      "region": "コシ州"
-    },
-    "hi": {
-      "name": "सङ्खुवासभा जिल्ला",
-      "region": "कोशी प्रदेश"
-    },
-    "pl": {
-      "name": "Sankhuwasabha"
-    },
-    "ne": {
-      "name": "सङ्खुवासभा",
-      "region": "कोशी प्रदेश"
-    }
-  },
   "kind": "city",
   "center": [
     27.36668,
     87.2068
   ],
   "reach": 6000,
-  "population": 158041,
-  "populationSource": "https://www.wikidata.org/wiki/Q28596",
-  "qualifies": "Khandbari has about 158,041 people.",
+  "population": 35565,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/sankhuwasabha/0905__khandbari/",
+  "qualifies": "Khandbari has about 35,565 people.",
   "osm": "relation/4589469",
-  "wikidata": "Q28596",
   "style": "city",
   "maintainers": [
     "meravi"
