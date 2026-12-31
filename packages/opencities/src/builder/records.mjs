@@ -113,7 +113,7 @@ export function measuredPaths(center, ways) {
   for (const [id, { name }] of Object.entries(lines ?? {})) if (name && !ways.some((w) => w.type === "way" && w.id === +id)) ways.push({ type: "way", id: +id, tags: { highway: "footway", bridge: "yes", name } });
   if (lines) for (const way of ways) if (lines[way.id] && way.type === "way") {
     way.geometry = lines[way.id].map(([lat, lon]) => ({ lat, lon }));
-    way.tags = { ...way.tags, across: lines[way.id].width ?? 3 };
+    way.tags = { ...way.tags, across: lines[way.id].width ?? 3, ...(lines[way.id].model && { surfaceKind: "model" }) };
     delete way.nodes;
   }
 }
