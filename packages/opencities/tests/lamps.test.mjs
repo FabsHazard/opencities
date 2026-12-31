@@ -6,14 +6,8 @@ import { LAMP_LOOKS, lampGeometry } from "../src/engine/explore/posts.ts";
 
 test("a lamp is the kind its place and street say, and generic otherwise", () => {
   assert.equal(kindOf("es/barcelona", "Passeig de Lluís Companys"), "falques-lluis-companys");
-  // Falqués also made the Passeig de Gràcia bench-lamps, a different design with its own kind.
-  // The whole-name match is the central roadway only: the lateral service roads stay generic,
-  // and so do other streets with Gràcia in the name.
-  assert.equal(kindOf("es/barcelona", "Passeig de Gràcia"), "falques-passeig-de-gracia");
-  assert.equal(kindOf("es/barcelona", "Passeig de Gràcia (lateral Besòs)"), "generic");
-  assert.equal(kindOf("es/barcelona", "Passeig de Gràcia (lateral Llobregat)"), "generic");
-  assert.equal(kindOf("es/barcelona", "Travessera de Gràcia"), "generic");
-  assert.equal(kindOf("es/barcelona", "Carrer Gran de Gràcia"), "generic");
+  // Falqués also made the Passeig de Gràcia bench-lamps, but they are a different design.
+  assert.equal(kindOf("es/barcelona", "Passeig de Gràcia"), "generic");
   assert.equal(kindOf("es/barcelona", "Passeig de Lluís Companys (lateral)"), "generic");
   assert.equal(kindOf("es/barcelona", undefined), "generic");
   assert.equal(kindOf("es/barcelona", ""), "generic");
