@@ -4,23 +4,8 @@
   "region": "Bagmati Province",
   "country": "Nepal",
   "names": {
-    "ja": {
-      "name": "ダーディン",
-      "region": "バグマティ州"
-    },
-    "de": {
-      "name": "Dhading",
-      "region": "Provinz Bagmati"
-    },
-    "hi": {
-      "name": "धादिङ जिल्ला",
-      "region": "बागमती प्रदेश"
-    },
-    "pl": {
-      "name": "Dhading"
-    },
     "ne": {
-      "name": "धादिङ जिल्ला",
+      "name": "धादिङबेसी",
       "region": "बागमती प्रदेश"
     }
   },
@@ -30,11 +15,11 @@
     84.89312
   ],
   "reach": 6000,
-  "population": 325710,
-  "populationSource": "https://www.wikidata.org/wiki/Q28454",
-  "qualifies": "Dhading has about 325,710 people.",
-  "osm": "relation/4583249",
-  "wikidata": "Q28454",
+  "population": 58828,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/dhading/3009__nilkantha/",
+  "qualifies": "Nilkantha Municipality, with the town of Dhading Besi, has about 58,828 people.",
+  "osm": "relation/7437233",
+  "wikidata": "Q7090066",
   "style": "city",
   "maintainers": [
     "meravi"
