@@ -76,9 +76,9 @@ type Part = [g: THREE.BufferGeometry, color: string, lens?: number];
 const IRON = "#93aca8", STONE = "#cfc0aa", STONE_DARK = "#b3a189", GLASS = "#e8e2d2";
 const boxAt = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 /** A straight iron bar between two points. Open-ended: its ends are buried in what it joins. */
-const bar = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, r: number) => {
+const bar = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, r: number, seg = 5) => {
   const a = new THREE.Vector3(ax, ay, az), b = new THREE.Vector3(bx, by, bz), mid = a.clone().add(b).multiplyScalar(0.5);
-  return new THREE.CylinderGeometry(r, r, a.distanceTo(b), 5, 1, true)
+  return new THREE.CylinderGeometry(r, r, a.distanceTo(b), seg, 1, true)
     .applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.sub(a).normalize()))
     .translate(mid.x, mid.y, mid.z);
 };
@@ -257,16 +257,23 @@ export const LAMP_LOOKS: Record<string, { wide: number; deep: number; tall: numb
     const pole = (h: number, r: number) => new THREE.CylinderGeometry(r * 0.7, r, h + 0.5, 7).translate(0, h / 2 - 0.25, 0);
     return [[pole(8.1, 0.09), "#3d4346"], [new THREE.CylinderGeometry(0.17, 0.2, 1.2, 8).translate(0, 0.1, 0), "#33383b"], [boxAt(0.08, 0.08, 1.5, 0, 8.08, 0.7), "#3d4346"], [boxAt(0.28, 0.12, 0.7, 0, 8.06, 1.5), "#4b5256"], [boxAt(0.2, 0.03, 0.55, 0, 7.98, 1.5), GLASS, 3]];
   } },
+  "falques-passeig-de-gracia": { wide: 2.95, deep: 4.4, tall: 6.4, make: gracia },
   "falques-lluis-companys": { wide: 3.05, deep: 6.0, tall: 7.2, make: falques },
 };
 /** One lamp of a kind as a single shape, ready to instance. An unknown kind is generic. */
 export const lampGeometry = (kind: string) => join((LAMP_LOOKS[kind] ?? LAMP_LOOKS.generic).make());
 /** What people bump into: a bench-lamp is three low posts along its bench and one at its column. */
 export function lampBody(kind: string, x: number, z: number, turn: number): Post[] {
-  if (kind !== "falques-lluis-companys") return [{ x, z, r: 0.18, tall: 8 }];
   const at = (lx: number, lz: number) => ({ x: x + Math.cos(turn) * lx + Math.sin(turn) * lz, z: z - Math.sin(turn) * lx + Math.cos(turn) * lz });
-  // The pedestal corners and the column: seats on every face are solid, arms overhead are not.
-  return [...[-1.05, 1.05].flatMap((lx) => [-0.8, 0.8].map((lz) => ({ ...at(lx, lz), r: 0.42, tall: 1.05 }))), { x, z, r: 0.3, tall: 7.2 }];
+  if (kind === "falques-lluis-companys")
+    // The pedestal corners and the column: seats on every face are solid, arms overhead are not.
+    return [...[-1.05, 1.05].flatMap((lx) => [-0.8, 0.8].map((lz) => ({ ...at(lx, lz), r: 0.42, tall: 1.05 }))), { x, z, r: 0.3, tall: 7.2 }];
+  if (kind === "falques-passeig-de-gracia")
+    // The bench, the post behind it and the foot of the arc toward the street. The arm and
+    // lanterns overhead are not solid.
+    return [...[-1.05, 1.05].flatMap((lx) => [-1.35, -0.5].map((lz) => ({ ...at(lx, lz), r: 0.42, tall: 1.1 }))),
+      { ...at(0, -0.45), r: 0.25, tall: 6.55 }, { ...at(0, 1.15), r: 0.18, tall: 2.2 }];
+  return [{ x, z, r: 0.18, tall: 8 }];
 }
 
 /** Street lamps, each of the kind its street is known for (see lamp-kinds.mjs), and traffic lights
