@@ -69,7 +69,7 @@ jobs:
         with: { ref: "${{ github.sha }}", sparse-checkout: site/scripts, persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm install --prefix "$RUNNER_TEMP/tools" --ignore-scripts --no-audit --no-fund @anthropic-ai/sdk@1.25.0 && npm install --no-save --no-package-lock --no-audit --no-fund --prefix site/scripts sharp@0.35.6
+      - run: npm install --prefix "$RUNNER_TEMP/tools" --ignore-scripts --no-audit --no-fund @anthropic-ai/sdk@1.25.0 && npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund --prefix site/scripts sharp@0.35.6
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: { pattern: pictures-*, path: "${{ runner.temp }}/pictures", merge-multiple: true }
       - name: Read the last scores
