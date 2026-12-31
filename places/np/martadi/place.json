@@ -3,31 +3,16 @@
   "name": "Martadi",
   "region": "Sudurpashchim Province",
   "country": "Nepal",
-  "names": {
-    "ja": {
-      "name": "バージュラ",
-      "region": "スドゥパシュチム州"
-    },
-    "hi": {
-      "name": "बाजुरा",
-      "region": "सुदूरपश्चिम प्रदेश"
-    },
-    "ne": {
-      "name": "बाजुरा",
-      "region": "सुदूरपश्चिम प्रदेश"
-    }
-  },
   "kind": "city",
   "center": [
     29.458,
     81.4795
   ],
   "reach": 6000,
-  "population": 138523,
-  "populationSource": "https://www.wikidata.org/wiki/Q28071",
-  "qualifies": "Martadi has about 138,523 people.",
-  "osm": "relation/4586292",
-  "wikidata": "Q28071",
+  "population": 18414,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/bajura/6701__badimalika/",
+  "qualifies": "Martadi is in Badimalika Municipality, which has about 18,414 people.",
+  "osm": "relation/12421493",
   "style": "city",
   "maintainers": [
     "meravi"
@@ -83,8 +68,8 @@
       "name": "Bajura District Hospital"
     },
     {
-      "id": "w721792097",
-      "name": "Municipality Office"
+      "id": "w835509359",
+      "name": "Shree Kailash Primary School"
     },
     {
       "id": "w721533100",
