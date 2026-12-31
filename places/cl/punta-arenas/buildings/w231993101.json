@@ -1,0 +1,135 @@
+{
+  "id": "w231993101",
+  "name": "Palacio Braun Menéndez",
+  "by": "FabsHazard",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/231993101",
+    "https://commons.wikimedia.org/wiki/File:Palacio_Braun_Men%C3%A9ndez.jpg"
+  ],
+  "notes": "The bay and glazed entrance are simplified. Rear volumes follow the map. Simple volumes based on the mapped outline. Heights, colors and roof profiles are estimates. Visual reference by Manxuc (CC BY-SA 4.0). No image textures. Checked 2026-12-31.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -53.162155,
+          -70.9061912
+        ],
+        [
+          -53.1623284,
+          -70.9057361
+        ],
+        [
+          -53.1621995,
+          -70.9055996
+        ],
+        [
+          -53.1620262,
+          -70.9060547
+        ]
+      ],
+      "base": 0,
+      "top": 1.8,
+      "wall": "#92857a",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          -53.162155,
+          -70.9061912
+        ],
+        [
+          -53.1623284,
+          -70.9057361
+        ],
+        [
+          -53.1621995,
+          -70.9055996
+        ],
+        [
+          -53.1620262,
+          -70.9060547
+        ]
+      ],
+      "base": 1.8,
+      "top": 9,
+      "wall": "#dbc897",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          -53.1622665,
+          -70.9059544
+        ],
+        [
+          -53.1623436,
+          -70.9057521
+        ],
+        [
+          -53.1623284,
+          -70.9057361
+        ],
+        [
+          -53.1622513,
+          -70.9059384
+        ]
+      ],
+      "base": 0,
+      "top": 9,
+      "wall": "#dbc897",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          -53.1622563,
+          -70.906121
+        ],
+        [
+          -53.1623044,
+          -70.9059946
+        ],
+        [
+          -53.1622513,
+          -70.9059384
+        ],
+        [
+          -53.1622032,
+          -70.9060648
+        ]
+      ],
+      "base": 0,
+      "top": 7,
+      "wall": "#c9bba4",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          -53.162155,
+          -70.9061912
+        ],
+        [
+          -53.1623284,
+          -70.9057361
+        ],
+        [
+          -53.1621995,
+          -70.9055996
+        ],
+        [
+          -53.1620262,
+          -70.9060547
+        ]
+      ],
+      "base": 9,
+      "top": 13,
+      "wall": "#c9bba4",
+      "windows": "none",
+      "roof": "gable",
+      "roofHeight": 3.5,
+      "roofColor": "#434548"
+    }
+  ]
+}
