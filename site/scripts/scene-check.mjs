@@ -457,6 +457,7 @@ export async function sceneCheck({ pr = null, head, main, place }) {
       const now = versionAt(head, p), was = versionAt(main, p), moved = was && drawnFrom(base, p) !== drawnFrom(main, p);
       about.new = !was;
       if (!now) throw new Error("it has no scene.json at the head of this pull request");
+      if (about.new && now.place.kind === "city" && /^(node|way|relation)\/\d+$/.test(now.place.osm)) about.osm = now.place.osm;
       about.findings = await findingsIn({ head: now, main: was, base: moved ? versionAt(base, p) : null });
     } catch (e) { about.problem = plain(e?.message ?? e).trim() || "it can't be read"; }
   }
