@@ -100,10 +100,10 @@
   "counts": {
     "mapped": 7134,
     "drawn": 7134,
-    "recorded": 151,
-    "floors": 108,
+    "recorded": 150,
+    "floors": 109,
     "guessed": 6875,
-    "sections": 165,
+    "sections": 161,
     "bridges": 758,
     "trees": 9075,
     "mappedTrees": 469,
@@ -111,8 +111,76 @@
     "blocks": 24490
   },
   "relief": 154,
-  "built": "2026-12-30",
+  "built": "2026-12-31",
   "added": "2026-12-30",
+  "view": {
+    "at": [
+      20.5944,
+      -100.376
+    ],
+    "facing": 248,
+    "distance": 540,
+    "rise": 0.24,
+    "lookUp": 16
+  },
+  "walk": {
+    "at": [
+      20.59445,
+      -100.37555
+    ],
+    "facing": 232,
+    "rise": -0.14
+  },
+  "landmarks": [
+    {
+      "id": "w307091508",
+      "name": "Acueducto de Querétaro",
+      "wikidata": "Q5657059",
+      "names": {
+        "es": "Acueducto de Querétaro",
+        "de": "Queretaro-Aquädukt",
+        "tr": "Querétaro Su Kemeri"
+      }
+    },
+    {
+      "id": "w315814400",
+      "name": "Templo de Santa Rosa de Viterbo",
+      "wikidata": "Q56354202",
+      "names": {
+        "es": "Templo de Santa Rosa de Viterbo",
+        "pt": "Templo de Santa Rosa de Viterbo"
+      }
+    },
+    {
+      "id": "w304920474",
+      "name": "Teatro de la República",
+      "wikidata": "Q6139978",
+      "names": {
+        "es": "Teatro de la República"
+      }
+    },
+    {
+      "id": "w1497716071",
+      "name": "Templo de la Santa Cruz",
+      "wikidata": "Q5146830",
+      "names": {
+        "es": "Templo y exconvento de la Cruz",
+        "fr": "Collège Santa Cruz de Querétaro",
+        "hi": "सांता क्रूज़ दे केरेतारो महाविद्यालय"
+      }
+    },
+    {
+      "id": "r4147401",
+      "name": "Museo Regional de Querétaro",
+      "wikidata": "Q24511205",
+      "also": [
+        "r4147402"
+      ],
+      "names": {
+        "es": "Museo Regional de Querétaro"
+      }
+    }
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",
@@ -142,32 +210,7 @@
       "name": "QROSCAPE: Querétaro en 3D (qroscape.top)",
       "license": "MIT",
       "url": "https://github.com/isaaccapitanachi/queretaro-en-3d",
-      "used": "3D models of eight historic landmarks (Acueducto de Querétaro, Templo de Santa Rosa de Viterbo, Teatro de la República, Templo de la Santa Cruz, Museo Regional de Querétaro, Catedral de Querétaro, Palacio de Gobierno)"
+      "used": "3D models of seven historic landmarks (Acueducto de Querétaro, Templo de Santa Rosa de Viterbo, Teatro de la República, Templo de la Santa Cruz, Museo Regional de Querétaro, Catedral de Querétaro, Palacio de Gobierno)"
     }
-  ],
-  "view": {
-    "at": [
-      20.5944,
-      -100.376
-    ],
-    "facing": 248,
-    "distance": 540,
-    "rise": 0.24,
-    "lookUp": 16
-  },
-  "walk": {
-    "at": [
-      20.59445,
-      -100.37555
-    ],
-    "facing": 232,
-    "rise": -0.14
-  },
-  "landmarks": [
-    {"id":"w307091508","name":"Acueducto de Querétaro","wikidata":"Q5657059","names":{"es":"Acueducto de Querétaro","de":"Queretaro-Aquädukt","tr":"Querétaro Su Kemeri"}},
-    {"id":"w315814400","name":"Templo de Santa Rosa de Viterbo","wikidata":"Q56354202","names":{"es":"Templo de Santa Rosa de Viterbo","pt":"Templo de Santa Rosa de Viterbo"}},
-    {"id":"w304920474","name":"Teatro de la República","wikidata":"Q6139978","names":{"es":"Teatro de la República"}},
-    {"id":"w1497716071","name":"Templo de la Santa Cruz","wikidata":"Q5146830","names":{"es":"Templo y exconvento de la Cruz","fr":"Collège Santa Cruz de Querétaro","hi":"सांता क्रूज़ दे केरेतारो महाविद्यालय"}},
-    {"id":"r4147401","name":"Museo Regional de Querétaro","wikidata":"Q24511205","also":["r4147402"],"names":{"es":"Museo Regional de Querétaro"}}
   ]
 }

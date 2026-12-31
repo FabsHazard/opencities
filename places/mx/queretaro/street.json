@@ -1,4 +1,4 @@
-{"source":"OpenStreetMap contributors","license":"ODbL","read":"2026-12-30","timeZone":"America/Mexico_City","raised":{"w343343529":3,"w343809746":3,"w814077103":5},"buried":["w1431373833","w1431373834","w1545295127","w1545446041","w1545864620","w1545864625","w1551514528","w1587152402","w1587152404"],"shops":[
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2026-12-31","timeZone":"America/Mexico_City","raised":{"w343343529":3,"w343809746":3,"w814077103":5},"buried":["w1431373833","w1431373834","w1545295127","w1545446041","w1545864620","w1545864625","w1551514528","w1587152402","w1587152404"],"shops":[
 {"id":"n10019391769","name":"Sayer","kind":"paint","at":[20.60458,-100.39036]},
 {"id":"n10019391770","name":"La Americana","kind":"clothes","at":[20.60476,-100.3901],"address":"294 Avenida Corregidora","hours":"Mo-Sa 10:00-19:00; Su 10:00-14:00"},
 {"id":"n10019391771","name":"La Bajadita","kind":"convenience","at":[20.6048,-100.39004],"address":"396 Avenida Corregidora"},
