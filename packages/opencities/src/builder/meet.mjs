@@ -58,7 +58,8 @@ export function seamOf(own, others) {
   return {
     near: (x, y, most) => away(x, -y, FULL + most).size > 0,
     meet(hills, free = () => 1) {
-      const mine = { ...own, hills }, ground = others.map((o, k) => (o.zero !== undefined && !keeps(mine, o) ? { at: groundOf(o.hills), ...boxes[k], lat: o.center[0], up: o.zero - own.zero } : null));
+      // A map's ground goes on past its last street, and so far the other one follows it: where the line is the edge of a map, people see both grounds a little past it.
+      const mine = { ...own, hills }, ground = others.map((o, k) => (o.zero !== undefined && !keeps(mine, o) ? { at: groundOf(o.hills), ...boxes[k], lat: o.center[0], up: o.zero - own.zero, ends: Math.max(o.reach, o.hills?.half ?? Infinity) } : null));
       if (!lines.size || !ground.some(Boolean)) return null;
       /** The new height at a spot, from its own. */
       const moved = (x, z, h) => {
@@ -67,7 +68,7 @@ export function seamOf(own, others) {
         let to = 0, all = 0, most = 0;
         for (const [k, d] of found) {
           const o = ground[k - 1], t = Math.min(1, (FULL + FADE - d) / FADE), u = o && neighborX(x, o.x, lat, o.lat), v = o && z - o.z;
-          if (!o || Math.max(Math.abs(u), Math.abs(v)) > o.reach) continue;
+          if (!o || Math.max(Math.abs(u), Math.abs(v)) > o.ends) continue;
           // Where three maps meet, the closest line counts most.
           const w = t * t * (3 - 2 * t), by = w / (d + 1);
           to += by * (o.at(u, v) + o.up); all += by; most = Math.max(most, w);
