@@ -12,14 +12,23 @@ import { clean } from "../speed-result.mjs";
 const REPO = "william-wei-zhu/opencities", HOME = "/Library/OpenCitiesSpeed", IN = join(HOME, "in"), STATE = join(HOME, "state"), START = join(HOME, "start"), USER = "ocspeed";
 const TOOLS = join(process.env.HOME ?? "", "opencities/tools"), LOCK = join(TOOLS, "lock"), LARGEST = 1.5e9, LONGEST = 90 * 60;
 
-/** The bundle to time now, or null. `artifacts` are GitHub's, `pulls` the open pull requests and `done` the ids that were tried. */
-export function next(artifacts, pulls, done) {
+/**
+ * Whether a maintainer added the label after the newest push, so to the version that they read. `pushes` is the activity of the author's branch, newest first.
+ * Both times are GitHub's own. A commit's date is the author's, and an old version that comes back has an old run, so neither counts.
+ */
+export function labeledSince(head, events, pushes) {
+  const labels = events.filter((e) => e.event === "labeled" && e.label?.name === "speed-test").map((e) => Date.parse(e.created_at));
+  return pushes[0]?.after === head && Math.max(...labels) > Date.parse(pushes[0].timestamp);
+}
+
+/** The bundle to time now, or null. `artifacts` are GitHub's, `pulls` the open pull requests and `done` the ids that were tried. `read` says whether a maintainer read this version of a fork's. */
+export function next(artifacts, pulls, done, read) {
   for (const a of [...artifacts].sort((x, y) => y.id - x.id)) {
     if (a.expired || a.name !== "speed-test" || done.includes(a.id) || a.size_in_bytes > LARGEST) continue;
     const pull = pulls.find((p) => p.head.sha === a.workflow_run?.head_sha && p.base.ref === "main");
     if (!pull) continue;
-    // Somebody who can write here made the branch, or a maintainer read the change and added the label.
-    if (pull.head.repo?.full_name !== REPO && !pull.labels.some((l) => l.name === "speed-test")) continue;
+    // Somebody who can write here made the branch, or a maintainer read this version and added the label.
+    if (pull.head.repo?.full_name !== REPO && !(pull.head.repo && pull.labels.some((l) => l.name === "speed-test") && read(pull))) continue;
     return { id: a.id, pr: pull.number, head: pull.head.sha };
   }
   return null;
@@ -39,6 +48,14 @@ export function nextRound(artifacts, done, runOf, now = Date.now()) {
 }
 
 const gh = (path) => JSON.parse(execFileSync("gh", ["api", path], { encoding: "utf8", maxBuffer: 1 << 28, timeout: 60_000 }));
+/** Asks GitHub about a fork's pull request. Without an answer it isn't timed, and the next turn asks again. */
+function read({ number, head }) {
+  try {
+    const events = [];
+    for (let page = 1; page <= 20; page++) { const list = gh(`repos/${REPO}/issues/${number}/events?per_page=100&page=${page}`); events.push(...list); if (list.length < 100) break; }
+    return labeledSince(head.sha, events, gh(`repos/${head.repo.full_name}/activity?per_page=1&ref=${encodeURIComponent(`refs/heads/${head.ref}`)}`));
+  } catch { return false; }
+}
 const other = (what, options) => spawnSync("/usr/bin/sudo", ["-n", "-u", USER, START, what], { cwd: "/", ...options });
 
 /** The lines of a round, if they are about the version that we fetched. GitHub checks every line again, with `checked` in round.mjs. */
@@ -74,7 +91,7 @@ function turn() {
   const file = join(STATE, "done.json"), done = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : [];
   const packs = (name) => gh(`repos/${REPO}/actions/artifacts?name=${name}&per_page=50`).artifacts, tests = packs("speed-test"), pulls = [];
   if (tests.some((a) => !a.expired && !done.includes(a.id))) for (let page = 1; page <= 10; page++) { const list = gh(`repos/${REPO}/pulls?state=open&per_page=100&page=${page}`); pulls.push(...list); if (list.length < 100) break; }
-  const job = next(tests, pulls, done) ?? nextRound(packs("daily-round"), done, (id) => gh(`repos/${REPO}/actions/runs/${id}`));
+  const job = next(tests, pulls, done, read) ?? nextRound(packs("daily-round"), done, (id) => gh(`repos/${REPO}/actions/runs/${id}`));
   if (!job) return;
   if (!locked()) return console.log("Another test is running");
   try {
