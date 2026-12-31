@@ -4,20 +4,8 @@
   "region": "Bagmati Province",
   "country": "Nepal",
   "names": {
-    "ja": {
-      "name": "ラメチャープ",
-      "region": "バグマティ州"
-    },
-    "de": {
-      "name": "Ramechhap",
-      "region": "Provinz Bagmati"
-    },
-    "hi": {
-      "name": "रामेछाप जिल्ला",
-      "region": "बागमती प्रदेश"
-    },
     "ne": {
-      "name": "रामेछाप जिल्ला",
+      "name": "मन्थली",
       "region": "बागमती प्रदेश"
     }
   },
@@ -27,11 +15,11 @@
     86.06076
   ],
   "reach": 6000,
-  "population": 202646,
-  "populationSource": "https://www.openstreetmap.org/relation/4589417",
-  "qualifies": "Manthali has about 202,646 people.",
-  "osm": "relation/4589417",
-  "wikidata": "Q28611",
+  "population": 39695,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/ramechhap/2105__manthali/",
+  "qualifies": "Manthali Municipality has about 39,695 people.",
+  "osm": "relation/12393600",
+  "wikidata": "Q7129748",
   "style": "city",
   "maintainers": [
     "meravi"
