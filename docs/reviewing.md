@@ -36,6 +36,7 @@ The order matters: when two of them pull against each other, the higher one wins
 - [ ] A model with a real copyright doubt is a simple shape. See "Copyright and names" below
 - [ ] The credit matches the author of the pull request: their GitHub username is in `by`, and in `maintainers` for a new place
 - [ ] The site [never shows a country](../AGENTS.md#name-places-without-a-country): no name, code, flag or border, only the city and its state or province
+- [ ] A place that is [part of a city](../AGENTS.md#is-it-part-of-a-city) says so in `within`. On a borderline case, decide by the rule there. If it stays unclear, the place stands alone
 
 ### 2. It works and breaks nothing
 
