@@ -136,16 +136,6 @@
       "address": "Sidhartha Highway"
     },
     {
-      "id": "n4311731489",
-      "name": "Rock's Home",
-      "kind": "bookmaker",
-      "at": [
-        27.86711,
-        83.54981
-      ],
-      "address": "Mehaldhara -1, Tansen, Palpa"
-    },
-    {
       "id": "n4316566394",
       "name": "Hamro Pustak Pasal",
       "kind": "books",
