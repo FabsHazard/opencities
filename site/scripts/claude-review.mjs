@@ -4,6 +4,7 @@
 //   node site/scripts/claude-review.mjs 663 --card   asks Claude, prints its answer with the card for /dev/queue, and writes nothing on GitHub
 //   node site/scripts/claude-review.mjs 663          does it, and --new does it for all of those. Only the job in .github/workflows/claude-review.yml runs this
 // While the repository variable SECOND_READ is `on`, a stronger Claude then reads some site and map code again. See `secondRead`.
+// While NAMES_READ is `on`, two more also read the new names of a place's homes and shops. See names-read.mjs.
 // While RULES is `on`, both also get what always asks a person, and what was saved on /dev/queue as fine.
 // Claude gets no tools and nothing from a pull request ever runs here, so a trick in a pull request can at most change these answers.
 import { randomUUID } from "node:crypto";
@@ -13,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { mergersOf, UNSURE } from "./clearing.mjs";
 import { couldBe, headlineMark, headlineOf, nameOk } from "./headline.mjs";
 import { CHOICES, kindsOf, readRules } from "./kinds.mjs";
+import { holdsNames, homesFound, NAMES_SCHEMA, newNames, withHomes } from "./names-read.mjs";
 import { must, REPO, run } from "./pull-request.mjs";
 
 /** Which Claude reads which kind, and how hard it thinks. This decides the cost, so it is Haiku for all of them (William, December 27, 2026). Changes to the whole site also get a full review on William's Mac or by Andy. */
@@ -23,11 +25,15 @@ export const MODELS = {
 };
 /** Which Claude gives the second read. At $2 a million tokens in and $10 out (Sonnet 5.6, December 2026), one of about the largest size, 200,000 tokens in and 32,000 out, costs about $0.72, and smaller ones less. */
 export const SECOND = { model: "claude-sonnet-5-6", effort: "high" };
+/** Who reads the names. Haiku reads all of them and picks out the doubtful ones, and Sonnet reads only those: on three places both found the same homes, but Haiku picked three times as many lines (December 30, 2026). By our estimate a new place costs 1 or 2 cents, instead of 10 with Sonnet alone. A change without new names costs nothing. */
+export const NAMES = { all: { model: "claude-haiku-5-5", effort: "medium" }, doubtful: { model: "claude-sonnet-5-6", effort: "medium" } };
 const CONTEXT = "claude-review", MARK = "<!-- claude-review -->";
 export const SECOND_CONTEXT = "claude-second-read";
 const SECOND_MARK = "<!-- claude-second-read -->";
 /** About 200,000 tokens. What doesn't fit is named, and then a person has to look. */
 const MOST = 600_000;
+/** Letters of names in one question, about 70,000 tokens, for the same reason as `PART`. */
+const NAMES_PART = 150_000;
 /** One reading by the first Claude, about 85,000 tokens. Above 100,000 every token of a question costs five times as much (Haiku 5.5, December 2026), so a longer pull request is read in parts. */
 export const PART = 240_000;
 
@@ -55,6 +61,12 @@ export function secondRules(page, said = null) {
   const parts = partsOf(page);
   if (!parts["The second read"]) throw new Error(MISSING);
   return `${rulesFor("app", page)}\n\n## The second read\n\n${parts["The second read"]}${asksPart(parts, said ?? [])}`;
+}
+/** The names are read by a part of their own, and by nothing else. */
+export function namesRules(page) {
+  const { Names } = partsOf(page);
+  if (!Names) throw new Error(MISSING);
+  return Names;
 }
 const rulesPage = () => readFileSync(join(fileURLToPath(import.meta.url), "../../../.github/claude-review.md"), "utf8");
 /** Asks GitHub about the repository with its GraphQL, and gives the repository back. */
@@ -377,6 +389,38 @@ export async function askSecond(rules, text) {
   return answer;
 }
 
+/** Asks one Claude about some of the names, and gives back their ids. Only a finished answer counts. */
+async function askSome(who, rules, text) {
+  const { reply, said } = await question(who, NAMES_SCHEMA, rules, text, ".");
+  if (reply.stop_reason !== "end_turn") throw new Error(`Claude gave no usable answer: ${reply.stop_reason}`);
+  return JSON.parse(said).homes;
+}
+/** Asks about the names alone, a line for each: first about all of them, in parts, and then about those that seemed doubtful. */
+export async function askNames(rules, lines, ask = askSome) {
+  const written = (some) => theirs(some.map(({ line }) => line).join("\n")), parts = [];
+  for (const one of lines) {
+    if (!parts.length || parts.at(-1).room < one.line.length) parts.push({ room: NAMES_PART, lines: [] });
+    parts.at(-1).lines.push(one); parts.at(-1).room -= one.line.length + 3;
+  }
+  const picked = new Set((await Promise.all(parts.map((p) => ask(NAMES.all, rules, written(p.lines))))).flat()), doubtful = lines.filter(({ id }) => picked.has(id));
+  return doubtful.length ? ask(NAMES.doubtful, rules, written(doubtful)) : [];
+}
+/** What the new names of a place's homes and shops add to the review. Nothing unless the repository variable NAMES_READ is `on`. When they can't be read, that is a doubt too, so a person decides. */
+export async function namesRead(files, { all = true, now, main, ask = askNames, rules = () => namesRules(rulesPage()), on = process.env.NAMES_READ }) {
+  if (on !== "on" || !holdsNames(files)) return [];
+  const doubt = (problem) => [{ file: "facts.json and street.json", problem, change: "A person has to read the new names, as \"Keep private homes out\" in AGENTS.md says." }];
+  try {
+    if (!all) return doubt("GitHub doesn't list all files, so Claude didn't read the names.");
+    const { ids, lines, tooMany } = await newNames(files, { now, main });
+    if (tooMany) return doubt("There are too many new names for Claude to read.");
+    return ids.size ? homesFound(await ask(rules(), lines), ids) : [];
+  } catch (e) {
+    // Never the message of a JSON error, because it can quote the file, and so a name.
+    console.error(`The names couldn't be read: ${e instanceof SyntaxError ? "a file isn't valid JSON" : e.message}`);
+    return doubt("Claude couldn't read the new names.");
+  }
+}
+
 /** The files a pull request changes, compared with the newest main. GitHub's list of a pull request can be old: after a join with main it still had main's own changes in it, and Claude took them for the contributor's. The comparison names 300 files at most, so a larger pull request still gets that list. `all` says whether any are missing. */
 export async function filesOf(pull, api) {
   const { files } = await api(`compare/${encodeURIComponent(pull.base.ref)}...${pull.head.sha}`).catch(() => ({}));
@@ -425,7 +469,8 @@ async function github() {
   const token = process.env.GH_TOKEN || (await must("gh", ["auth", "token"])).trim(), read = (path, ...more) => readGitHub(path, { token, pages: more.includes("--paginate") });
   const reviewing = () => readGitHub("contents/docs/reviewing.md?ref=refs/heads/main", { raw: true, token });
   let said;
-  return { api, read, reviewing, blob: (sha) => readGitHub(`git/blobs/${sha}`, { raw: true, token }), said: () => (said ??= peopleSaid({ asks, reviewing })) };
+  const readMain = (path) => readGitHub(`contents/${path}?ref=refs/heads/main`, { raw: true, token });
+  return { api, read, readMain, reviewing, blob: (sha) => readGitHub(`git/blobs/${sha}`, { raw: true, token }), said: () => (said ??= peopleSaid({ asks, reviewing })) };
 }
 const statusOn = (api, sha, context, url) => (state, description) => api(`statuses/${sha}`, "-X", "POST", "-f", `state=${state}`, "-f", `context=${context}`, "-f", `description=${description.slice(0, 140)}`, "-f", `target_url=${url}`);
 const statusesOf = async (api, sha, context) => (await api(`commits/${sha}/statuses?per_page=100`)).filter((s) => s.context === context);
@@ -488,7 +533,7 @@ export async function secondRead(number, { api, read, blob, reviewing, said, ask
 async function main(number, look, dry = false, tools, again = true) {
   if (!/^[1-9]\d{0,6}$/.test(number ?? "")) throw new Error(`${dry ? "A card is printed for one pull request only. " : ""}Say which pull request, such as 663`);
   tools ??= await github();
-  const { api, read, blob, said } = tools;
+  const { api, read, readMain, blob, said } = tools;
   const pull = await read(`pulls/${number}`), sha = pull.head.sha;
   if (pull.state !== "open" || pull.draft) return console.log(`#${number} is ${pull.draft ? "a draft" : pull.state}, so there is nothing to review`);
   const id = randomUUID(), status = statusOn(api, sha, CONTEXT, reviewUrl(number, id));
@@ -500,8 +545,12 @@ async function main(number, look, dry = false, tools, again = true) {
   const listed = await filesOf(pull, read), { files } = listed, { text, unread } = await textFor(pull, listed, blob);
   const kind = kindOf(pathsOf(files)), card = dry || process.env.DECISION_CARDS === "on", rules = rulesFor(kind, rulesPage(), card, await said());
   if (look) return console.log(JSON.stringify({ number: pull.number, kind, model: MODELS[kind].model, files: files.length, characters: rules.length + text.length, parts: inParts(text).length, unread }));
+  const onMain = (path) => readMain(path).catch((e) => { if (/ answered 404 /.test(e.message)) return null; throw e; });
   let answer;
-  try { answer = together(await Promise.all(inParts(text).map((part) => askClaude(kind, rules, part, card)))); } catch (e) {
+  try {
+    const [reviewed, homes] = await Promise.all([Promise.all(inParts(text).map((part) => askClaude(kind, rules, part, card))).then(together), namesRead(files, { all: listed.all, now: (f) => blob(f.sha), main: onMain })]);
+    answer = withHomes(reviewed, homes);
+  } catch (e) {
     if (!dry) await say("error", "Claude couldn't review it, so a person decides");
     throw e;
   }

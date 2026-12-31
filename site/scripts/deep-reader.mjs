@@ -33,7 +33,7 @@ export function groupOf(paths) {
 /** What a person decides whatever a reader says: rights, keys, privacy, licenses, costs and the scripts that merge. */
 const PERSON = [
   [/^\.github\//, "workflows"], [/(^|\/)package(-lock)?\.json$/, "dependencies"], [/^(LICENSE|SECURITY\.md|ATTRIBUTION\.md)$|(^|\/)SOURCES\.md$/, "licenses and credits"],
-  [/^site\/scripts\/(auto-merge|by-rule|clearing|claude-review|decided|deep-reader(-test)?|finish|kinds|place-lane|pull-request|sandbox|take-back|train)\.mjs$/, "what merges"],
+  [/^site\/scripts\/(auto-merge|by-rule|clearing|claude-review|decided|deep-reader(-test)?|finish|kinds|place-words|pull-request|sandbox|take-back|train)\.mjs$/, "what merges"],
   [/^live\/|^site\/src\/(lib\/(analytics|decide|live|mcp-count|sign-in)|app\/api\/)/, "privacy and sign-in"],
 ];
 export const personFor = (paths) => PERSON.filter(([r]) => paths.some((f) => r.test(f))).map(([, why]) => why);
