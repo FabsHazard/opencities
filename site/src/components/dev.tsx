@@ -1,12 +1,13 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Header } from "@/components/header";
 import { T, useText } from "@/components/text";
 import { addressIn, DEV, localeOf, type Language } from "@/lib/language";
 import type { DevPage } from "@/lib/meta";
 import type { Result } from "@/lib/queue";
 
-// The row that leads from one project page to the next, and what /dev, /dev/queue and /dev/metrics share. The pages read GitHub on the server and hand over plain data, so nothing here asks GitHub.
+// The row that leads from one project page to the next, and what /dev, /dev/approvals-queue and /dev/metrics share. The pages read GitHub on the server and hand over plain data, so nothing here asks GitHub.
 
 export const LINK = "font-medium text-link underline";
 const CARD = "grid gap-3 rounded-xl border border-line bg-surface p-5";
@@ -22,7 +23,7 @@ export function ago(language: Language, from: string, at: string) {
 const when = (language: Language, at: string) => new Intl.DateTimeFormat(localeOf(language), { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(at)) + " UTC";
 export const user = (login: string) => <a className={LINK} href={`https://github.com/${login}`} target="_blank" rel="noopener noreferrer">{login}</a>;
 
-/** Every project page, by the last part of its path. The links are ordinary ones, because /dev/queue has its own rule for pictures, and a browser keeps the rule of the page it loaded. */
+/** Every project page, by the last part of its path. The links are ordinary ones, because /dev/approvals-queue has its own rule for pictures, and a browser keeps the rule of the page it loaded. */
 const ALL = DEV.map((path) => ({ path: `/${path}`, page: (path === "dev" ? "all" : path.slice(4)) as DevPage }));
 /** The site's header, with a row that leads to every project page. */
 export function DevHeader({ page }: { page: DevPage }) {
@@ -36,7 +37,7 @@ export function DevHeader({ page }: { page: DevPage }) {
   }, [language]);
   return (
     <>
-      <Header github={false} />
+      <Header github={false} account />
       <nav ref={row} aria-label={t("dev.all")} className="flex overflow-x-auto border-b border-line bg-page px-2 text-base whitespace-nowrap sm:px-3">
         {ALL.map((d) => <a key={d.page} href={addressIn(language, d.path)} aria-current={d.page === page ? "page" : undefined} className="-mb-px flex min-h-11 items-center border-b-2 border-transparent px-2 text-muted hover:text-ink sm:px-3 aria-[current=page]:border-ink aria-[current=page]:font-medium aria-[current=page]:text-ink">{t(`dev.${d.page}`)}</a>)}
       </nav>
@@ -50,6 +51,16 @@ export function DevPages() {
 }
 
 export function Down({ k }: { k: "dev.down" | "dev.token" }) { return <p className="rounded-xl border border-line bg-surface p-5"><T k={k} /></p>; }
+/** GitHub took too long for this page. /api/queue may wait longer and keeps what it finds for the page, so it is asked once by itself, and again whenever somebody presses the button. */
+export function Later() {
+  const { t } = useText(), router = useRouter(), [busy, setBusy] = useState(true);
+  const again = useCallback(async () => { setBusy(true); try { if ((await fetch("/api/queue", { cache: "no-store" })).ok) router.refresh(); } catch {} setBusy(false); }, [router]);
+  useEffect(() => { void again(); }, [again]);
+  return <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-5"><p><T k="dev.down" /></p><button type="button" disabled={busy} onClick={again} className="min-h-11 rounded-lg border border-line px-4 text-base font-medium disabled:text-muted">{t(busy ? "walk.loading" : "dev.toast.again")}</button></div>;
+}
+
+/** While the server asks GitHub. */
+export function Asking() { return <p role="status" className="rounded-xl border border-line bg-surface p-5 text-muted"><T k="walk.loading" /></p>; }
 
 /** When GitHub was asked. */
 export function Read({ at }: { at: string }) { const { t, language } = useText(); return <p className="text-base text-muted">{t("dev.read", { when: `\u2068${when(language, at)}\u2069` })}</p>; }

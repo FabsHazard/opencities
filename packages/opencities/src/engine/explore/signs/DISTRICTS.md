@@ -28,6 +28,34 @@ Dubai's [area colours](https://www.wam.ae/en/article/c2mg2z8-urban-planning-comm
 vary. Limit the library's red Zaa'beel 1 plate to the mapped Al Majlis Street
 and Street 49 crossing; other corners keep plain signs.
 
+## Parks and historic districts
+
+Checked **2026-12-30**. The drawings are in `historic.js`, from
+[SheetMetalSigns 52e112a](https://github.com/andyszy/sheetmetalsigns/blob/52e112a/src/districts.ts)
+under the same MIT license. Their sizes and exact colors are estimates, and so
+are the areas, which say where a design is used and not where each sign stands.
+
+| Area | Streets and limits | Evidence |
+| --- | --- | --- |
+| The Presidio, San Francisco | Every street more than about 22 m inside [its boundary](https://www.openstreetmap.org/relation/8346137), so Lyon Street and the city's other streets keep theirs. | [Presidio Trust sign standards, May 2026](https://wp.presidio.gov/wp-content/uploads/2026/08/Presidio-Sign-Standards-and-Guidelines-Accessible-Ver-2.pdf#page=28), sign ST01: black on white. Brown is for directions and parking. The Main Post's black signs are being phased out. |
+| Olmsted boulevards, Seattle | Lake Washington Boulevard and Bigelow Avenue North. Cross streets stay green. | [SDOT](https://sdotblog.seattle.gov/2009/11/02/a-new-color-for-olmsted-boulevard-signs/) names these two and Ravenna Boulevard, which is off the map. It says that only many of the others have brown signs, so they are left out. |
+| Lower Manhattan, New York | South of Fulton Street and east of West Street, without the South Street Seaport Historic District, which stays brown. Broadway has a second line, Canyon of Heroes. | [Wall Street](https://commons.wikimedia.org/wiki/File:Wall_Street_Sign_(1-9).jpg), [the Downtown Alliance](https://downtownny.com/news/adny-30-streetscape/) and [Forgotten New York](https://forgotten-ny.com/2011/10/the-best-signs/). No address numbers, and none of the landmark photographs. |
+| Alphabet District, Portland | Lovejoy and Marshall Streets, 17th and 24th Avenues, north of Burnside Street. | [Bounds](https://en.wikipedia.org/wiki/National_Register_of_Historic_Places_listings_in_Northwest_Portland,_Oregon) |
+| Irvington, Portland | Fremont Street to Broadway, 7th to 27th Avenues. | [Bounds](https://irvingtonpdx.com/boundaries) |
+| East Portland, Portland | Martin Luther King Jr. Boulevard to 7th Avenue, Ankeny to Main Streets. | [Bounds](https://en.wikipedia.org/wiki/National_Register_of_Historic_Places_listings_in_Southeast_Portland,_Oregon) |
+| Skidmore-Old Town, Portland | Everett to Oak Streets, 3rd Avenue to the river. The one photograph is toned, so its black is a guess from Yamhill's. | [Bounds](https://en.wikipedia.org/wiki/National_Register_of_Historic_Places_listings_in_Northwest_Portland,_Oregon) |
+| Yamhill, Portland | Taylor to Morrison Streets, 2nd Avenue to the river. | [Bounds](https://en.wikipedia.org/wiki/Portland_Yamhill_Historic_District) |
+| Mississippi, Multnomah Village and Sullivan's Gulch, Portland | Mississippi Avenue from Fremont to Skidmore Streets; the shops around Capitol Highway at 30th to 36th Avenues; Weidler Street to the freeway from 15th to 28th Avenues. We found no published limits for these signs, so the areas are estimates around the photographed ones. | Photographs below |
+| Chinatown, Portland | Only 4th Avenue, 西北第四街, from Burnside to Glisan Streets. | [NW Fourth Avenue](https://commons.wikimedia.org/wiki/File:Chinatown_NW_4th_Av.JPG) |
+
+Portland's designs are from [photographs on Wikimedia Commons](https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=Portland+Oregon+historic+district+street+sign).
+Their ornaments are simplified, and no block numbers are inferred. New York's
+other historic districts keep the brown signs in `plate-styles.ts`.
+
+Left out, because no source shows a street sign of their own: Fort Mason,
+Yosemite and Grand Canyon. Brookline's cast aluminum signs of 1937 are left out
+because [only a few survive](https://highstreethill.org/?p=1393).
+
 ## City plates
 
 ### December 29 drawings
@@ -46,9 +74,8 @@ Its notice is kept unchanged in [LICENSE](LICENSE).
 - **Calgary and Montréal:** `northAmerica.ts` and `americas.ts`, with the
   street references below. Calgary's quadrant joins the uppercase line;
   Montréal separates the type and direction from the name.
-- **Santiago:** drawing only (`americas.ts`). The [library](https://github.com/andyszy/sheetmetalsigns/blob/09b7ddd/README.md)
-  cites a photo from Ñuñoa and says other communes differ. The map mainly
-  covers central Santiago and Providencia, so it uses plain signs.
+- **Santiago:** the Ñuñoa example (`americas.ts`) is drawing only. The map
+  keeps plain signs except at the two Centro crossings below.
 - **Helsinki:** `europe.ts`, modern centred plate with `name:sv` when available.
 - **Kuala Lumpur:** `cityPlates.ts`, rounded blue panel. Only a single valid
   Latin `old_name` on the mapped way gets a separate white panel. No postcode,
@@ -67,6 +94,20 @@ Its notice is kept unchanged in [LICENSE](LICENSE).
   no artwork, emblem, font file or photograph from them is included or traced.
 - **Drawings only:** Buenos Aires (`americas.ts`), Istanbul (`turkiye.ts`)
   and Bengaluru (`indianMetros.ts`). No new places or city emblems.
+
+### Reader corrections
+
+Checked **2026-12-31** against [SheetMetalSigns a417e9d and its references](https://github.com/andyszy/sheetmetalsigns/blob/a417e9d3f06838e6413065e252e8978a198160bf/README.md#L127-L141).
+The drawings retain the [MIT notice](LICENSE). No photographs are bundled.
+
+- **Santiago Centro:** both blades on Huérfanos at [Ahumada](https://media.biobiochile.cl/wp-content/uploads/2023/08/polemica-cambio-calles-santiago.jpg)
+  and [Miraflores](https://http2.mlstatic.com/D_Q_NP_809807-MLC116679465022_092026-F-estacionamiento-en-miraflores-rebajado.webp).
+  Use the mapped names and allow roughly 10 m for corner adjustments. Neither
+  the photographed number ranges nor the advertising panel are added to the map.
+- **El Golf:** the example at Isidora Goyenechea 3621 does not establish
+  which crossing to use. Like Temuco, Talca and Kielce it is a drawing only.
+- **Istanbul and İzmir:** TN is an identifier, not a house number. Only draw
+  supplied numbers, neighbourhoods, districts and directions.
 
 ### Earlier references
 
