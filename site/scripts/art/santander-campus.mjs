@@ -604,69 +604,6 @@ const draw = {
     orientedBox(GLASS, -84.0, -24.5, (38 * PI) / 180, 10.5, 4.4, 15.0, 22.8, { roof: CONC });
   },
 
-  // 7. Escenario Santander (Parque de Las Llamas, w786247177)
-  // Verified from File:Escenario Santander, en el Parque de la Vaguada de Las Llamas...jpg &
-  // File:20261108 Escenario Santander, Cantabria, Spain.jpg:
-  // Clean contemporary 2010 architectural massing: ribbed pale-gray concrete wedge podium & green grass
-  // earth-berm ramp rising from Las Llamas park, crowned by the floating translucent turquoise/sea-green
-  // vertical-ribbed U-glass auditorium cube with gentle faceted kink.
-  escenario_santander() {
-    const CONC = "concrete #c7c9ca";
-    const CONC_DARK = "concrete #8c9194";
-    const DARK = "metal #34393e";
-    const GRASS = "paint #4f7b3e";
-    const GLASS_GREEN = "glass #5ea99e";
-    const MULLION = "metal #9bb6b1";
-    const ROOF = "concrete #d6d9da";
-
-    // Clean outer hull of Escenario Santander podium (avoiding OSM duplicate-vertex patio bridge!)
-    const hull = [
-      [-39.5, 42.5], [-27.5, 13.0], [-23.0, 2.5], [-12.5, 6.5],
-      [12.5, 6.5], [0.0, 53.0], [-10.0, 48.5], [-17.5, 46.0], [-37.5, 43.0],
-    ];
-    const yBot = -3.0;
-    const yPod = 7.4; // comfortably clears +6.23m center mound so zero terrain pokes through!
-
-    // Lower ribbed light-gray concrete podium (west/south main terrace) + green sloped earth-berm wedge ramp on the east park side!
-    const podHull = [
-      [-39.5, 42.5], [-27.5, 13.0], [-23.0, 2.5], [-12.5, 6.5],
-      [6.5, 6.5], [-4.5, 51.0], [-10.0, 48.5], [-17.5, 46.0], [-37.5, 43.0],
-    ];
-    prism(CONC, podHull, yBot, yPod, { roof: CONC });
-    prism(CONC, MAP.escenario_santander.parts[1].pts, yBot, 5.2, { roof: CONC });
-    // Horizontal concrete acoustic ribs along podium wall
-    for (let yr = 2.6; yr < yPod - 0.5; yr += 0.95) walls(CONC_DARK, podHull, yr, yr + 0.25, { offset: 0.08 });
-
-    // Clean non-overlapping sloped green grass earth-berm wedge descending east from podium parapet toward Parque de Las Llamas (escenario_1.jpg!)
-    const gHighA = [6.5, 6.5], gHighB = [-4.5, 51.0];
-    const gLowA = [12.5, 6.5], gLowB = [0.0, 53.0];
-    // Concrete base under green ramp so it never floats on the slope
-    prism(CONC, [gHighA, gLowA, gLowB, gHighB], yBot, 2.2, { roof: GRASS });
-    // Sloped grass berm roof & end concrete triangles
-    s.quad(GRASS, at(...gLowA, 2.2), at(...gLowB, 2.2), at(...gHighB, yPod), at(...gHighA, yPod));
-    s.tri(CONC, at(...gHighA, 2.2), at(...gLowA, 2.2), at(...gHighA, yPod));
-    s.tri(CONC, at(...gLowB, 2.2), at(...gHighB, 2.2), at(...gHighB, yPod));
-
-    const ang = (105.0 * PI) / 180;
-    const ca = cos(ang), sa = sin(ang);
-    // Recessed dark auditorium entrance doorway on the southeast concrete podium wall
-    orientedBox(DARK, -6.5, 14.5, ang, 7.2, 4.0, 1.2, 6.4);
-
-    // Signature floating translucent sea-green/turquoise vertical-ribbed U-glass auditorium cube!
-    // Positioned cleanly over the southwest podium half facing Av. de la Constitución (escenario_1 & 2)
-    const cx = -17.5, cy = 24.5;
-    const cPt = (u, v) => [cx + u * ca - v * sa, cy + u * sa + v * ca];
-    // Gentle faceted kink along the long front facade (visible in escenario_2.jpg!)
-    const cubePoly = [
-      cPt(-13.8, -8.2), cPt(0.0, -7.2), cPt(13.8, -8.2),
-      cPt(13.8, 8.2), cPt(0.0, 8.8), cPt(-13.8, 8.2),
-    ];
-    prism(GLASS_GREEN, cubePoly, yPod, yPod + 9.2, { roof: ROOF });
-    // Crisp slim roof coping & vertical translucent U-glass channel mullions
-    walls(MULLION, cubePoly, yPod + 8.9, yPod + 9.35, { offset: 0.08 });
-    walls(DARK, cubePoly, yPod, yPod + 0.45, { offset: 0.08 });
-    addVerticalFins(MULLION, cubePoly, yPod + 0.45, yPod + 8.9, { spacing: 1.85, depth: 0.16, thick: 0.09, minEdge: 6.0 });
-  },
 
   // 8. Colegio Salesianos e Iglesia de María Auxiliadora (General Dávila, r10831809)
   // Verified from File:Iglesia de los Salesianos. Santander. Cantabria. Spain. Europe. - panoramio.jpg:
