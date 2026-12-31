@@ -1,5 +1,6 @@
 name: Realism
 # Once a day: pictures of the landmarks that /dev/metrics scores, and new scores for those whose picture changed. Everything runs the code on main.
+# The daily start does nothing until the repository variable REALISM is `on`. Start it by hand with `dry` first, check that run, and then set the variable.
 # The pictures job has no secret and no right to write, the scores job has only the key, and the last job only writes two files on the branch `measurements`.
 on:
   schedule:
@@ -9,11 +10,12 @@ on:
       dry:
         description: Only take the pictures and count what Claude would read. Costs nothing
         type: boolean
+        default: true
 permissions: {}
 concurrency: realism
 jobs:
   plan:
-    if: github.repository == 'william-wei-zhu/opencities' && github.ref == 'refs/heads/main'
+    if: github.repository == 'william-wei-zhu/opencities' && github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.REALISM == 'on')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: { contents: read }
