@@ -39,60 +39,12 @@
     "name": "Tihuni Community Building",
     "use": "community_centre"
   },
-  "w482912992": {
-    "name": "Jagu Chaudhary"
-  },
-  "w482912993": {
-    "name": "Bishram Chaudhary"
-  },
   "w483462994": {
     "name": "Rimal Medical Hall",
     "use": "pharmacy"
   },
   "w488325501": {
     "name": "Radio Namaste"
-  },
-  "w489961074": {
-    "name": "Tejram Dagaura Tharu"
-  },
-  "w489961076": {
-    "name": "Saraphari Tharu"
-  },
-  "w489961078": {
-    "name": "Bal Krishna Chaudhary"
-  },
-  "w489961735": {
-    "name": "Madhav Chaudhary"
-  },
-  "w489961736": {
-    "name": "Khemraj Chaudhary"
-  },
-  "w489961738": {
-    "name": "Laljeet Chaudhary"
-  },
-  "w489961739": {
-    "name": "Sarban Kumar Chaudhary"
-  },
-  "w489961740": {
-    "name": "Rajkumar Chaudhary"
-  },
-  "w490196789": {
-    "name": "Dhani Ram Chaudhary"
-  },
-  "w490197288": {
-    "name": "Baliram Chaudhary"
-  },
-  "w490198546": {
-    "name": "Jagu Ram Chaudhary"
-  },
-  "w490198547": {
-    "name": "Kun Bihari Tharu"
-  },
-  "w490198548": {
-    "name": "Samir Chaudhary"
-  },
-  "w490198549": {
-    "name": "Bhim Bahadur Chaudhary"
   },
   "w491009266": {
     "name": "Mani Dharma Traders"
@@ -123,90 +75,6 @@
   "w492919948": {
     "name": "Devkota Literature Books House"
   },
-  "w492922747": {
-    "name": "Govinda Upadhyaya"
-  },
-  "w492925805": {
-    "name": "Rajendra Shah"
-  },
-  "w493581786": {
-    "name": "Junge Bahadur Kasara"
-  },
-  "w493581788": {
-    "name": "Nanda Kasara"
-  },
-  "w493581792": {
-    "name": "Chandra Bahadur Tamatta"
-  },
-  "w493581793": {
-    "name": "Pabitra Kasara"
-  },
-  "w493581797": {
-    "name": "Nagache Tamatta"
-  },
-  "w493582996": {
-    "name": "Suwa Tamatta"
-  },
-  "w493582997": {
-    "name": "Jagi Pariwar"
-  },
-  "w493582998": {
-    "name": "Jogi Sunar"
-  },
-  "w493582999": {
-    "name": "Khusiram Chaudhary"
-  },
-  "w493585152": {
-    "name": "Bikege Tamatta"
-  },
-  "w493590700": {
-    "name": "Indra Bahadur Tharu"
-  },
-  "w493642390": {
-    "name": "Janaki Chaudhary"
-  },
-  "w493642391": {
-    "name": "Bhakari Tharu"
-  },
-  "w493642393": {
-    "name": "Sudhram Chaudhary"
-  },
-  "w493642394": {
-    "name": "Buddiram Chaudhary"
-  },
-  "w493642395": {
-    "name": "Pashuram Chaudhary"
-  },
-  "w493642396": {
-    "name": "Khushiram Chaudhary"
-  },
-  "w493642399": {
-    "name": "Makku Tharu"
-  },
-  "w493642400": {
-    "name": "Madhu Tharu"
-  },
-  "w493651901": {
-    "name": "Gang Chaudhary"
-  },
-  "w493651906": {
-    "name": "Sitaram Chaudhary"
-  },
-  "w494129946": {
-    "name": "Sher Bahadur Singh"
-  },
-  "w494129948": {
-    "name": "Laxman Chaudhary"
-  },
-  "w494129950": {
-    "name": "Khusiram Chaudhary"
-  },
-  "w494129952": {
-    "name": "Nanda Bahadur Singh"
-  },
-  "w494131928": {
-    "name": "Bhagiram Chaudhary"
-  },
   "w494961325": {
     "name": "Kali Sunar"
   },
@@ -229,71 +97,8 @@
   "w509711534": {
     "name": "Jete Pariwar"
   },
-  "w509711536": {
-    "name": "Tallu Chaudhary"
-  },
-  "w509711538": {
-    "name": "Laikram Chaudhary"
-  },
-  "w509849836": {
-    "name": "Sitaram Chaudhary"
-  },
   "w509853640": {
     "name": "Jugari Tharuni"
-  },
-  "w509853641": {
-    "name": "Laxman Chaudhary"
-  },
-  "w510079948": {
-    "name": "Chnu Chaudhary"
-  },
-  "w510079949": {
-    "name": "Ruplal Dagaura Tharu"
-  },
-  "w510079950": {
-    "name": "Baburam Chaudhary"
-  },
-  "w510079951": {
-    "name": "Bairagi Chaudhary"
-  },
-  "w510079953": {
-    "name": "Gohani Chaudhary"
-  },
-  "w510079954": {
-    "name": "Sushil Chaudhary"
-  },
-  "w510079955": {
-    "name": "Thagguram Chaudhary"
-  },
-  "w510079956": {
-    "name": "Khusiram Chaudhary"
-  },
-  "w510079957": {
-    "name": "Pashuram Chaudhary"
-  },
-  "w510079958": {
-    "name": "Harilal Chaudhary"
-  },
-  "w510079959": {
-    "name": "Mangal Chaudhary"
-  },
-  "w510079960": {
-    "name": "Sunil Chaudhary"
-  },
-  "w510079961": {
-    "name": "Thaggu Tharu"
-  },
-  "w510079962": {
-    "name": "Radhekisan Chaudhary"
-  },
-  "w510079963": {
-    "name": "Guru Prasad Dangaura Tharu"
-  },
-  "w510081893": {
-    "name": "Bachchulal Chaudhary"
-  },
-  "w510081894": {
-    "name": "Kaliram Chaudhary"
   },
   "w510081896": {
     "name": "Phidiya Tharuni"
@@ -301,20 +106,8 @@
   "w510081897": {
     "name": "Nandakala Kami"
   },
-  "w510081901": {
-    "name": "Junga Bahadur Dangaura Tharu"
-  },
   "w510081902": {
     "name": "Dhaisi B.K"
-  },
-  "w510081903": {
-    "name": "Bhardhari Chaudhary"
-  },
-  "w510081904": {
-    "name": "Dongliram Tharu"
-  },
-  "w510081905": {
-    "name": "Anita Chaudhary"
   },
   "w510084504": {
     "name": "Khadka Bahadur Shahi"
@@ -322,35 +115,11 @@
   "w510084505": {
     "name": "Ali Budha"
   },
-  "w510084506": {
-    "name": "Tularam Chaudhary"
-  },
-  "w510084507": {
-    "name": "Nandaram Acharya"
-  },
   "w510084508": {
     "name": "Gulab Devi Chaudhary"
   },
-  "w510084509": {
-    "name": "Kokila Pokharel"
-  },
-  "w510084511": {
-    "name": "Thekadar Chaudhary"
-  },
-  "w510084512": {
-    "name": "Sophilal Chaudhary"
-  },
-  "w510085393": {
-    "name": "Dhan Bahadur Tharu"
-  },
-  "w510085394": {
-    "name": "Deshraj Chaudhary"
-  },
   "w510085397": {
     "name": "Kukuri Devi Tharuni"
-  },
-  "w510085398": {
-    "name": "Phulbanch Chaudhary"
   },
   "w510099192": {
     "name": "Suresh Tamatta"
@@ -365,15 +134,6 @@
   "w534530406": {
     "name": "Sakshyam Carpet Shop"
   },
-  "w765677056": {
-    "name": "Balkrishna Chaudhary"
-  },
-  "w765677057": {
-    "name": "Thartha Raj Chaudhary"
-  },
-  "w765677058": {
-    "name": "Thakur Prashad Chaudhary"
-  },
   "w765677059": {
     "name": "Nabraj Shahi"
   },
@@ -383,30 +143,6 @@
   "w766608773": {
     "name": "Padam B.K"
   },
-  "w766608774": {
-    "name": "Dipak Chaudhary"
-  },
-  "w766608776": {
-    "name": "Ajaya Chaudhary"
-  },
-  "w766608781": {
-    "name": "Kuku Lal Chaudhary"
-  },
-  "w766608782": {
-    "name": "Man Bahadur Chaudhary"
-  },
-  "w766608783": {
-    "name": "Jagu Chaudhary"
-  },
-  "w766608785": {
-    "name": "Ful Ram Chaudhary"
-  },
-  "w766608786": {
-    "name": "Janga Bahadur Chaudhary"
-  },
-  "w766608787": {
-    "name": "Bisram Chaudhary"
-  },
   "w767432365": {
     "name": "Sher Bahadur B.K"
   },
@@ -415,9 +151,6 @@
   },
   "w767432367": {
     "name": "Mane Tamatta"
-  },
-  "w767432368": {
-    "name": "Janak Chaudhary"
   },
   "w767450100": {
     "name": "Usha Sunar"
@@ -431,9 +164,6 @@
   "w767450103": {
     "name": "Gagan Tamatta"
   },
-  "w767450104": {
-    "name": "Hariram Dangaura Tharu"
-  },
   "w767450105": {
     "name": "Mithu Tamatta"
   },
@@ -443,27 +173,6 @@
   "w767450107": {
     "name": "Magani Tamatta"
   },
-  "w767774561": {
-    "name": "Mahadev Chaudhary"
-  },
-  "w767774562": {
-    "name": "Binod Chaudhary"
-  },
-  "w767774563": {
-    "name": "Bhiku Dangaura Tharu"
-  },
-  "w769206509": {
-    "name": "Antaram Chaudhary"
-  },
-  "w769206510": {
-    "name": "Balmi Chaudhary"
-  },
-  "w769206511": {
-    "name": "Krishna Chaudhary"
-  },
-  "w769206512": {
-    "name": "Rugmani Chaudhary"
-  },
   "w769876118": {
     "name": "Manshik Rawal"
   },
@@ -472,30 +181,6 @@
   },
   "w769876120": {
     "name": "Bhumika Shahi"
-  },
-  "w769876122": {
-    "name": "Khushiram Tharu"
-  },
-  "w769876123": {
-    "name": "Pashuram Tharu"
-  },
-  "w769876124": {
-    "name": "Chunnolal Chaudhary"
-  },
-  "w769876125": {
-    "name": "Chunnu Tharu"
-  },
-  "w769876126": {
-    "name": "Jageshwara Tharu"
-  },
-  "w769876127": {
-    "name": "Jeeban Chaudhary"
-  },
-  "w769876128": {
-    "name": "Cheteswar Chaudhary"
-  },
-  "w769876129": {
-    "name": "Radhi Chaudhary"
   },
   "w769902422": {
     "name": "Dharnew Pariwar"
@@ -509,17 +194,8 @@
   "w769902426": {
     "name": "Man Bahadur Budha"
   },
-  "w772057487": {
-    "name": "Bimala Chaudhary"
-  },
   "w772057488": {
     "name": "Bhim BahadurChaudhary"
-  },
-  "w772057489": {
-    "name": "Bikram Chaudhary"
-  },
-  "w772082746": {
-    "name": "Sanmiu Chaudhary"
   },
   "w834893631": {
     "name": "Galaxy Hotel",
@@ -725,8 +401,5 @@
   "w1120952824": {
     "name": "Vargues Hostel",
     "use": "hostel"
-  },
-  "w1276730286": {
-    "name": "mokshya bhandari house"
   }
 }
