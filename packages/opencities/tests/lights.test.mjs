@@ -3,8 +3,10 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as THREE from "three";
 import { solidsOf } from "../src/engine/pick.ts";
-import { checkLights } from "../src/check.mjs";
+import { checkLights, storeyOf } from "../src/check.mjs";
+import { onBlade } from "../../../site/scripts/art/signs.mjs";
 import { FACES, facesShader } from "../src/engine/faces.ts";
+import { cellsOf, hung, sheetOf, stacked } from "../src/engine/boards.ts";
 import { draped, neon } from "../src/engine/neon.ts";
 import { player } from "../src/engine/player.ts";
 import { SHOWS, showsShader } from "../src/engine/shows.ts";
@@ -77,14 +79,36 @@ test("marquees, balloons, water and glitter are checked, and stay up by day", ()
 });
 
 test("a covered street has its screen and floor, and the check knows every show", () => {
-  const at = (x, y, up) => [36.13 + y / 111320, -115.163 + x / 89914, up], screen = { points: [...[0, 40, 80].map((x) => at(x, 10, 20)), ...[0, 40, 80].map((x) => at(x, -10, 20))], cols: 3, wide: 80, high: 20, shows: [...SHOWS] };
+  const at = (x, y, up) => [36.13 + y / 111320, -115.163 + x / 89914, up], screen = { points: [...[0, 40, 80].map((x) => at(x, 10, 20)), ...[0, 40, 80].map((x) => at(x, -10, 20))], cols: 3, wide: 80, high: 20, shows: SHOWS.slice(0, 12) };
   const mall = { from: at(0, 0).slice(0, 2), to: at(80, 0).slice(0, 2), half: 10, high: 20, panel: 0, left: ["#ff0000"], right: ["#00ff00"] }, street = { ...lights, panels: [screen], mall, strings: [{ line: [at(0, 5, 4), at(80, 5, 4)], step: 0.5, size: 0.15, colors: ["#ffd98a"] }] };
   assert.deepEqual(checkLights(street, about), []);
+  assert.deepEqual(checkLights({ ...street, panels: [{ ...screen, shows: SHOWS.slice(-12), add: true, night: true }] }, about), []);
+  assert.match(checkLights({ ...street, panels: [{ ...screen, night: true }] }, about).join(" "), /panels 1/);
   assert.match(checkLights({ ...street, panels: [{ ...screen, shows: ["a film"] }] }, about).join(" "), /panels 1/);
   assert.match(checkLights({ ...street, mall: { ...mall, panel: 3 } }, about).join(" "), /mall/);
   const value = (v) => ({ value: v }), made = neon(street, about.center, () => 0, { uNight: value(1), uFar: value(6000), uTime: value(0), uScale: value(1) }, false);
   assert.ok(!made.group.children.some((o) => o.geometry.isInstancedBufferGeometry), "nobody is made up on the street");
   made.dispose();
+});
+
+test("strings of lights chase in their colors or show a film together, as one layer for each", () => {
+  const at = (x, up) => [36.13, -115.163 + x / 89914, up], string = (x, more) => ({ line: [at(x, 10), at(x, 30)], step: 0.5, size: 0.2, colors: ["#ffd98a", "#ff0000"], ...more });
+  const film = { from: at(0).slice(0, 2), to: at(100).slice(0, 2), low: 10, high: 30, shows: ["tides"] }, bridge = { ...lights, strings: [string(0), string(10), string(20, { film: 0 }), string(80, { film: 0 })], films: [film] };
+  assert.deepEqual(checkLights(bridge, about), []);
+  assert.match(checkLights({ ...bridge, films: [] }, about).join(" "), /strings 3/);
+  assert.match(checkLights({ ...bridge, films: [{ ...film, high: 5 }] }, about).join(" "), /films 1/);
+  const value = (v) => ({ value: v }), made = neon({ strings: bridge.strings, films: bridge.films }, about.center, () => 0, { uNight: value(1), uFar: value(6000), uTime: value(0), uScale: value(1) }, false), layers = made.group.children.filter((o) => o.geometry.attributes.aOn);
+  assert.deepEqual(layers.map((o) => o.material.defines), [{ MANY: 2 }, { FILM: 1 }]);
+  // 20 m with a light every 50 cm.
+  const { aOn, aAt } = layers[1].geometry.attributes; assert.equal(Math.max(...aOn.array.filter((_, i) => i % 2 === 0)), 40);
+  // The film's middle is halfway along it, so these two strings are 30 m to each side.
+  assert.ok(Math.abs(aAt.getX(0) + 30) < 0.2 && Math.abs(aAt.getX(6) - 30) < 0.2 && aAt.getY(0) === -10);
+  made.dispose();
+});
+
+test("the lights of San Francisco are all on its map", () => {
+  const folder = new URL("../../../places/us/san-francisco/", import.meta.url), read = (f) => JSON.parse(readFileSync(new URL(f, folder), "utf8"));
+  assert.deepEqual(checkLights(read("lights.json"), { center: read("place.json").center, reach: 15000 }), []);
 });
 
 test("people walk under a model that is open, and not through one that isn't", () => {
@@ -156,4 +180,107 @@ test("a lake's lights lie on ground that slopes, not over it", () => {
   assert.ok(draped([[a, b, c], [a, c, d]]).length <= 8001);
   const thin = Array.from({ length: 100 }, (_, i) => [[0, i * 5], [8000, i * 5], [0, i * 5 + 5]].map((p) => new THREE.Vector2(...p)));
   assert.ok(draped(thin).length <= 8001);
+});
+
+const plate = { at: [36.13, -115.163], out: 90, up: 8, size: [0.9, 2.8], hang: "blade", look: "plain", colors: ["#a8382a", "#fff6e4"] };
+const verticals = [{ name: "Example", box: [36.129, -115.164, 36.131, -115.162], source: "https://example.org/photo" }];
+test("a board's name must come from the map", () => {
+  const says = (board, what) => { const bad = checkLights({ ...lights, verticals, boards: [{ ...plate, ...board }] }, about).join(" "); if (what) assert.match(bad, what); else assert.equal(bad, ""); };
+  says({});
+  const floor = { "addr:floor": "2" };
+  says({ name: "왕비집", id: "n12070973559", floor });
+  says({ name: "왕비집", id: "n12070973559" }, /boards 1/);
+  says({ name: "왕비집", id: "n12070973559", floor: { level: "1" } }, /boards 1/);
+  says({ name: "왕비집", id: "n12070973559", floor: { ...floor, note: "Sale" } }, /boards 1/);
+  says({ floor }, /boards 1/);
+  for (const wrong of [{ glow: "1" }, { up: "8" }, { colors: [["#a8382a"], "#fff6e4"] }, { size: ["0.9", 2.8] }]) says(wrong, /boards 1/);
+  says({ name: "Made up" }, /boards 1/);
+  says({ name: "Sale", id: "sale", floor }, /boards 1/);
+  says({ name: "Sale", id: "n0", floor }, /boards 1/);
+  says({ name: "Sale", id: ["n1"], floor }, /boards 1/);
+  says({ out: null }, /boards 1/);
+  says({ round: "false" }, /boards 1/);
+  assert.match(checkLights({ ...lights, boards: [1, 2].map((up) => ({ ...plate, up, name: "Example", id: "n1", floor })) }, about).join(" "), /n1 on two boards/);
+  says({ text: "50% off" }, /boards 1/);
+  says({ look: "logo" }, /boards 1/);
+  says({ size: [0.9, 200] }, /boards 1/);
+  const window = { from: plate.at, to: [36.13, -115.1629], high: 3, color: "#ffc983" }, wrong = (more) => checkLights({ ...lights, ...more }, about).length;
+  assert.equal(wrong({ fronts: [window] }), 0);
+  for (const change of [{ to: window.from }, { high: "3" }, { color: ["#ffc983"] }, { from: "36.13" }]) assert.equal(wrong({ fronts: [{ ...window, ...change }] }), 1);
+  for (const bad of [{ up: 0 }, { up: 2.4 }, { at: [...plate.at, 5] }]) assert.equal(wrong({ boards: [{ ...plate, ...bad }] }), 1, JSON.stringify(bad));
+  for (const boards of [{}, "none", [null]]) assert.equal(wrong({ boards }), 1);
+  assert.match(checkLights({ ...lights, boards: Array(1501).fill(plate) }, about).join(" "), /limit/);
+});
+
+test("names hang only in the neighborhoods that a place lists, and once each", () => {
+  const sign = { ...plate, name: "Example", id: "n1", floor: { level: "2" } }, says = (more) => checkLights({ ...lights, verticals, boards: [sign], ...more }, about).join(" ");
+  assert.equal(says({}), "");
+  assert.match(says({ verticals: undefined }), /Example outside/);
+  assert.match(says({ verticals: [{ ...verticals[0], box: [36.131, -115.164, 36.133, -115.162] }] }), /Example outside/);
+  assert.equal(says({ verticals: undefined, boards: [plate] }), "", "a board without a name may hang anywhere");
+  for (const wrong of [{ source: undefined }, { name: "" }, { box: [36.131, -115.164, 36.129, -115.162] }, { box: [36.12, -115.17, 36.14, -115.15] }, { box: [36.129, -115.164] }]) assert.match(says({ verticals: [{ ...verticals[0], ...wrong }], boards: [plate] }), /verticals 1/, JSON.stringify(wrong));
+  assert.match(says({ boards: [sign, { ...sign, id: "n2", up: 12 }] }), /Example twice/);
+  assert.equal(says({ boards: [sign, { ...sign, id: "n2", at: [36.1306, -115.163] }] }), "", "two branches of a chain");
+});
+
+test("a name hangs on a blade when it is short enough, in any letters, and flat only when it is long", () => {
+  for (const name of ["Koa", "tiara", "Bar Piment", "왕비집", "송계옥 블랙"]) assert.ok(onBlade(name) > 0, name);
+  for (const name of ["MusicKorea 2nd Store", "オリエンタルトラフィック"]) assert.equal(onBlade(name), 0, name);
+  // A flat sign stays in the strip below the windows, which is about 1 m high.
+  for (const place of ["kr/seoul", "jp/osaka"]) {
+    const { boards } = JSON.parse(readFileSync(new URL(`../../../places/${place}/lights.json`, import.meta.url), "utf8"));
+    for (const b of boards.filter((b) => b.name)) assert.ok(b.up >= 4.7 && (b.hang === "blade") === (onBlade(b.name) > 0) && (b.hang === "blade" || b.size[1] <= 0.95), b.name);
+  }
+});
+
+test("a business has a floor only where its tags say one clearly", () => {
+  const cases = [[{ "addr:floor": "2" }, 2], [{ level: "2" }, 3], [{ level: "0" }, 1], [{ level: "1", "addr:floor": "2" }, 2], [{ level: "1", "level:ref": "2F" }, 2], [{ "addr:floor": "2층" }, 2],
+    [{ level: "1" }, null], [{ level: "2", "addr:floor": "2" }, null], [{ level: "1;2" }, null], [{ level: "2", "addr:floor": "2-3" }, null], [{ level: "1.5", "addr:floor": "2" }, null], [{ "addr:floor": "B1" }, null], [{}, null],
+    [{ level: "01" }, null], [{ level: "2", "addr:floor": "03" }, null], [{ "addr:floor": "9".repeat(400) }, null]];
+  for (const [tags, storey] of cases) assert.equal(storeyOf(tags), storey, JSON.stringify(tags));
+});
+
+test("an upright name stands letter by letter, and Latin words lie on their side", () => {
+  assert.deepEqual(stacked("왕비집").map((p) => p.text), ["왕", "비", "집"]);
+  assert.deepEqual(stacked("バー Moxy 2"), [{ text: "バ", turned: false }, { text: "ー", turned: true }, { text: "Moxy 2", turned: true }]);
+});
+
+test("names never share a spot on their picture", () => {
+  const sizes = Array.from({ length: 80 }, (_, i) => i % 3 ? [72, 150 + i] : [300 + i * 9, 72]), { cells, across, down } = cellsOf(sizes);
+  cells.forEach(([x, y, w, h], i) => {
+    assert.ok(x >= 4 && y >= 4 && x + w <= across - 4 && y + h <= down);
+    // Clear pixels between them, for the small copies of the picture.
+    for (const [a, b, c, d] of cells.slice(i + 1)) assert.ok(x + w + 8 <= a || a + c + 8 <= x || y + h + 8 <= b || b + d + 8 <= y);
+  });
+  // The most names that a place may have, as big as they may be.
+  for (const small of [false, true]) assert.ok(sheetOf(Array(1500).fill([0.3, 30]), small).down <= (small ? 1024 : 4096));
+});
+
+test("boards hang by day too, on the side of the wall they face, and their light waits for the night", () => {
+  const value = (v) => ({ value: v }), shared = (night) => ({ uNight: value(night), uFar: value(6000), uTime: value(0), uScale: value(1) });
+  const file = { boards: [plate, { ...plate, up: 12, size: [1.1, 1.1], round: true, look: "edge" }, { ...plate, size: [5, 1], hang: "wall", name: "Example", id: "n1" }], fronts: [{ from: [36.1299, -115.163], to: [36.13, -115.163], high: 3, color: "#ffe2b4" }] };
+  const storm = value(1), made = neon(file, about.center, () => 0, shared(1), false, "", { hung, storm }), [boards, ...light] = made.group.children, box = new THREE.Box3().setFromObject(boards);
+  assert.equal(boards.name, "boards");
+  assert.ok(box.min.x > 0 && box.max.x < 1.4, `from ${box.min.x} to ${box.max.x} meters east of the wall`);
+  assert.ok(Math.abs(box.min.y - 8) < 0.01 && Math.abs(box.max.y - 13.1) < 0.01);
+  assert.equal(light.length, 3);
+  assert.equal(light[2].material.uniforms.uStorm, storm);
+  assert.match(light[2].material.fragmentShader, /uNight \* mix\(0\.2, 1\.0, uStorm\)/);
+  made.night(false);
+  assert.deepEqual([boards, ...light].map((m) => m.visible), [true, false, false, false], "by day again");
+  made.night(true);
+  assert.ok(light.every((m) => m.visible));
+  made.dispose();
+  const phone = neon(file, about.center, () => 0, shared(1), true, "", { hung, storm });
+  assert.equal(phone.group.children.length, 3);
+  phone.dispose();
+  assert.equal(neon({ boards: [], fronts: [] }, about.center, () => 0, shared(1), false, "", { hung }).group.children.length, 0);
+});
+
+test("both maps that draw the Bay Bridge hang the same picture on its cables", () => {
+  const read = (path) => JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8"));
+  const [city, joining] = ["places/us/san-francisco", "examples/bay/bridge"].map((path) => ({ place: read(`${path}/place.json`), lights: read(`${path}/lights.json`) }));
+  for (const { place, lights } of [city, joining]) assert.deepEqual(checkLights(lights, place), []);
+  assert.deepEqual(joining.lights.films, city.lights.films);
+  assert.ok(joining.lights.strings.length > 200);
 });
