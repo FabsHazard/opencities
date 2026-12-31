@@ -12,6 +12,8 @@ import { METERS } from "./geo.mjs";
 const FULL = 54;
 /** Over how many meters more a map goes back to its own ground. */
 const FADE = 64;
+/** Where the line is the edge of a map, people see that map's ground this far past it, in meters. The other one follows it there and then goes back to its own, because further out nobody has looked at those heights. */
+const SEEN = 32;
 /** Where a square of the grid can't follow the other map this closely, in meters, it gets finer ground of its own. */
 const CLOSE = 0.15;
 /** The most meters between two heights of that finer ground. */
@@ -27,7 +29,7 @@ const keeps = (a, b) => {
 
 /**
  * Where the maps in `others` take over from this one. Each map is { id, center, reach, hills, zero } with what `drawerOf` needs to know. `zero` is how high the map's 0 is above the sea. One without a `zero` only counts for who draws what.
- * `near` says whether a spot, in meters east and north, is that close to such a line. `meet` gives this map's heights with the ground of the others beside those lines, or null where nothing changes. `free` says from 0 to 1 how much the ground may move at a spot.
+ * `near` says whether a spot, in meters east and north, is that close to such a line. `meet` gives this map's heights with the ground of the others beside those lines, or null where nothing changes. `free` says from 0 to 1 how much the ground may move at a spot, and `roof` how high it may rise there, in meters.
  */
 export function seamOf(own, others) {
   const [lat, lon] = own.center, wide = METERS * Math.cos((lat * Math.PI) / 180), areas = [own, ...others];
@@ -57,8 +59,8 @@ export function seamOf(own, others) {
   };
   return {
     near: (x, y, most) => away(x, -y, FULL + most).size > 0,
-    meet(hills, free = () => 1) {
-      const mine = { ...own, hills }, ground = others.map((o, k) => (o.zero !== undefined && !keeps(mine, o) ? { at: groundOf(o.hills), ...boxes[k], lat: o.center[0], up: o.zero - own.zero } : null));
+    meet(hills, free = () => 1, roof = () => Infinity) {
+      const mine = { ...own, hills }, ground = others.map((o, k) => (o.zero !== undefined && !keeps(mine, o) ? { at: groundOf(o.hills), ...boxes[k], lat: o.center[0], up: o.zero - own.zero, ends: o.hills?.half ?? Infinity } : null));
       if (!lines.size || !ground.some(Boolean)) return null;
       /** The new height at a spot, from its own. */
       const moved = (x, z, h) => {
@@ -67,12 +69,15 @@ export function seamOf(own, others) {
         let to = 0, all = 0, most = 0;
         for (const [k, d] of found) {
           const o = ground[k - 1], t = Math.min(1, (FULL + FADE - d) / FADE), u = o && neighborX(x, o.x, lat, o.lat), v = o && z - o.z;
-          if (!o || Math.max(Math.abs(u), Math.abs(v)) > o.reach) continue;
+          if (!o) continue;
+          const past = Math.max(Math.abs(u), Math.abs(v)), still = past > o.ends ? 0 : Math.min(1, (o.reach + SEEN + FADE - past) / FADE);
+          if (still <= 0) continue;
           // Where three maps meet, the closest line counts most.
-          const w = t * t * (3 - 2 * t), by = w / (d + 1);
+          const w = t * t * (3 - 2 * t) * still, by = w / (d + 1);
           to += by * (o.at(u, v) + o.up); all += by; most = Math.max(most, w);
         }
-        return all ? h + (to / all - h) * most * free(x, -z) : h;
+        const up = all ? h + (to / all - h) * most * free(x, -z) : h;
+        return up > h ? Math.max(h, Math.min(up, roof(x, -z))) : up;
       };
       const { half, across } = hills, cell = cellOf(hills), n = hills.fine?.across ?? Math.max(2, Math.ceil(cell / FINE)), w = n + 1, up = new Float64Array(across * across);
       let sum = 0;

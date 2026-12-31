@@ -31,6 +31,16 @@ test("two maps have the same ground on both sides of the line between them", () 
   for (let z = -900; z <= 900; z += 50) for (let x = -590; x < -400; x += 5) assert.ok(Math.abs((now(x + 5, z) - was(x + 5, z)) - (now(x, z) - was(x, z))) < 0.8);
 });
 
+test("the other map follows the ground past the edge of the one it takes over from", () => {
+  // The first one owns everything as far as it goes, and its ground goes on for 200 m. People see the line up to half a square of 45 m from the true one.
+  const box = [[[-0.1, -0.1], [-0.1, 0.1], [0.1, 0.1], [0.1, -0.1]]], a = { ...map("aa/a", 0, 51, hill), reach: 800, border: box }, b = map("aa/b", 1200, 81, (x, y) => hill(x, y) + 3), after = met(b, a);
+  const [f, was, now] = [a, b, after].map((m) => groundOf(m.hills));
+  for (let z = -500; z <= 500; z += 7) for (const x of [780, 795, 805, 822]) {
+    assert.ok(Math.abs(f(x, z) - was(x - 1200, z)) > 1.5);
+    assert.ok(Math.abs(f(x, z) - now(x - 1200, z)) < 0.35, `${x}, ${z}`);
+  }
+});
+
 test("of two maps with the same grid, exactly one changes", () => {
   const a = map("aa/a", 0, 51, hill), b = map("aa/b", 1200, 51, (x, y) => hill(x, y) + 1), [p, q] = [met(a, b), met(b, a)];
   assert.equal(p, a); assert.notEqual(q, b);
@@ -46,13 +56,23 @@ test("ground that may not move stays, and a map without a neighbor's ground chan
   assert.equal(seamOf(b, [{ ...a, zero: undefined }]).meet(b.hills), null);
 });
 
-test("a railway beside the line keeps its ground, and a ramp follows the ground at its foot", () => {
+test("the ground under a railway beside the line may sink but not bury it, and a ramp follows the ground at its foot", () => {
   const a = map("aa/a", 0, 51, () => 10), b = map("aa/b", 1200, 81, () => 12), scene = () => ({ hills: b.hills, roads: [], decks: [[10, -1200, 400, 24, -1100, 400, 34, -1000, 400, 44]] });
   const place = { center: b.center }, seam = () => seamOf(b, [a]), plain = scene(), railed = scene();
   smoothPlace(plain, place, { groundOf, seam: seam() });
   assert.ok(Math.abs(groundOf(plain.hills)(-600, 0) - 10) < 0.1);
   assert.ok(Math.abs(plain.decks[0][3] / 2 - 10) < 0.2, "the foot of the ramp");
-  // A track along the line, in tenths of a meter.
-  smoothPlace(railed, place, { groundOf, seam: seam(), rails: { tracks: [[0, -6000, -9000, 120, 0, 18000, 0]] } });
-  assert.ok(Math.abs(groundOf(railed.hills)(-600, 0) - 12) < 0.1);
+  // A track along the line, in tenths of a meter. The viewer lays its bank down to the ground, so the two maps still meet.
+  const rails = { tracks: [[0, -6000, -9000, 125, 0, 18000, 0]] };
+  smoothPlace(railed, place, { groundOf, seam: seam(), rails });
+  assert.ok(Math.abs(groundOf(railed.hills)(-600, 0) - 10) < 0.1);
+  // Beside a higher map the ground rises, but stays under the rails.
+  const higher = scene(), top = map("aa/a", 0, 51, () => 16);
+  smoothPlace(higher, place, { groundOf, seam: seamOf(b, [top]), rails });
+  const up = groundOf(higher.hills);
+  assert.ok(Math.abs(up(-600, 0) - 12) < 0.1, `${up(-600, 0)}`); assert.ok(up(-570, 0) > 15);
+  // Under a railway on a bridge it rises all the way.
+  const under = scene();
+  smoothPlace(under, place, { groundOf, seam: seamOf(b, [top]), rails: { tracks: [[3, -6000, -9000, 200, 0, 18000, 0]] } });
+  assert.ok(Math.abs(groundOf(under.hills)(-600, 0) - 16) < 0.1);
 });
