@@ -56,7 +56,7 @@ export async function lookUp(query, approved = false) {
   if (!population && wikidata && kind === "city") {
     const item = await getJson(`https://www.wikidata.org/w/api.php?${new URLSearchParams({ action: "wbgetclaims", entity: wikidata, property: "P1082", format: "json" })}`).catch(() => null);
     const year = (c) => c.qualifiers?.P585?.[0]?.datavalue?.value?.time ?? "";
-    const best = (item?.claims?.P1082 ?? []).filter((c) => c.mainsnak.datavalue).sort((a, b) => (b.rank === "preferred") - (a.rank === "preferred") || year(b).localeCompare(year(a)))[0];
+    const best = (item?.claims?.P1082 ?? []).filter((c) => c.mainsnak.datavalue).sort((a, b) => Number(b.rank === "preferred") - Number(a.rank === "preferred") || year(b).localeCompare(year(a)))[0];
     if (best) [population, populationSource] = [Math.round(Number(best.mainsnak.datavalue.value.amount)), `https://www.wikidata.org/wiki/${wikidata}`];
   }
   const a = hit.address ?? {}, city = a.city ?? a.municipality;
