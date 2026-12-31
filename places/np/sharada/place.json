@@ -4,16 +4,8 @@
   "region": "Karnali Province",
   "country": "Nepal",
   "names": {
-    "ja": {
-      "name": "サリャーン",
-      "region": "カルナリ州"
-    },
-    "hi": {
-      "name": "सल्यान",
-      "region": "कर्णाली प्रदेश"
-    },
     "ne": {
-      "name": "सल्यान",
+      "name": "शारदा",
       "region": "कर्णाली प्रदेश"
     }
   },
@@ -23,11 +15,11 @@
     82.1664
   ],
   "reach": 6000,
-  "population": 238515,
-  "populationSource": "https://www.wikidata.org/wiki/Q28571",
-  "qualifies": "Sharada has about 238,515 people.",
-  "osm": "relation/4586368",
-  "wikidata": "Q28571",
+  "population": 34663,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/salyan/5509__sharada/",
+  "qualifies": "Sharada has about 34,663 people.",
+  "osm": "relation/10507086",
+  "wikidata": "Q18016527",
   "style": "city",
   "maintainers": [
     "meravi"
