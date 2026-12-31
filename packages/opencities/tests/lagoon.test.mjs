@@ -40,3 +40,11 @@ test("a lagoon loses exactly its islands, but a tiny islet stays water", () => {
   for (const [x, y] of [[200, 200], [550, 300], [625, 725]]) assert.ok(!inside([x, y], ring));
   for (const [x, y] of [[55, 905], [450, 501], [900, 900]]) assert.ok(inside([x, y], ring));
 });
+
+test("salt marshes and fields in a lagoon are green and stay without trees, and mud is bare", () => {
+  const field = (id, x, tags) => { const kx = 111320 * Math.cos((VENICE[0] * Math.PI) / 180), r = square(x, 0, 80); return { type: "way", id, tags, geometry: [...r, r[0]].map(([a, b]) => ({ lon: VENICE[1] + a / kx, lat: VENICE[0] + b / 111320 })) }; };
+  const greens = (center, tags) => { const scene = buildScene({ center, reach: 1000, kind: "city", map: { buildings: [], parts: [], ground: [field(1, 0, tags)] } }).scene; return [scene.green.length, scene.trees?.length ?? 0]; };
+  assert.deepEqual(greens(VENICE, { natural: "wetland", wetland: "saltmarsh" }), [1, 0]);
+  assert.deepEqual(greens(VENICE, { landuse: "farmland" }), [1, 0]);
+  assert.deepEqual(greens(VENICE, { natural: "mud" }), [0, 0]);
+});

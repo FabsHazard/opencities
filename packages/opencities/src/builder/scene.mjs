@@ -94,6 +94,7 @@ export async function readMap(center, reach, kind, { trees = true, extract, lush
   // Harbor docks are often mapped without being called water.
   questions[3].push('way["waterway"="dock"]', 'relation["waterway"="dock"]');
   questions[3].push(...HUNG);
+  if (inLagoon(center)) questions[3].push(...FIELDS);
   if (lawnsIn(center)) questions[3].push('relation["landuse"~"^(grass|recreation_ground|meadow)$"]');
   // Where the laser scan's trees are all there are, the wires over a railway must not be taken for trees.
   if (everyTreeIn(center)) questions[3].push('way["railway"="rail"]');
@@ -198,6 +199,9 @@ export function withinAny(rings, side = 640) {
   }
   return (q) => (squares.get(`${Math.floor(q[0] / side)},${Math.floor(q[1] / side)}`) ?? []).some(([b, holds]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && holds(q));
 }
+/** What is green in a lagoon besides its parks: salt marshes, thickets and fields. Mud that the tide covers isn't. */
+const PLANTED = /^(farmland|orchard|vineyard|allotments|greenfield)$/;
+const FIELDS = ["way", "relation"].flatMap((k) => [`${k}["wetland"~"^(saltmarsh|marsh|reedbed)$"]`, `${k}["natural"~"^(scrub|heath|grassland)$"]`, `${k}["landuse"~"^(farmland|orchard|vineyard|allotments|greenfield)$"]`]);
 const HILLSIDE = /^(scrub|heath|grassland|shrubbery)$/;
 const isGreen = (t) => t.natural === "wood" || t.natural === "scrub" || (t.leisure !== "stadium" && t.leisure !== "swimming_pool" && Boolean(t.leisure || t.landuse));
 
@@ -333,7 +337,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     const away = Math.hypot(...middle(ring));
     // The map is a square, like the ground it stands on.
     if (Math.max(...middle(ring).map(Math.abs)) > h * 0.985) continue;
-    found.push({ id: idOf(e), n: e.id, t, official: e.official, middle: e.middle, clay: e.clay, ring: cut(ring, holes(e)), outer: ring, size: area(ring), away, box: boxOf(ring) });
+    found.push({ id: idOf(e), n: e.id, t, official: e.official, usual: e.usual, middle: e.middle, clay: e.clay, ring: cut(ring, holes(e)), outer: ring, size: area(ring), away, box: boxOf(ring) });
   }
   // Some buildings are on the map twice, once as an outline and once as a group. The first one stays.
   const twins = new Map();
@@ -406,7 +410,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   const inPark = ([x, y]) => parks.some(([b, r]) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3] && r([x, y]));
   const beside = kind === "park" || heights ? () => null : nearbyHeight([...found, ...houses].flatMap((b) => { const [height, how] = heightOf(b.t, 0, home); return how && !isRuin(b.t) ? [forNearby(b, height)] : []; }));
   const usual = (b) => (typical && b.size < 900 && inPark(middle(b.ring)) ? 4.5 : Math.min(HIGHEST, beside(forNearby(b)) ?? typical?.(b) ?? bands.find(([hi]) => b.size < hi)[1]));
-  for (const b of [...found, ...houses]) { const known = heightOf(b.t, 0, home); [b.height, b.how] = known[1] ? known : [varied(usual(b), b.n), 0]; }
+  for (const b of [...found, ...houses]) { const known = heightOf(b.t, 0, home); [b.height, b.how] = known[1] ? known : [varied(b.usual ?? usual(b), b.n), 0]; }
   // Remains that nobody measured are low walls. In Rome, 343 of them stood as tall as the houses around.
   for (const b of found) if (!b.how && isRuin(b.t)) b.height = 3 + 2 * roll(b.n, 1);
   // A house that is joined into a block has no roof of its own, so it stands as high as the middle of its measured one.
@@ -555,6 +559,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
       if (open.length) for (const r of woods.slice(from)) clearings.set(r, open);
     }
     else if (t.leisure === "stadium" || (t.landuse === "cemetery" && stonyGraves(center))) continue;
+    else if (lagoon && (t.natural === "wetland" || PLANTED.test(t.landuse ?? ""))) put(slopes, e, 80);
     else if (t.leisure || t.landuse) { const n = green.length; put(green, e, 80); if (t.landuse === "meadow") for (const r of green.slice(n)) meadows.add(r); }
     else if (leafy && t.natural === "scrub") put(woods, e, 1600);
     else if (HILLSIDE.test(t.natural ?? "")) put(slopes, e, 80);
