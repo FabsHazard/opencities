@@ -305,6 +305,8 @@ export function backOf(i: Pick<Item, "card">): { note: string; short: string } |
   const c = i.card, note = c?.draft ?? "", said = (c?.recommendation ?? "").toLowerCase(), [first, ...rest] = note.split(/(?<=[.!?])\s+(?=\p{Lu})/u);
   return said === "not yet" ? { note, short: rest.length && !first.includes("?") ? `… ${rest.join(" ")}` : note } : null;
 }
+/** The map ids in what a card says, such as w123456, and the words between them, in order. An id inside a path isn't one. */
+export const idsIn = (text: string) => text.split(/(?<![\w/.-])([wrn]\d{5,12})(?![\w/-]|\.\w)/).map((words, n) => ({ words, id: n % 2 === 1 }));
 /**
  * One line that says what it changes or what is in question, for a row or a swipe. A question always comes before a summary, so that nobody says Go past one.
  * What is too long ends at a word.

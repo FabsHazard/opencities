@@ -4,7 +4,7 @@ import { SignIn, useAccount } from "@/components/account";
 import { ago, LINK, MARK, number, TONE, user } from "@/components/dev";
 import { Dot, Fresh, landedLive, Main, Pull, Spot, Status, useClock, useLive, useTrains } from "@/components/pulls";
 import { distinctRules, kindsText, undoRule, useRules, type RulePlan, type RuleResult } from "@/components/rules";
-import { Because, Confirm, decide, First, MAIN, Name, SECOND, UndoIt, type One as Decided, type Sent } from "@/components/submit";
+import { Because, Confirm, decide, First, Ids, MAIN, Name, SECOND, UndoIt, type One as Decided, type Sent } from "@/components/submit";
 import { Swipe } from "@/components/swipe";
 import { T, useText } from "@/components/text";
 import { Count, NotSent, NotUndone, Toast } from "@/components/toast";
@@ -97,8 +97,8 @@ function Question({ i, all }: { i: Item; all?: boolean }) {
   const f = frontOf(i);
   return f && (
     <div className="grid gap-1.5">
-      {f.asks && (all ? i.card!.questions : [f.asks]).map((q, n) => <p key={n} className="text-xl leading-snug font-semibold" dir="auto">{q}{!all && f.of > 1 && <span className="text-base font-normal text-muted" dir="ltr"> 1/{f.of}</span>}</p>)}
-      {f.fact && <p className={f.asks ? "text-base" : "text-xl leading-snug font-semibold"} dir="auto">{f.fact}</p>}
+      {f.asks && (all ? i.card!.questions : [f.asks]).map((q, n) => <p key={n} className="text-xl leading-snug font-semibold" dir="auto"><Ids says={q} />{!all && f.of > 1 && <span className="text-base font-normal text-muted" dir="ltr"> 1/{f.of}</span>}</p>)}
+      {f.fact && <p className={f.asks ? "text-base" : "text-xl leading-snug font-semibold"} dir="auto"><Ids says={f.fact} /></p>}
     </div>
   );
 }
@@ -128,7 +128,7 @@ function Body({ i, c, set, now, rulesAllowed, rule, setRule, no, next, brief }: 
       {!brief && <>
       {card?.claude && <p className="rounded-lg border border-line p-3 text-base text-muted"><T k="dev.decisions.claude" values={{ take: t("dev.decisions.take") }} /></p>}
       <Question i={i} all />
-      {card ? <p dir="auto">{card.summary}</p> : <p className="text-base text-muted"><T k="dev.decisions.nocard" /></p>}
+      {card ? <p dir="auto"><Ids says={card.summary} /></p> : <p className="text-base text-muted"><T k="dev.decisions.nocard" /></p>}
       {i.pictures.length > 0 ? (
         <div className={`grid gap-3 ${i.pictures.length >= 3 ? "sm:grid-cols-3" : i.pictures.length === 2 ? "sm:grid-cols-2" : ""}`}>
           {i.pictures.map((p) => (
@@ -139,8 +139,8 @@ function Body({ i, c, set, now, rulesAllowed, rule, setRule, no, next, brief }: 
           ))}
         </div>
       ) : <p className="text-base text-muted"><T k="dev.decisions.nopicture" /></p>}
-      {card && card.evidence.length > 0 && <ul className="list-disc ps-5 text-base">{card.evidence.map((e, n) => <li key={n} dir="auto">{e}</li>)}</ul>}
-      {card?.risk && <p className="text-base"><b><T k="dev.decisions.risk" /></b> <span dir="auto">{card.risk}</span></p>}
+      {card && card.evidence.length > 0 && <ul className="list-disc ps-5 text-base">{card.evidence.map((e, n) => <li key={n} dir="auto"><Ids says={e} /></li>)}</ul>}
+      {card?.risk && <p className="text-base"><b><T k="dev.decisions.risk" /></b> <span dir="auto"><Ids says={card.risk} /></span></p>}
       {card?.first && <First says={card.first} />}
       {(card?.recommendation || card?.why) && <p className={`text-base ${card.claude ? "" : "text-good"}`}><b><T k={card.claude ? "dev.decisions.suggests" : "dev.decisions.recommendation"} /></b> <span dir="auto">{[card.recommendation, card.why].filter(Boolean).join(". ")}</span></p>}
       {card?.draft && (
@@ -176,7 +176,7 @@ function Body({ i, c, set, now, rulesAllowed, rule, setRule, no, next, brief }: 
 /** What a card says, large, where there is no picture to show. */
 function Says({ i }: { i: Item }) {
   const { t } = useText(), card = i.card;
-  return <><span className={`justify-self-start ${CHIP}`} dir="auto">{card?.kind || t(`dev.kind.${i.kind}`)}</span><p dir="auto">{card ? card.summary : t("dev.decisions.nocard")}</p>{card?.risk && <p className="text-lg"><b>{t("dev.decisions.risk")}</b> <span dir="auto">{card.risk}</span></p>}</>;
+  return <><span className={`justify-self-start ${CHIP}`} dir="auto">{card?.kind || t(`dev.kind.${i.kind}`)}</span><p dir="auto">{card ? <Ids says={card.summary} /> : t("dev.decisions.nocard")}</p>{card?.risk && <p className="text-lg"><b>{t("dev.decisions.risk")}</b> <span dir="auto"><Ids says={card.risk} /></span></p>}</>;
 }
 type One = Rulable & { i: RuleItem; at: string; c: Choice | undefined; set: (c: Choice) => void; writes: boolean };
 const VOICE = { pass: "good", unsure: "unsure", fail: "bad", reading: "go", none: "off" } as const;
@@ -468,7 +468,7 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
         send={main === "submit" ? <button type="button" className={`min-h-14 w-full text-lg ${MAIN}`} disabled={!ready || sending || undoing} onClick={() => { stop(); ask(); }}>{count("dev.submit", ready)}</button> : main === "signin" ? <SignIn className={`flex min-h-14 items-center justify-center text-lg no-underline ${MAIN}`}>{t("dev.submit.signin")}</SignIn> : null} />
         : wide && tab === "person" && deck.length > 0 && (
           <div className="mx-[calc(50%-50vw)] overflow-x-clip px-[max(2rem,calc(50vw-44rem))]">
-            <Swipe key={filter} {...swipes} send={null} close={() => {}} wide={{ line: (i) => { const words = i.pictures.length ? i.card?.summary : ""; return !no(i) && words ? <span className="line-clamp-6" dir="auto">{words}</span> : swipes.line(i); }, about: (i) => <Facts i={i} at={at} />, says: (i) => <Says i={i} /> }} />
+            <Swipe key={filter} {...swipes} send={null} close={() => {}} wide={{ line: (i) => { const words = i.pictures.length ? i.card?.summary : ""; return !no(i) && words ? <span className="line-clamp-6" dir="auto"><Ids says={words} /></span> : swipes.line(i); }, about: (i) => <Facts i={i} at={at} />, says: (i) => <Says i={i} /> }} />
           </div>
         )}
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 text-[15px] text-muted">

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { MAIN, SECOND } from "@/components/submit";
+import { Ids, MAIN, SECOND } from "@/components/submit";
 import { T, useText } from "@/components/text";
 import { doesOf, goOf } from "@/lib/decide";
 import { answers, cardKeyOf, optionsOf, type Choice, type Item } from "@/lib/decisions";
@@ -45,7 +45,7 @@ function Face({ i, back, asks, line, word, mark, moved }: Shows) {
   const { t } = useText(), picture = i.pictures[0], [broken, setBroken] = useState(false);
   return (
     <>
-      {picture && !broken ? <div className="relative min-h-0 overflow-hidden"><img src={picture.url} alt="" draggable={false} referrerPolicy="no-referrer" onError={() => setBroken(true)} className="pointer-events-none absolute inset-0 size-full object-cover" /></div> : asks && i.card ? <div className="grid min-h-0 content-center overflow-hidden bg-line/25 px-5 py-3"><p className="line-clamp-6 text-base text-muted" dir="auto">{i.card.summary}</p></div> : <span aria-hidden="true" className="grid place-items-center bg-line/40 text-2xl text-muted">{t(`dev.kind.${i.kind}`)}</span>}
+      {picture && !broken ? <div className="relative min-h-0 overflow-hidden"><img src={picture.url} alt="" draggable={false} referrerPolicy="no-referrer" onError={() => setBroken(true)} className="pointer-events-none absolute inset-0 size-full object-cover" /></div> : asks && i.card ? <div className="grid min-h-0 content-center overflow-hidden bg-line/25 px-5 py-3"><p className="line-clamp-6 text-base text-muted" dir="auto"><Ids says={i.card.summary} /></p></div> : <span aria-hidden="true" className="grid place-items-center bg-line/40 text-2xl text-muted">{t(`dev.kind.${i.kind}`)}</span>}
       {/* The picture fills a box of its own, and the words have their own background: Safari made a picture with a height of 100% as tall as the whole card, under the words. */}
       {/* Without a picture, what it changes takes that place when there is a question below. */}
       {/* It can scroll, so it needs the touch rule of its card too, or a swipe that starts on the words does nothing. */}
@@ -181,7 +181,7 @@ export function Swipe({ order, find, choices, can, asks, tells, line, word, mark
     if (d.moved && much) return fly(d.dx > 0);
     settle();
     // A tap on its button is for the button.
-    if (!d.moved && !(e.target as Element).closest("button")) setMore("all");
+    if (!d.moved && !(e.target as Element).closest("a, button")) setMore("all");
   };
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
