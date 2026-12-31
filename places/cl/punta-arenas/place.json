@@ -162,26 +162,10 @@
     "rise": -0.18
   },
   "landmarks": [
-    {
-      "id": "w172106391",
-      "name": "Catedral de Punta Arenas",
-      "wikidata": "Q21209387"
-    },
-    {
-      "id": "w231993101",
-      "name": "Palacio Braun Menéndez"
-    },
-    {
-      "id": "w231993095",
-      "name": "Santuario María Auxiliadora"
-    },
-    {
-      "id": "w221080869",
-      "name": "Iglesia Anglicana St. James"
-    },
-    {
-      "id": "w342661368",
-      "name": "Mercado Municipal de Punta Arenas"
-    }
+    {"id":"w172106391","name":"Catedral de Punta Arenas","wikidata":"Q21209387","names":{"es":"Catedral de Punta Arenas","id":"Katedral Punta Arenas"}},
+    {"id":"w231993101","name":"Palacio Braun Menéndez"},
+    {"id":"w231993095","name":"Santuario María Auxiliadora"},
+    {"id":"w221080869","name":"Iglesia Anglicana St. James"},
+    {"id":"w342661368","name":"Mercado Municipal de Punta Arenas"}
   ]
 }
