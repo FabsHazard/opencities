@@ -71,13 +71,13 @@ const draw = {
     for (const k of [-1, 1]) for (let i = 0; i < 3; i++) slab(RUBBLE, -1.2, -0.4, k > 0 ? 3 + i * 0.7 : -3.7 - i * 0.7, k > 0 ? 3.7 + i * 0.7 : -3 - i * 0.7, 0, 3.2);
   },
 
-  // The rebuilt stadium as a simple shape: three seating tiers and a double hospitality ring
-  // inside, three open terrace rings outside, and the cable roof over the stands. Spain's
-  // exception names pictures, not 3D models, so this stays massing and generic stadium parts:
-  // no crest, lettering, seat pattern or copied facade detail. Outline and pitch from the map;
-  // heights are estimates, with the roof shown in its finished place.
+  // The rebuilt stadium as a simple shape, as it stood in December 2026: three seating tiers
+  // and a double hospitality ring inside, three open terrace rings outside, and no roof yet,
+  // because the cable roof was not installed then. Spain's exception names pictures, not 3D
+  // models, so this stays massing and generic stadium parts: no crest, lettering, seat pattern
+  // or copied facade detail. Outline and pitch from the map; heights are estimates.
   camp() {
-    const N = 96, CONCRETE = "concrete #d8d3c8", PALE = "paint #e8e2d4", STEEL = "metal #46525c", DARK = "paint #26313a", GLASS = "glass #4d6472", SEAT = "paint #315a8c", SEAT2 = "paint #7a3049", SEAT3 = "paint #3d6a9e", GRASS = "lawn #4d7a3c", GRASS2 = "lawn #5d8a46", ROOF = "paint #ddd8cc", SOLAR = "paint #5b7182", WHITE = "paint #f2f0e8";
+    const N = 96, CONCRETE = "concrete #d8d3c8", PALE = "paint #e8e2d4", STEEL = "metal #46525c", DARK = "paint #26313a", GLASS = "glass #4d6472", SEAT = "paint #315a8c", SEAT2 = "paint #7a3049", SEAT3 = "paint #3d6a9e", GRASS = "lawn #4d7a3c", GRASS2 = "lawn #5d8a46", WHITE = "paint #f2f0e8";
     const hit = (line, a) => { const d = [cos(a), sin(a)]; let far = 0; line.forEach((p, i) => { const q = line[(i + 1) % line.length], v = [q[0] - p[0], q[1] - p[1]], k = d[0] * v[1] - d[1] * v[0]; if (abs(k) < 1e-9) return; const t = (p[0] * v[1] - p[1] * v[0]) / k, u = (p[0] * d[1] - p[1] * d[0]) / k; if (t > 0 && u >= -1e-6 && u <= 1 + 1e-6) far = max(far, t); }); return far; };
     const smooth = (l) => { for (let k = 0; k < 3; k++) l = l.map((v, i) => (l[(i + N - 1) % N] + 2 * v + l[(i + 1) % N]) / 4); return l; }, turn = Array.from({ length: N }, (_, i) => (i / N) * 2 * PI), I = smooth(turn.map((a) => hit(outlines.inner, a))), O = smooth(turn.map((a) => hit(outlines.outer, a)));
     const q = (i, t, y, extra = 0) => { const k = ((i % N) + N) % N, r = mix(I[k], O[k], t) + extra; return at(r * cos(turn[k]), r * sin(turn[k]), y); };
@@ -112,14 +112,8 @@ const draw = {
     for (let i = 0; i < N; i += 8) s.bar(PALE, q(i, 1, 0, 0.4), q(i, 1, 44.4, 1.6), 5, 2.6);
     for (const y of [8.1, 19.6, 31.1]) for (let i = 0; i < N; i += 4) s.bar(STEEL, q(i, 0.99, y, -0.8), q(i + 4, 0.99, y + 10.2, -0.8), 0.75);
     for (let i = 4; i < N; i += 8) s.quad(DARK, q(i - 1, 0.98, 0.2, -0.7), q(i + 1, 0.98, 0.2, -0.7), q(i + 1, 0.98, 6.4, -0.7), q(i - 1, 0.98, 6.4, -0.7));
-    // Finished cable roof: a pale ring over every stand, open over the pitch, with radial
-    // cables, an inner tension ring, floodlights and darker photovoltaic patches outside.
-    strip(ROOF, 0.28, 46.8, 0.68, 48.8);
-    strip(ROOF, 0.68, 48.8, 0.84, 49.6); strip(ROOF, 0.84, 49.6, 1, 50.2, 0, 2.8, (i) => Math.floor(i / 12) % 2 ? SOLAR : ROOF);
-    strip(STEEL, 0.28, 46.8, 0.28, 45.9);
-    strip(STEEL, 1, 50.2, 1, 48.8, 2.8);
-    for (let i = 0; i < N; i += 2) s.bar(STEEL, q(i, 0.28, 47.1), q(i, 1, 50.5, 2.8), 0.22);
-    for (let i = 0; i < N; i += 4) s.bar("lamp #ffe6b0", q(i, 0.32, 46.2), q(i + 2, 0.32, 46.2), 0.45, 0.3);
+    // No roof: in December 2026 the cable roof was not yet installed, so the stands stay open
+    // to the sky as they were then. Add the roof here once it is in place.
   },
 
   // Gothic stone around a low roof. The front and the openwork spire over the door are the youngest parts.
