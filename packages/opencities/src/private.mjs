@@ -26,7 +26,6 @@ export function nameOnly(s) {
 const HOMES = new Set([undefined, "yes", "residential", "house", "detached", "semidetached_house", "terrace", "bungalow", "farm", "farmhouse", "cabin", "hut", "villa", "apartments", "houseboat", "static_caravan", "ger", "allotment_house", "roof", "service"]);
 /**
  * The names on a map that can give away who lives somewhere, for somebody to read before the place goes in: buildings that can be a home, then the shops, because the map calls some homes a shop.
- * A shop whose kind the map leaves open is called a shop, so nobody takes its "yes" for a building's.
  * No script can tell a family's name from a house's or a shop's. Left out are names that the map had `before`, names that stand there twice, such as those of a chain, and buildings with an entry of their own in Wikidata.
  */
 export function namesToRead({ facts = {}, shops = [] }, before = {}) {
@@ -35,6 +34,6 @@ export function namesToRead({ facts = {}, shops = [] }, before = {}) {
   const open = ([id, f]) => f.name && !f.wikidata && times.get(f.name) === 1 && !old.has(`${id} ${f.name}`);
   return {
     homes: Object.entries(facts).filter(([, f]) => HOMES.has(f.use)).filter(open).map(([id, f]) => ({ id, kind: f.use ?? "building", name: f.name })),
-    shops: shops.map((s) => [s.id, s]).filter(open).map(([id, s]) => ({ id, kind: !s.kind || s.kind === "yes" ? "shop" : s.kind, name: s.name })),
+    shops: shops.map((s) => [s.id, s]).filter(open).map(([id, s]) => ({ id, kind: s.kind, name: s.name })),
   };
 }

@@ -4,8 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { withHomes } from "../scripts/names-read.mjs";
-import { answerIn, answerOnce, askClaude, askSecond, cardIn, filesOf, inParts, inTurns, PART, kindOf, MODELS, openQuery, orderOf, peopleSaid, plain, readGitHub, resultOf, rulesFor, schemaFor, SECOND, SECOND_CONTEXT, secondFor, secondRead, secondRules, secondWaiting, setLabel, shorter, textOf, together, TWICE, waiting, WITH_CARD } from "../scripts/claude-review.mjs";
+import { answerIn, answerOnce, askClaude, askSecond, cardIn, filesOf, inParts, inTurns, PART, kindOf, MODELS, openQuery, orderOf, peopleSaid, plain, readGitHub, resultOf, rulesFor, schemaFor, SECOND, SECOND_CONTEXT, secondFor, secondRead, secondRules, secondWaiting, setLabel, shorter, textOf, together, TWICE, waiting, WITH_CARD, withMapLinks } from "../scripts/claude-review.mjs";
 import { REPO } from "../scripts/clearing.mjs";
 import { RULES_AT, RULES_URL } from "../scripts/kinds.mjs";
 
@@ -44,12 +43,6 @@ test("a doubt always comes with one question and what it hangs on, and nothing e
   assert.deepEqual(asked({ card: none, findings }), [["Is it all right as it is?"], "The box is unticked."]);
   assert.deepEqual(asked({ card: none, verdict: "pass" }, ["a.mjs", "b.mjs"]), [["Is what's in the 2 files that Claude couldn't read all right?"], "Not read: a.mjs, b.mjs"]);
   for (const verdict of ["pass", "stop"]) assert.deepEqual(asked({ card: CARD, verdict }), [[], undefined]);
-  const homes = [{ file: "places/a/b/facts.json and street.json", problem: "2 names may say who lives in a home: w1, w2.", change: "x" }];
-  const both = asked(withHomes({ verdict: "unsure", findings: [], card: CARD }, homes));
-  assert.match(both[0][0], /^Are the names that Claude picked out fine/);
-  assert.deepEqual([both[0][1], both[1]], [CARD.question, homes[0].problem], "Claude's own question stays, after the names");
-  assert.equal(cardFrom(withHomes({ verdict: "pass", findings: [], card: CARD }, homes)).recommendation, "Not yet");
-  assert.match(cardFrom(withHomes({ verdict: "pass", findings: [], card: CARD }, homes)).draft, /^Thank you[^.]*! Please read the names[\s\S]*w1, w2/, "the note is about the names too");
   const fixes = [{ file: "a.json", problem: "It has no license.", change: "Name the photo's license." }];
   assert.equal(cardFrom({ findings: fixes, card: { ...CARD, recommend: "Not yet", draft: " " } }).draft, "Thank you for this! Name the photo's license. It has no license.");
   for (const card of [{ ...CARD, draft: "" }, { ...CARD, recommend: "No", draft: "" }]) assert.equal(cardFrom({ findings: fixes, card }).draft, "", "only Not yet needs one");
@@ -149,8 +142,13 @@ test("only a clear pass counts", () => {
   assert.equal(resultOf({ verdict: "stop" }, []).state, "failure");
 });
 test("every kind is told which questions a person answers, and that nothing else is one", () => {
-  for (const kind of Object.keys(MODELS)) assert.match(rulesFor(kind, read(".github/claude-review.md")), /`unsure` only when[\s\S]*Questions for a person[\s\S]*license[\s\S]*private person[\s\S]*likely mistake[\s\S]*`main`[\s\S]*Nothing else is a reason to be `unsure`[\s\S]*asks for no change[\s\S]*## This pull request/);
+  for (const kind of Object.keys(MODELS)) assert.match(rulesFor(kind, read(".github/claude-review.md")), /`unsure` only when[\s\S]*Questions for a person[\s\S]*license[\s\S]*likely mistake[\s\S]*`main`[\s\S]*Nothing else is a reason to be `unsure`[\s\S]*asks for no change[\s\S]*never stop a pull request or ask about one[\s\S]*## This pull request/);
 });
+test("a comment links map ids to OpenStreetMap, and leaves paths and other words alone", () => {
+  assert.equal(withMapLinks("w123456 and n654321."), "[w123456](https://www.openstreetmap.org/way/123456) and [n654321](https://www.openstreetmap.org/node/654321).");
+  for (const other of ["buildings/w123456.json", "n4 and w12", "w123456abc"]) assert.equal(withMapLinks(other), other);
+});
+test("trains can load it, because their checkout has no packages/", () => assert.doesNotMatch(read("site/scripts/claude-review.mjs"), /^import .*packages\//m));
 test("its comment can't call people, link or hide anything", () => assert.equal(plain("@bob <b> [x](https://evil.example) <!-- y"), "@\u200bbob &lt;b&gt; \\[x\\](evil.example)  y"));
 const CARD = { does: "Adds a tram.", question: "Is the tram worth 2 MB?", fact: "It adds 2 MB for every visitor.", draft: "Thank you! Where is the photo from?", risk: "Slower phones.", recommend: "Go", why: "The speed is measured." };
 const cardFrom = (answer, unread = []) => { const said = cardIn({ verdict: "unsure", findings: [], ...answer }, { unread, sha: "a".repeat(40), review: "r1", number: 7 }); return said && JSON.parse(said.split("\n")[1]); };
