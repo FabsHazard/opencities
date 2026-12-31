@@ -1,0 +1,115 @@
+{
+  "id": "np/tikapur",
+  "name": "Tikapur",
+  "region": "Sudurpashchim Province",
+  "country": "Nepal",
+  "names": {
+    "es": {
+      "name": "Tikapur",
+      "region": "Provincia de Sudurpashchim"
+    },
+    "fr": {
+      "name": "Tikapur",
+      "region": "Sudurpashchim"
+    },
+    "ja": {
+      "name": "ティカプル",
+      "region": "スドゥパシュチム州"
+    },
+    "de": {
+      "name": "Tikapur",
+      "region": "Provinz Sudurpashchim"
+    },
+    "hi": {
+      "name": "टीकापुर",
+      "region": "सुदूरपश्चिम प्रदेश"
+    },
+    "ne": {
+      "name": "टीकापुर",
+      "region": "सुदूरपश्चिम प्रदेश"
+    }
+  },
+  "kind": "city",
+  "center": [
+    28.52827,
+    81.1193
+  ],
+  "reach": 4300,
+  "population": 56100,
+  "populationSource": "https://www.openstreetmap.org/node/3380959036",
+  "qualifies": "Tikapur has about 56,100 people.",
+  "osm": "node/3380959036",
+  "wikidata": "Q1659926",
+  "style": "city",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 25342,
+    "drawn": 25342,
+    "recorded": 1,
+    "floors": 11,
+    "guessed": 25330,
+    "sections": 4,
+    "bridges": 2,
+    "trees": 45935,
+    "mappedTrees": 63
+  },
+  "relief": 27,
+  "built": "2026-12-31",
+  "added": "2026-12-31",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "private": [
+    "w491006121",
+    "w491006124",
+    "w491012116",
+    "w885021539",
+    "w948593881",
+    "w1050158591"
+  ],
+  "view": {
+    "at": [
+      28.52827,
+      81.1193
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w922082528",
+      "name": "Tikapur Municipality office"
+    },
+    {
+      "id": "w495448209",
+      "name": "Durgauli Health Post"
+    },
+    {
+      "id": "w1052657386",
+      "name": "Library"
+    },
+    {
+      "id": "w435978455",
+      "name": "Birendra Vidhya Mandir"
+    },
+    {
+      "id": "w1052659111",
+      "name": "lab"
+    }
+  ]
+}
