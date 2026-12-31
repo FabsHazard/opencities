@@ -185,7 +185,7 @@
       "name": "Meta and World Resources Institute, Canopy Height Maps v2 (2026), source imagery © 2016 Vantor",
       "license": "CC BY 4.0",
       "url": "https://registry.opendata.aws/dataforgood-fb-forestsv2/",
-      "used": "Tree positions and heights"
+      "used": "Tree positions and heights derived from filtered canopy data; a subset of trees is shown, with estimated crown shapes"
     }
   ]
 }

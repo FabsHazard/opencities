@@ -77,7 +77,7 @@ const kind = ([x, y]) => { const r = roll(x * 3 + y, 9); return SHAPES.indexOf(r
 const all = [...standing.map((t) => [t[0], t[1], withShape(Math.round(t[2] * 10), t.shape)]), ...stay.map((q) => [q[0], q[1], withShape(Math.round(q[2] * 10), kind(q))])], out = Buffer.alloc(all.length * 6);
 all.forEach((t, i) => t.forEach((v, k) => out.writeInt16LE(v, i * 6 + k * 2)));
 writeFileSync(`${folder}trees.bin`, out);
-const now = json("place.json"), SOURCE = { name: "Meta and World Resources Institute, Canopy Height Maps v2 (2026), source imagery © 2016 Vantor", license: "CC BY 4.0", url: "https://registry.opendata.aws/dataforgood-fb-forestsv2/", used: "Tree positions and heights" };
+const now = json("place.json"), SOURCE = { name: "Meta and World Resources Institute, Canopy Height Maps v2 (2026), source imagery © 2016 Vantor", license: "CC BY 4.0", url: "https://registry.opendata.aws/dataforgood-fb-forestsv2/", used: "Tree positions and heights derived from filtered canopy data; a subset of trees is shown, with estimated crown shapes" };
 now.counts.trees = all.length; now.sources = [...now.sources.filter((q) => q.url !== SOURCE.url), SOURCE]; writeFileSync(`${folder}place.json`, `${JSON.stringify(now, null, 2)}\n`);
 const by = stay.map((q) => q[2]).sort((a, b) => a - b);
 console.log(`${old.length} trees became ${all.length}, of ${seen} squares with trees in the survey. Half of them are ${by[by.length >> 1]} m or lower, and the tallest ${by.at(-1)} m.`);
