@@ -1,0 +1,96 @@
+{
+  "id": "np/malangwa",
+  "name": "Malangwa",
+  "region": "Madhesh Province",
+  "country": "Nepal",
+  "names": {
+    "ja": {
+      "name": "サルラヒ",
+      "region": "マデシ州"
+    },
+    "hi": {
+      "name": "सर्लाही जिल्ला",
+      "region": "मधेश प्रदेश"
+    },
+    "ne": {
+      "name": "सर्लाही जिल्ला",
+      "region": "मधेश प्रदेश"
+    }
+  },
+  "kind": "city",
+  "center": [
+    26.85395,
+    85.56143
+  ],
+  "reach": 6000,
+  "elevation": 84.3,
+  "population": 862470,
+  "populationSource": "https://www.wikidata.org/wiki/Q28074",
+  "qualifies": "Malangwa has about 862,470 people.",
+  "osm": "relation/4589419",
+  "wikidata": "Q28074",
+  "style": "city",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 28536,
+    "drawn": 26000,
+    "recorded": 0,
+    "floors": 0,
+    "guessed": 26000,
+    "sections": 0,
+    "bridges": 3,
+    "trees": 43552,
+    "mappedTrees": 0
+  },
+  "relief": 18,
+  "built": "2026-12-31",
+  "added": "2026-12-31",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "view": {
+    "at": [
+      26.85395,
+      85.56143
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w907483611",
+      "name": "Chakraghatta Rural Municipality"
+    },
+    {
+      "id": "w840388746",
+      "name": "Kaudena Rural Municipality"
+    },
+    {
+      "id": "w835425581",
+      "name": "Malangawa Municipality"
+    },
+    {
+      "id": "w787158475",
+      "name": "Malangwa Hospital"
+    },
+    {
+      "id": "w1044721795",
+      "name": "Ward No 3 Office"
+    }
+  ]
+}
