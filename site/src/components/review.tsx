@@ -370,9 +370,9 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
   const inTab = (x: Tab) => shown.filter((i) => home(i) === x);
   // What can't be approved yet is nobody's turn here, so it waits under All, with the reason, until it can. One that is open, or has an answer to what is on the page now, stays.
   const kept = (i: Item) => answers(choices[i.number], i) && !!(choices[i.number].choice || choices[i.number].note), me = may ? account!.who!.login : null, no = (i: Item) => barred(i, me, b.full), waiting = (i: Item) => !!no(i) && !kept(i) && i.number !== open;
-  // Those that a maintainer has answered wait for their author, so they stay out of the list until somebody asks for them. One that is open, or has an answer from here, shows anyway.
-  const waits = inTab("person").filter((i) => i.section === "answered"), aside = (i: Item) => !old && waits.includes(i) && !answered(i) && !stay[i.number] && i.number !== open;
-  const persons = inTab("person").filter((i) => !aside(i) && !waiting(i)), mine = shown.filter((i) => !waiting(i) && ((home(i) === "person" && !aside(i)) || answered(i))), done = mine.filter(decided).length;
+  // Those that a maintainer has answered wait for their author, so they stay out of the list until somebody asks for them. One that is open, or was answered here later than that, shows anyway.
+  const waits = inTab("person").filter((i) => i.section === "answered"), later = (i: Item) => answered(i) && (choices[i.number].read ?? "") > (i.spoke?.at ?? ""), aside = (i: Item) => !old && waits.includes(i) && !later(i) && !stay[i.number] && i.number !== open;
+  const persons = inTab("person").filter((i) => !aside(i) && !waiting(i)), mine = shown.filter((i) => !waiting(i) && !aside(i) && (home(i) === "person" || answered(i))), done = mine.filter(decided).length;
   const taken = (i: Item) => !!i.card?.recommendation && i.group === "decide" && !(doesOf(i.card.recommendation) === "go" && no(i));
   // What Submit can send now. The others still need a note to the author, or something that a Go can't get past.
   const sends = (i: Item) => { const does = doesOf(choices[i.number].choice); return does === "go" ? !no(i) : !toAuthor(choices[i.number].choice) || !!choices[i.number].note.trim() || i.author?.toLowerCase() === me?.toLowerCase(); }, stuck = may ? mine.filter((i) => decided(i) && !sends(i)) : [], ready = done - stuck.length;

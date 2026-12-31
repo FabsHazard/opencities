@@ -219,7 +219,7 @@ It never merges, pushes or changes a label. To take one back later, run `npm run
 
 **It leaves these alone,** and says why:
 
-- anything but a plain Go: Not yet, No, or a choice in the card's own words
+- anything but a plain Go: Not yet, No, or a choice in the card's own words. Send each Not yet back with `npm run back -- 31 note.md` and the person's note, never with a comment alone
 - a Go with a note, because a note can change what it means. Read it, and do that one by hand
 - a pull request with a newer commit than the one on the card, or a card that is new, changed or gone since the board was read
 - a card that says something has to happen `first`, that is about another commit, or that has no plain Go among its choices
