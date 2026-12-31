@@ -69,6 +69,15 @@ export const floodedIn = (center) => cityAt(center)?.flooded ?? [];
 /** The metro viaducts of a city that describes them, for `viaducts.mjs`. */
 export const viaductsIn = (center) => cityAt(center)?.viaducts;
 
+/** The usual heights of a small, a middle and a large building without a recorded one, in meters, where a place's homes are lower than most. They also win over the few known ones, because mappers count the floors of taller buildings first. */
+export const usualHeightsIn = (center) => cityAt(center)?.usual;
+
+/** More spots, as [lat, lon], around which a wide map keeps its woods full, besides its opening view. */
+export const fullerIn = (center) => cityAt(center)?.fuller ?? [];
+
+/** The widest any road is drawn at a place, in meters, or no limit. Without lanes on the map, a main road is drawn 11 to 13 m wide, with room for four lanes. */
+export const widestIn = (center) => cityAt(center)?.widest ?? Infinity;
+
 /** Local roof estimates for buildings without detailed sections. */
 export const typicalRoofIn = (center) => cityAt(center)?.typicalRoof;
 
@@ -149,6 +158,9 @@ export const treePlacementIn = (center) => cityAt(center)?.trees?.place;
 
 /** How many floors a building has, by map id, where the map's own height is plainly a mistake. Null means that nobody knows, so it gets the usual height for its size. */
 export const trueFloorsIn = (center) => cityAt(center)?.trueFloors ?? {};
+
+/** The map ids of bridges that only people cross, where OpenStreetMap calls them roads. */
+export const walkedBridgesIn = (center) => cityAt(center)?.walkedBridges ?? [];
 
 /** Whether a building without a height is compared only with its own kind, as `towers` in `LOCAL` does for a whole country. */
 export const comparesKinds = (center) => Boolean(cityAt(center)?.towers);
@@ -266,7 +278,7 @@ export async function addRecords(buildings, center, box, country, say, drawn = [
   if (!city) return null;
   if (city.clay) for (const b of buildings) b.clay = city.clay(b.tags ?? {}, lineOf(b), b.id);
   // Heights measured inside each outline on the map.
-  if (city.roofs) { const got = await city.roofs(buildings, box, { center, drawn, say }); if (!got) return null; return { ...(typeof got === "number" ? { added: got } : got), source: city.source }; }
+  if (city.roofs) { const got = await city.roofs(buildings, box, { center, drawn, ground, say }); if (!got) return null; return { ...(typeof got === "number" ? { added: got } : got), source: city.source }; }
   if (city.outlines) {
     const pieces = await city.outlines(box, say), heightAt = heightsFrom(pieces.filter((q) => q.m)), differ = [];
     const roofAt = roofsFrom(pieces);

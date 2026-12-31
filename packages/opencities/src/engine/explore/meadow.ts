@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MEADOW, TALL, unpack } from "../garden-kinds.mjs";
 import type { World } from "./collide.ts";
-import { type GardenFile, light, type Room, roomOf } from "./garden.ts";
+import { type GardenFile, lit, type Room, roomOf } from "./garden.ts";
 import type { Roads } from "./roads.ts";
 import { photo } from "../shaders.ts";
 
@@ -165,7 +165,7 @@ const vertex = /* glsl */ `
 const fragment = /* glsl */ `
   varying vec4 vStem; varying vec3 vOut; varying float vTone, vPrairie, vWild, vOpen, vDist, vFull, vRatio;
   varying vec3 vBeyond; uniform float uGold; uniform vec3 uGround;
-  ${light}
+  ${lit}
   /** Three dice at once, without a sine, because this runs for every stem in every pixel. */
   vec3 dice(vec2 p) { vec3 q = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yxz + 33.33); return fract((q.xxy + q.yzz) * q.zyx); }
   vec3 paint(float y, float seeds, float shade) {
