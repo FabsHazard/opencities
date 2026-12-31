@@ -1,0 +1,115 @@
+{
+  "id": "np/myanglung",
+  "name": "Myanglung",
+  "region": "Koshi Province",
+  "country": "Nepal",
+  "names": {
+    "ja": {
+      "name": "テラトゥム",
+      "region": "コシ州"
+    },
+    "hi": {
+      "name": "तेह्रथुम जिल्ला",
+      "region": "कोशी प्रदेश"
+    },
+    "pl": {
+      "name": "Tehrathum"
+    },
+    "ne": {
+      "name": "तेह्रथुम",
+      "region": "कोशी प्रदेश"
+    }
+  },
+  "kind": "city",
+  "center": [
+    27.14132,
+    87.51701
+  ],
+  "reach": 5400,
+  "population": 88731,
+  "populationSource": "https://www.wikidata.org/wiki/Q28585",
+  "qualifies": "Myanglung has about 88,731 people.",
+  "osm": "relation/4589465",
+  "wikidata": "Q28585",
+  "style": "city",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 9826,
+    "drawn": 9826,
+    "recorded": 0,
+    "floors": 0,
+    "guessed": 9826,
+    "sections": 0,
+    "bridges": 0,
+    "trees": 44757,
+    "mappedTrees": 0
+  },
+  "relief": 1685,
+  "built": "2026-12-31",
+  "added": "2026-12-31",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "view": {
+    "at": [
+      27.14132,
+      87.51701
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w909997492",
+      "name": "Myanglung Municipal Office"
+    },
+    {
+      "id": "n4607340590",
+      "name": "Terhathum District Hospital",
+      "shape": [
+        {
+          "ends": [
+            [
+              27.12902,
+              87.5347
+            ],
+            [
+              27.12916,
+              87.5347
+            ]
+          ],
+          "width": 20,
+          "low": 0,
+          "high": 20
+        }
+      ]
+    },
+    {
+      "id": "w747484027",
+      "name": "Evergreen School"
+    },
+    {
+      "id": "w747484026",
+      "name": "Ideal School"
+    },
+    {
+      "id": "w747484059",
+      "name": "Kalika School"
+    }
+  ]
+}
