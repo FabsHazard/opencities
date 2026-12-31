@@ -79,27 +79,6 @@
       "name": "Myanglung Municipal Office"
     },
     {
-      "id": "n4607340590",
-      "name": "Terhathum District Hospital",
-      "shape": [
-        {
-          "ends": [
-            [
-              27.12902,
-              87.5347
-            ],
-            [
-              27.12916,
-              87.5347
-            ]
-          ],
-          "width": 20,
-          "low": 0,
-          "high": 20
-        }
-      ]
-    },
-    {
       "id": "w747484027",
       "name": "Evergreen School"
     },
@@ -110,6 +89,10 @@
     {
       "id": "w747484059",
       "name": "Kalika School"
+    },
+    {
+      "id": "w747484060",
+      "name": "Kalika School East Building"
     }
   ]
 }
