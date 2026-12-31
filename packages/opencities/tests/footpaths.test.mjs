@@ -49,6 +49,11 @@ test("a line across a square is made of what the square is, and the rounded ends
   assert.deepEqual(cut([row("w1", [[-60, 0], [60, 0]])]), [["w1", "concrete", [-60, 0], [-22, 0]], ["w1-2", "stone", [-20, 0], [21, 0]], ["w1-3", "concrete", [22, 0], [60, 0]]]);
   assert.deepEqual(cut([row("w1", [[-60, 0], [60, 0]], { class: "steps" })]).map((p) => p[1]), ["steps"]);
 });
+test("a square whose paving the map doesn't say is stone when the paths across it are", () => {
+  const ring = [[-20.5, -20.5], [20.5, -20.5], [20.5, 20.5], [-20.5, 20.5], [-20.5, -20.5]], area = (more) => [{ class: "pedestrian", sources: [{ dataset: "OpenStreetMap", record_id: "w9@1" }], geometry: { type: "Polygon", coordinates: [ring.map(spot)] }, ...more }];
+  const brick = row("w1", [[-60, 0], [60, 0]], { road_surface: [{ value: "paving_stones" }] }), plain = row("w2", [[0, -60], [0, 60]]), kind = (more, lines) => squaresFrom(area(more), place, new Set(), lines)[0][1];
+  assert.deepEqual([kind({}, [brick, plain]), kind({}, [plain]), kind({ surface: "asphalt" }, [brick]), kind({}, [row("w1", [[-60, 40], [60, 40]], { road_surface: [{ value: "paving_stones" }] })]), kind({}, [row("w1", [[-60, 0], [60, 0]], { road_surface: [{ value: "asphalt" }] })])], ["stone", "concrete", "asphalt", "concrete", "concrete"]);
+});
 test("a path lies on the ground with its full width, in every cell it crosses", () => {
   const ground = (x, z) => 0.1 * x + 0.02 * z, file = fileOf(pathsFrom([row("w1", [[-300, 20], [300, 20]], { width_rules: [{ value: 4 }] })], place));
   const cells = [...run(cellsOf(file, place.center)).values()];
