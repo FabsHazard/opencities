@@ -169,7 +169,7 @@
     {"id":"w89571506","name":"San Agustin Church","wikidata":"Q1306513","names":{"zh":"圣奥斯定堂","es":"Iglesia de San Agustín","fr":"Église San Agustin","ja":"サン・アグスティン教会","de":"San Agustín","it":"Chiesa di San Agustín","ko":"성 어거스틴 성당","ru":"Церковь Святого Августина","he":"כנסיית אגוסטין הקדוש במנילה","id":"Gereja Santo Agustinus","vi":"Nhà thờ San Agustin","ne":"सान अगुस्टिन चर्च"}},
     {"id":"w119985329","name":"San Sebastian Church","wikidata":"Q174968","names":{"zh":"圣塞巴斯弟盎圣殿","es":"Basílica de San Sebastián","fr":"Basilique Saint-Sébastien de Manille","ja":"サン・セバスチャン教会（マニラ）","de":"Basílica de San Sebastián","pt":"Basílica Menor de San Sebastián","it":"Basilica minore di San Sebastian","ru":"Церковь Святого Себастьяна","he":"כנסיית סן סבסטיאן","id":"Basilika Santo Sebastianus, Manila"}}
   ],
-  "private": ["n4443296989", "w1457593150", "w161271204", "w179223733", "w179223881", "w179226740", "w182994363", "w183693750", "w183693764", "w184098146", "w184709861", "w184710389", "w223373119", "w264858450", "w264858455", "w267200612", "w267200614", "w288740621", "w308676767", "w309598701", "w37869348", "w390376816", "w437145287", "w542688315", "w762760512", "w827996112", "w992588309"],
+  "private": ["n4443296989", "w1457593150", "w161271204", "w179223733", "w179223881", "w179226740", "w182992309", "w182994363", "w183693750", "w183693764", "w184098146", "w184709861", "w184710389", "w223373119", "w264858450", "w264858455", "w267200612", "w267200614", "w288740621", "w308676767", "w309598701", "w37869348", "w390376816", "w437145287", "w542688315", "w762424884", "w762760512", "w827996112", "w992588309"],
   "sources": [
     {
       "name": "OpenStreetMap contributors",
