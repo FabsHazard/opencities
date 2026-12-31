@@ -348,8 +348,8 @@ Original simple model by miquelt9-bot, MIT, drawn by
 [barcelona.mjs](../../../site/scripts/art/barcelona.mjs). References checked
 2026-12-30. OpenStreetMap contributors, ODbL, provide the stadium outline and
 pitch in `barcelona.json`. FC Barcelona gives the 105 by 68 m playing area,
-the pre-works 49.67 m maximum height and the finished roof and almost 105,000
-capacity at <https://www.fcbarcelona.com/en/club/facilities>. Its Espai Barça
+the pre-works 49.67 m maximum height, and describes the finished stadium,
+roof included, at almost 105,000 capacity at <https://www.fcbarcelona.com/en/club/facilities>. Its Espai Barça
 page describes the new third tier, double VIP ring, large terraces and
 48,000 m² cable roof at
 <https://espaibarca.fcbarcelona.com/en/spaces/future-spotify-camp-nou>.
@@ -361,6 +361,7 @@ structure include Pere López Brosa's July 2025 view
 (CC0). No photograph or rendering is included or traced. Because Spain's
 public-place exception names pictures rather than 3D models, the model stays
 simple massing with generic stadium parts: no crest, lettering, seat pattern
-or copied facade detail. Tier, terrace and roof heights are estimates. The
-roof is shown in its finished place although it was not yet installed in
-December 2026.
+or copied facade detail. Tier and terrace heights are estimates. No roof is
+shown: the cable roof was not yet installed in December 2026, so the model
+matches the stadium as it stood then. The roof can be added once it is in
+place.
