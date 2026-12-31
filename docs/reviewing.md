@@ -16,9 +16,9 @@ If you happen to notice something from the right side, mention it in the thank-y
 
 Every pull request is merged under the newest rules. Main moves quickly, so if the work is good, bring it up to date yourself and tell the contributor what you changed.
 
-**When it doesn't meet a requirement, ask the contributor to fix it,** such as a logo or a source without an open license. Say in one comment what to change and why, and let them handle it. Bringing it up to date with `main` stays your job.
+**In a city or a building, fix it yourself and merge it** (William, December 31, 2026). Send it back only for a clear rejection. [Fix it and merge it](#fix-it-and-merge-it) says how, and what still goes back.
 
-**The exception is a small privacy issue in a city or a building,** which the reviewer fixes instead of sending the work back. It means a home that says who lives there, or a phone number or an email address that a mapper typed into the open data. [Fix a small privacy issue](#fix-a-small-privacy-issue) has the steps. Every other check of the review stays as it is.
+**In a change to the whole site, ask the contributor to fix what doesn't meet a requirement.** Say in one comment what to change and why, and let them handle it. Bringing it up to date with `main` stays your job.
 
 ## Our six principles
 
@@ -108,7 +108,7 @@ The order matters: when two of them pull against each other, the higher one wins
 - **Ben, Boxuan, Rafael, AnushkCoder, szewong and derlewis take cities and parks, and the few buildings that still need a person** (William, December 27, 2026): one that Claude isn't sure about, or one with a detailed 3D model. All other buildings [merge by themselves](#small-changes-merge-by-themselves), so leave them unassigned.
 - **Claim it first.** Assign the pull request to yourself on GitHub before you start, so nobody reviews the same one twice. Skip one that is assigned to somebody else.
 - **Everybody in this table decides about licenses and privacy,** in any pull request that their row lets them merge (William, December 31, 2026). "Licenses and privacy" below says how.
-- **When you may land it, land it yourself** (Andy, December 31, 2026). Clear it for a train or press Go on `/dev/approvals-queue`, and don't ask Andy, Sze or William for a second yes. Hand one over only for what your row leaves out, and say which file or question that is. If it is only a drawing script that doesn't start with the place's name, ask the contributor to rename it.
+- **When you may land it, land it yourself** (Andy, December 31, 2026). Clear it for a train or press Go on `/dev/approvals-queue`, and don't ask Andy, Sze or William for a second yes. Hand one over only for what your row leaves out, and say which file or question that is. If it is only a drawing script that doesn't start with the place's name, rename it yourself.
 - **Never merge your own.** Ask one of the others. Only Andy, Sze and William may.
 - **First-time contributors go first.** Where you can, take a pull request from somebody with nothing merged yet before the others. This changes only the order: every rule on this page still applies. Among app-level ones, [Claude's order](#the-order-of-app-level-pull-requests) comes after this.
 - **There is no limit for cities and buildings** (William, December 27, 2026). **Review at most 2 app-level changes a day from one contributor,** counting what all of us reviewed, merged or not, so everyone gets a turn.
@@ -140,7 +140,7 @@ GitHub can't tell these kinds of change apart, so it lets everyone in this table
 
 **A clear go is merged, without asking anyone.** When a pull request passes every check and your recommendation is clearly go, merge it right away with the usual credit and thank-you, also when it changes the whole site. Every check stays: this saves only the wait for a yes. Bring William only:
 
-- a no go. Ask the contributor right away for what they can fix, without waiting for him
+- a no go. In a city or a building, first [fix what you can](#fix-it-and-merge-it). Otherwise ask the contributor right away for what they can fix, without waiting for him
 - what "Always ask William" and "Flag these for William too" list below
 
 **On a close call, decide by the six principles,** go with your own recommendation, and tell William afterwards. Ask him only when the principles don't settle it. Example: the Royal Yacht Britannia (#289).
@@ -168,7 +168,7 @@ Contributors shouldn't wait for an answer that you can give. These rules come fr
 
 **Copyright and names**
 
-- **When there is a real copyright doubt about a model, it gets a simple shape,** without asking William. This goes for a recent building and for a monument that may still be protected. Ask the contributor to make it simple. If even a simple shape would copy a statue or artwork, leave it out. `BUILDING.md` says what we found for each country. Examples: the Wawel Dragon (#174), and the Elisabeth Bridge and Liberty Statue (#164).
+- **When there is a real copyright doubt about a model, it gets a simple shape,** without asking William. This goes for a recent building and for a monument that may still be protected. In a city or a building you [make it simple yourself](#fix-it-and-merge-it). If even a simple shape would copy a statue or artwork, leave it out. `BUILDING.md` says what we found for each country. Examples: the Wawel Dragon (#174), and the Elisabeth Bridge and Liberty Statue (#164).
 - **A detailed model that is already on the map isn't permission** to add more detail to it, or to make another one like it. Example: The Shard (#228).
 - **A working ship in the UK may have a detailed model,** also when its designer died less than 70 years ago, because we read UK law as treating the shape of a useful object differently from a building. We checked only UK law. Example: the Royal Yacht Britannia (#289).
 - **The outside of a place of worship goes ahead like any other building,** also while it is in use, without asking William or anybody there (William, December 30, 2026). If somebody there objects later, it becomes a plain block. Examples: Kodungallur (#1116) and Ponnani (#1117). Only [the inside](#the-inside-of-a-building) of one that may not welcome this goes to William.
@@ -208,7 +208,37 @@ GitHub's checks and Claude's review, which looks at the map of a new place too, 
 
 - **Always look at** privacy, licenses and copyright, and once at the pictures in the description.
 - **Leave out** the tour, a walk, pictures of your own, the checks on your own computer, comparing heights and sources, and a look at the live page.
-- **A small mistake on the map never sends a city back.** Something plainly broken, as in "Always stop for" above, still does.
+- **A small mistake on the map never sends a city back.** Merge it as it is. Something plainly broken, as in "Always stop for" above, has to be fixed first, and [you fix it](#fix-it-and-merge-it).
+
+### Fix it and merge it
+
+For cities and buildings, by reviewers who may merge them under [Who can merge](#who-can-merge). The goal is as little back and forth as possible: anyone can add something back later, with a source.
+
+**When you aren't sure, take the doubtful part out and merge the rest.** Don't ask the contributor to find out.
+
+| What you find | What you do |
+| --- | --- |
+| A name, phone number or email address that is private, or that may be | Take it out, as in [Fix a small privacy issue](#fix-a-small-privacy-issue) |
+| A building or monument that may still be protected | Give it a simple shape, or take the model out so that its plain block stays. Leave a statue or an artwork out |
+| A logo, or one model, picture or list without an open license | Take it out, with its credit |
+| A landmark that is under the ground, can't be clicked or is in another town | Correct its height, or choose another well-known one that is on the map |
+| A wrong number, name or link, such as the population of the whole district | Correct it from an open source. If you find none, take it out where the checks allow that |
+
+**Send it back only for a clear rejection:**
+
+- most of it is copied or traced from Google, Apple, Bing, Yelp or Tripadvisor, or its main data has no open license
+- its code is unsafe
+- it doesn't qualify as a place, or it is already on the map
+- it is broken so badly that it has to be built again
+- the contributor doesn't allow maintainers to edit the branch. Then ask for everything in one comment
+
+**How to fix it**
+
+1. **Look whether the contributor has already fixed it,** and start from the newest version.
+2. **Change only what is needed.** Take a part out rather than make a new one.
+3. **What may not be in the project may not be in its history either,** such as private details or something without an open license. If an older commit of the branch holds it, make one new commit, as in step 3 of [Fix a small privacy issue](#fix-a-small-privacy-issue). For anything else, add an ordinary commit.
+4. **Tell the contributor in one kind comment** what you changed and why, how they can add it back, and that they should fetch the branch again before they go on.
+5. **The new version needs its own checks and Claude's review.** Then clear it. Never merge over a failed check or another maintainer's open "changes requested". When you did what that maintainer asked for, show it to them, or to somebody with "Everything", to settle it.
 
 **After every merge, of any kind:** check that the contributor is on https://opencities.dev/contributors, and that the thank-you comment is on the pull request. `npm run finish` posts it. Neither is ever skipped. The page updates itself, usually within an hour.
 
@@ -254,7 +284,7 @@ Review several places from one contributor together, and put them live at once. 
 
 Commands by hand on this page use `upstream` for the main repository, `https://github.com/william-wei-zhu/opencities`, because `origin` can be your fork. `git remote -v` shows its name. If it has none, add it once: `git remote add upstream https://github.com/william-wei-zhu/opencities.git`.
 
-1. **Read every one first:** its description, comments, code, licenses, and anything private. If one has a problem, leave it out, ask the contributor, and go on with the rest. [A small privacy issue](#fix-a-small-privacy-issue) you fix yourself
+1. **Read every one first:** its description, comments, code, licenses, and anything private. If one has a problem, [fix it](#fix-it-and-merge-it). If it has to go back, leave it out and go on with the rest
 2. **Make one worktree from the newest `main`.** Merge the newest commit of each pull request into it, one merge each, as in the fast lane below: `git merge --no-ff COMMIT -m "Merge pull request #56 from USERNAME/BRANCH" -m "TITLE"`
 3. **Check them all at once:** `npm ci`, `npm run check -- places/us/portland` for each place, then `npm run neighbors`, `npm test` and `npm run typecheck -w site` once. Look for phone numbers and email addresses, because only `npm run review` finds them by itself
 4. **If one fails,** make the group again without it
@@ -444,7 +474,7 @@ A second, deeper reader that also runs the code is a trial, and it is off. It ch
 | What the check shows | What it means |
 | --- | --- |
 | Green tick | Claude found nothing to stop it |
-| Red cross, "Claude found something to change" | The contributor changes it, or answers that Claude is wrong |
+| Red cross, "Claude found something to change" | The contributor changes it, or answers that Claude is wrong. In a city or a building that you are on, [fix it yourself](#fix-it-and-merge-it) |
 | Yellow dot, "Claude isn't sure, so a person decides" | A person answers the question in its first finding, such as a source without a license. A phone number or an email address in the map data shows up here too, and [the reviewer takes it out](#fix-a-small-privacy-issue). Size, a walk that nobody took yet or "somebody should look" is no such question. Don't wait for the dot to change, because it stays until there is a new version |
 | Yellow dot, "Claude is reading it" | Wait a few minutes |
 | Yellow dot, "Two reviews answered at once, so Claude reads it again" | Wait for the next round. Nobody has to start it |
@@ -474,7 +504,7 @@ Claude doesn't look for private homes, because it can't tell a family's name fro
 
 ### Fix a small privacy issue
 
-This is for cities and buildings, by reviewers who may merge them under [Who can merge](#who-can-merge). If the contributor doesn't allow maintainers to edit the branch, or you aren't sure whether something is private, ask the contributor instead.
+This is for cities and buildings, by reviewers who may merge them under [Who can merge](#who-can-merge). If you aren't sure whether something is private, take it out: the building stays on the map, and anyone can add its name back with a source that shows it is public. Ask the contributor only when they don't allow maintainers to edit the branch.
 
 1. **See whether the contributor has already fixed it,** and start from the newest version.
 2. **Take it out of the files.** For a home, follow "Keep private homes out" in [AGENTS.md](../AGENTS.md#keep-private-homes-out), its map id under `private` included. For a phone number or an email address, take out only that and keep the rest of the address.
@@ -483,7 +513,7 @@ This is for cities and buildings, by reviewers who may merge them under [Who can
 5. **Tell the contributor in a kind comment** what you changed, and that they should fetch the branch again before they go on working on it.
 6. **The new version needs its own checks and Claude's review,** like any other new commit. It merges only when the whole review is good.
 
-This is only for private details. A license, a copyright doubt or data that we turned down still goes back to the contributor.
+[Fix it and merge it](#fix-it-and-merge-it) says what to do about a license, a copyright doubt or anything else.
 
 ## The fast lane for buildings
 
@@ -549,6 +579,7 @@ An inside is reviewed like the outside, under the [six principles](#our-six-prin
 
 A place stays claimed while its pull request is open, so one that stands still keeps everyone else from it.
 
+- **First see whether you can [fix it yourself](#fix-it-and-merge-it)** in a city or a building. Most of the time you can.
 - **When the next step is the contributor's,** write what you need in a file outside the project and run `npm run back -- 31 note.md`. It works from the cloud too. It writes a review that asks for changes and adds the label `waiting-on-contributor`, which starts the week. "Send back to author" on `/dev/approvals-queue` asks for changes too, without the label.
 - **Never only write a comment.** To the queue it is only an answer, so the pull request stays under "Needs a person".
 - **Don't send it back while the next step is yours,** such as a speed test or a look at the map.
