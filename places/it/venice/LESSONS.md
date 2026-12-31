@@ -14,6 +14,7 @@ To rebuild, download the [north-east extract](https://download.geofabrik.de/euro
 - **The lagoon is one outline with a hole for each island.** The viewer fills such a hole with green, on top of all water. That hid every canal and turned the squares into lawns. So `lagoon: true` in the city's file cuts the islands out of the water instead.
 - **People walk over the bridges, so each one has its own line.** The map says which pieces are stairs, and the region's survey says how high the deck is. A bridge without a surveyed deck gets the usual 1.6 m.
 - **Four short stairs are steeper than real ones.** The map leaves only about 2 m for them. Over 2 m, w446527898 climbs 1.07 m for each meter, w464533707 0.77, w240909088 0.75 and w240496277 0.66. The others stay under 0.66.
+- **23 of the 713 paths end at a wall.** Four are gangways to boat stops by the station. The others mostly lead to a passage under a house, and the map draws no openings in houses. People can walk over all the others both ways, also over the Grand Canal.
 - **A path beside the cars is as high as their bridge.** About 15 of them are on the flyovers to the port and Tronchetto, up to 9.7 m high. They first got the usual 1.6 m, and pulled the road down with them where they crossed it.
 - **The survey's long road bridge starts outside the map.** Its height was missed at first, and the bridge to the mainland stood 34 m high, as if for ships. It is 2 m above the street.
 - **Cars stay around Piazzale Roma, Tronchetto, the port beside them and the Lido.** The other islands have no street for them.
