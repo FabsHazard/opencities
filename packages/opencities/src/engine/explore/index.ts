@@ -551,7 +551,7 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
       if (aboard) { if (!isRide(way)) { now = way; carry = isGear(way); } return; }
       if (isRide(way)) {
         if (way !== ride || paint !== coat) {
-          const made = await loadRide(way, paint, url, renderer, city.light).catch((e) => { if (request === asked && !closed()) throw e; });
+          const made = await loadRide(way, paint, url, renderer, city.light, city.scene, () => request !== asked || closed()).catch((e) => { if (request === asked && !closed()) throw e; });
           // Something else was chosen while it loaded, or the city was left.
           if (!made) return;
           if (request !== asked || closed()) return made.dispose();
