@@ -40,7 +40,7 @@ The rest of this file is about adding to OpenCities. If you are building somethi
 
 OpenCities takes no side on which country a place belongs to. The same rule holds for every place, so none is singled out.
 
-- **On the site,** show the city, and its state or province when it has one. Never a country's name, code, flag or border. Use `where` and `fullName` in `site/src/lib/brand.ts`.
+- **On the site,** show the city, and its state or province when it has one. A [part of a city](#is-it-part-of-a-city) shows that city instead, as in "Flatbush, New York", and Explore lists it under that city. Never a country's name, code, flag or border. Use `where` and `fullName` in `site/src/lib/brand.ts`.
 - **In issues and pull request titles,** write "Add Portland, Maine". The contributors page shows those titles.
 - **Behind the scenes** a place still has its country, in its folder and in `country` in `place.json`. Search uses it, so "Japan" finds Tokyo, and so do the builder and the cars, which need the right side of the road.
 - **A page's address is the last part of the folder's name:** `places/us/boston` is at `/boston`, and `/boston/zh` in Chinese. It must be the only one, so a second Portland is `places/us/portland-maine`. `npm run check` says when an address is taken.
