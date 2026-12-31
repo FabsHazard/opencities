@@ -1,0 +1,95 @@
+{
+  "id": "np/dipayal-silgadhi",
+  "name": "Dipayal Silgadhi",
+  "region": "Sudurpashchim Province",
+  "country": "Nepal",
+  "names": {
+    "ja": {
+      "name": "ドーティ",
+      "region": "スドゥパシュチム州"
+    },
+    "hi": {
+      "name": "डोटी",
+      "region": "सुदूरपश्चिम प्रदेश"
+    },
+    "ne": {
+      "name": "डोटी",
+      "region": "सुदूरपश्चिम प्रदेश"
+    }
+  },
+  "kind": "city",
+  "center": [
+    29.2663,
+    80.9867
+  ],
+  "reach": 6000,
+  "population": 204831,
+  "populationSource": "https://www.wikidata.org/wiki/Q28600",
+  "qualifies": "Dipayal Silgadhi has about 204,831 people.",
+  "osm": "relation/4586289",
+  "wikidata": "Q28600",
+  "style": "city",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 7933,
+    "drawn": 7933,
+    "recorded": 0,
+    "floors": 0,
+    "guessed": 7933,
+    "sections": 1,
+    "bridges": 1,
+    "trees": 44023,
+    "mappedTrees": 1
+  },
+  "relief": 1548,
+  "built": "2026-12-31",
+  "added": "2026-12-31",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "view": {
+    "at": [
+      29.2663,
+      80.9867
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w787355539",
+      "name": "Doti District Hospital"
+    },
+    {
+      "id": "w439643436",
+      "name": "Durga Temple"
+    },
+    {
+      "id": "w922065132",
+      "name": "Aadarsha Gaunpalika office"
+    },
+    {
+      "id": "w867759279",
+      "name": "Dipayal Silgadhi Municipality office"
+    },
+    {
+      "id": "w480996377",
+      "name": "On the way to Khaptad"
+    }
+  ]
+}
