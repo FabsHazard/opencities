@@ -52,6 +52,7 @@ import { FOUR_LANES } from "../traffic.ts";
 import { armsOf, mappedSidewalk, streetsOf } from "./streets.ts";
 import type { MapData, walkers } from "./walkers.ts";
 import { takesTrim, trimOf } from "./trim.ts";
+import type { homesOf } from "./homes.ts";
 import { PACE, type Roam, strideOf } from "./headset.ts";
 import { backOf, EYES, pulled, type Spin, spinFrom, tilted, turned, type View } from "./views.ts";
 
@@ -377,7 +378,7 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
     }
     if (!f) return;
     // Where a place paves its walking streets, they are no streets for cars, and shops face them all the same. `setts` says that it does. Any other place keeps its streets as they are.
-    shops = shopsOf(stage, walls, f.paths?.setts ? shopStreets(streetsNow, f.paths) : net, f, spot, surface, city.closeUp.small, plates?.around, city.upstairs, sorted ?? undefined);
+    shops = shopsOf(stage, walls, f.paths?.setts ? shopStreets(streetsNow, f.paths) : net, f, spot, surface, city.closeUp.small, plates?.around, city.upstairs, sorted ?? undefined, city.look.street?.awnings);
     if (f.paths) {
       streets.paths(f.paths);
       const net = roadsOf([...f.paths.walk, ...f.paths.cycles, ...f.paths.blue]);
@@ -403,7 +404,13 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
   }).catch((e) => console.warn("The tall grass is missing:", e));
   let fenced: ReturnType<typeof fenceline> | null = null;
   // Building sites have fences also where the map has no others.
-  void (fences ?? Promise.resolve(null)).then((f) => (f ? readFences(f, spot, id, region, closed) : yardOf())).then((yard) => { if (!closed()) fenced = fenceline(stage, net, walls, surface, yard, city.closeUp.small, things.fence, !city.country); });
+  const yard = (fences ?? Promise.resolve(null)).then((f) => (f ? readFences(f, spot, id, region, closed) : yardOf()));
+  void yard.then((yard) => { if (!closed()) fenced = fenceline(stage, net, walls, surface, yard, city.closeUp.small, things.fence, !city.country); });
+  let homes: ReturnType<typeof homesOf> = null;
+  // Only a place whose style asks for them loads the code.
+  if (city.look.homes || city.look.street?.awnings) void Promise.all([import("./homes.ts"), yard]).then(([{ homesOf }, yard]) => {
+    if (!closed()) homes = homesOf(stage, walls, net, city.look, surface, city.closeUp.small, city.look.homes?.town ? spot(city.look.homes.town.at) : null, yard);
+  }).catch((e) => { if (!closed()) console.warn("Small houses:", e); });
   let items: ReturnType<typeof streetFurniture> | undefined;
   if (furniture) void Promise.all([import("./street-furniture.ts"), furniture.read(), file]).then(([{ streetFurniture }, f, street]) => {
     // Walking streets come first, because `walks` counts them.
@@ -922,6 +929,7 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
       plates?.follow(renderer, at.x, at.z, street ? contact : undefined);
       shops?.follow(renderer, at.x, at.z, street ? contact : undefined);
       fronts.follow(at.x, at.z, contact, yaw, planted, plates, shops);
+      homes?.follow(at.x, at.z, contact, shops);
       mail?.follow(at.x, at.z, street ? contact : undefined);
       garden?.follow(at.x, at.z, contact);
       city.pools()?.wade([{ id: ME, x: at.x, y: at.y, z: at.z, r: driving ? drive.radius : RADIUS, tall: TALL, air }, ...(others?.everybody() ?? []).map((o) => ({ id: o.id, x: o.x, y: o.y, z: o.z, r: RADIUS, tall: TALL, air: o.air }))], dt);
@@ -1028,7 +1036,7 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
       bubble.step(dt, head, eye);
       return aim;
     },
-    leave() { if (gone) return; finish(false); gone = true; moving++; asked++; void people(null); city.obey(null); others?.dispose(); bubble.dispose(); label.dispose(); skis?.snow.dispose(); lamp.off(); avatar.dispose(); car?.dispose(); leaves.dispose(); fronts.dispose(); streets.dispose(); raised?.dispose(); garden?.dispose(); meadow?.dispose(); climbs?.dispose(); fenced?.dispose(); trim.dispose(); posts.dispose(); glints.dispose(); shops?.dispose(); plates?.dispose(); mail?.dispose(); names?.dispose(); items?.dispose(); stage.removeFromParent(); },
+    leave() { if (gone) return; finish(false); gone = true; moving++; asked++; void people(null); city.obey(null); others?.dispose(); bubble.dispose(); label.dispose(); skis?.snow.dispose(); lamp.off(); avatar.dispose(); car?.dispose(); leaves.dispose(); fronts.dispose(); streets.dispose(); raised?.dispose(); garden?.dispose(); meadow?.dispose(); climbs?.dispose(); fenced?.dispose(); trim.dispose(); homes?.dispose(); posts.dispose(); glints.dispose(); shops?.dispose(); plates?.dispose(); mail?.dispose(); names?.dispose(); items?.dispose(); stage.removeFromParent(); },
   };
   await Promise.all([stage.settled(), cars]);
   // The first picture had to lay all of this at once, which froze the page. So it lies there before, one part at a time.
