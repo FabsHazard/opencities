@@ -18,7 +18,7 @@
     },
     "ja": {
       "name": "テュルキスタン",
-      "region": "南カザフスタン州"
+      "region": "テュルキスタン州"
     },
     "de": {
       "name": "Türkistan",
@@ -30,7 +30,7 @@
     },
     "it": {
       "name": "Turkistan",
-      "region": "Regione del Kazakistan Meridionale"
+      "region": "Regione del Turkistan"
     },
     "ko": {
       "name": "투르키스탄",
@@ -38,7 +38,7 @@
     },
     "hi": {
       "name": "तुर्किस्तान",
-      "region": "दक्षिण क़ज़ाख़स्तान प्रांत"
+      "region": "तुर्किस्तान प्रांत"
     },
     "pl": {
       "name": "Turkiestan",
@@ -57,7 +57,7 @@
     },
     "ar": {
       "name": "تركستان",
-      "region": "أوبليس كازاخستان الجنوبي"
+      "region": "منطقة تركستان"
     },
     "id": {
       "name": "Turkistan",
