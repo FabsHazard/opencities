@@ -175,15 +175,6 @@
     "name": "chandeshwori temple",
     "use": "place_of_worship"
   },
-  "w277780429": {
-    "name": "Rabindra"
-  },
-  "w277780432": {
-    "name": "Aarti"
-  },
-  "w277780439": {
-    "name": "Achyut"
-  },
   "w310238099": {
     "name": "Kabhre Krishi Bazaar",
     "use": "marketplace"
@@ -309,10 +300,6 @@
     "name": "toilet",
     "use": "detached"
   },
-  "w435582663": {
-    "name": "Hareram Bhawan",
-    "height": 14.2
-  },
   "w435582759": {
     "name": "Nirp kiranan pasal"
   },
@@ -322,10 +309,6 @@
   },
   "w507755788": {
     "name": "P.P Wine House"
-  },
-  "w540186434": {
-    "name": "kale bahadur",
-    "use": "residential"
   },
   "w540667619": {
     "name": "Department of Computer Science and Engineering",
