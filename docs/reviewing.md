@@ -9,7 +9,7 @@ For maintainers and their AI agents. This is the order that worked, so a review 
 | Code that is unsafe, or that you haven't read | A height that is somewhat off, or sources that disagree a little |
 | Names, addresses or phone numbers of private people | A name that is slightly wrong, or missing in some languages |
 | Anything copied or traced from Google, Apple, Bing, Yelp or Tripadvisor, or without an open license | A source that could be better, such as Wikipedia |
-| A failed check, a shared change over the speed limits, or a tour that doesn't work | A plain shape, an estimated color, a wrong Wikidata number, or a place that opens slowly |
+| A failed check, or a shared change over the speed limits | A plain shape, an estimated color, a wrong Wikidata number, or a place that opens slowly |
 | Something plainly broken on the map, such as a tower in the air or a false hill | Anything else that a contributor can fix later |
 
 If you happen to notice something from the right side, mention it in the thank-you comment as an idea. Don't go looking for it, and don't fix it first.
@@ -24,7 +24,7 @@ Every pull request is merged under the newest rules. Main moves quickly, so if t
 
 **Have a question? Try these first,** whether you are a person or an AI agent. If a rule on this page or one of these principles answers it, go ahead without asking. Ask William only when it is still unclear, and say which principles you tried and what you suggest. What "Always ask William" lists below still goes to him. [CONTRIBUTING.md](../CONTRIBUTING.md#our-six-principles) has them for contributors.
 
-The order matters: when two of them pull against each other, the higher one wins. Every check in a review serves one of them, so each is listed under its principle. Copy them into your notes for each review. `npm run review` does most of them for you.
+The order matters: when two of them pull against each other, the higher one wins. Every check in a review serves one of them, so each is listed under its principle. Copy them into your notes for each review. [A city](#the-review-of-a-city) needs only a few of them. `npm run review` does most of them for you.
 
 ### 1. Openness
 
@@ -47,7 +47,7 @@ The order matters: when two of them pull against each other, the higher one wins
 - [ ] You read every changed line of code before it ran, scripts too, because they are someone else's code
 - [ ] `npm run check`, `npm run neighbors`, `npm test` and `npm run typecheck -w site` pass. They don't depend on each other
 - [ ] The checks on GitHub pass. For someone's first pull request they wait for an approval, so the same checks passing in your worktree are enough. The Vercel check on a fork fails until someone authorizes it, and that says nothing about the code; there is no Vercel check on a pull request, because Vercel builds only `slim`. To see a change live, run it locally with `npm run dev`
-- [ ] The tour works up to the badge
+- [ ] The tour works up to the badge. For a city, the contributor's own tour before the pull request is enough
 - [ ] A shared change leaves the other cities unchanged, and a test covers it. "What you can decide yourself" below says when a small improvement that other cities feel is fine too
 
 ### 3. Speed
@@ -191,16 +191,30 @@ Decide which kind it is before you start, because each has its own review.
 | Kind | What it changes | How it is reviewed |
 | --- | --- | --- |
 | **A building** | One building, landmark model or business in a place that is already live, with no effect on anything else | Most [merge by themselves](#small-changes-merge-by-themselves), and nobody has to do anything. The others take the fast lane below: no speed test, no live check and two pictures, several together. A cloud session can do it |
-| **A city** | A new place, or a large change to one | [Claude reads it first](#claude-reads-every-pull-request). Then every check under the six principles. Several places from one contributor can [go together](#several-places-together). A cloud session can do it |
+| **A city** | A new place, or a large change to one | [Claude reads it first](#claude-reads-every-pull-request). Then [the review of a city](#the-review-of-a-city), which is short. A cloud session can do it |
 | **The whole site** | Code, or anything else that other places can feel | Claude reads it too. Every check under the six principles, on your own computer. Merge it when the recommendation is very clear, as "What you can decide yourself" says. Never review or merge it in a cloud session |
 
 When in doubt, take the slower kind.
+
+### The review of a city
+
+GitHub's checks and Claude's review, which looks at the map of a new place too, have to pass or leave it to a person, as for every pull request. A person still decides about every new place.
+
+| What it changes | What you do |
+| --- | --- |
+| Only files in `places/` | Decide from its card on `/dev/approvals-queue`. It needs no session |
+| Also the city's own files: its file for the builder, that file's data, its test or its drawing scripts | Read the new code, then approve it. Without a card, use `npm run review -- 31 --train`, which runs none of it |
+| Also something that other places use | That part gets the full review and the speed limits of a change to the whole site |
+
+- **Always look at** privacy, licenses and copyright, and once at the pictures in the description.
+- **Leave out** the tour, a walk, pictures of your own, the checks on your own computer, comparing heights and sources, and a look at the live page.
+- **A small mistake on the map never sends a city back.** Something plainly broken, as in "Always stop for" above, still does.
 
 **After every merge, of any kind:** check that the contributor is on https://opencities.dev/contributors, and that the thank-you comment is on the pull request. `npm run finish` posts it. Neither is ever skipped. The page updates itself, usually within an hour.
 
 ## Start with one command
 
-`npm run review -- 31` does most of the checks: it makes a worktree in `../opencities-pr-31`, merges the newest main, runs every check, measures the speed if something shared changes, takes a picture of each landmark, flies the tour up to the badge, and writes one report in `.cache/review/31/`. It never pushes, merges or comments.
+A city needs this only with `--train`, or not at all: see [the review of a city](#the-review-of-a-city). For the rest, `npm run review -- 31` does most of the checks: it makes a worktree in `../opencities-pr-31`, merges the newest main, runs every check, measures the speed if something shared changes, takes a picture of each landmark, flies the tour up to the badge, and writes one report in `.cache/review/31/`. It never pushes, merges or comments.
 
 The report starts with what needs a person:
 
@@ -242,7 +256,7 @@ Commands by hand on this page use `upstream` for the main repository, `https://g
 
 1. **Read every one first:** its description, comments, code, licenses, and anything private. If one has a problem, leave it out, ask the contributor, and go on with the rest. [A small privacy issue](#fix-a-small-privacy-issue) you fix yourself
 2. **Make one worktree from the newest `main`.** Merge the newest commit of each pull request into it, one merge each, as in the fast lane below: `git merge --no-ff COMMIT -m "Merge pull request #56 from USERNAME/BRANCH" -m "TITLE"`
-3. **Check them all at once:** `npm ci`, `npm run check -- places/us/portland` for each place, then `npm run neighbors`, `npm test` and `npm run typecheck -w site` once. Look for phone numbers and email addresses, because only `npm run review` finds them by itself. Start the site, look at each place's landmarks, and fly its tour
+3. **Check them all at once:** `npm ci`, `npm run check -- places/us/portland` for each place, then `npm run neighbors`, `npm test` and `npm run typecheck -w site` once. Look for phone numbers and email addresses, because only `npm run review` finds them by itself
 4. **If one fails,** make the group again without it
 5. **Push them together,** so the site deploys once: `git fetch upstream main`, merge `upstream/main` in if it moved and repeat the checks it touches, then `git push upstream HEAD:main`, never with force
 6. **Afterwards,** see that the checks on `main` pass and that each place opens on the live site. Then thank everyone with `npm run thank -- 56 59 63`, and remove the worktree
@@ -311,7 +325,7 @@ Trains leave in two lanes, and neither waits for the other or starts over becaus
 
 | | Fast lane | Slow lane |
 | --- | --- | --- |
-| What rides | Changes of places only, with their own file for the builder, its data and their drawing scripts. It is the same rule as for "Cities and parks" in [Who can merge](#who-can-merge) | Everything else, and whatever takes a change back |
+| What rides | Changes of places only, with their own file for the builder, its data, their own test and their drawing scripts. It is the same rule as for "Cities and parks" in [Who can merge](#who-can-merge) | Everything else, and whatever takes a change back |
 | What is built | The places that it changes, and one of each kind, as for a pull request | Every place |
 | When it leaves | As soon as one is ready | When three are ready, or one was cleared an hour ago. One that no person had to clear, or that was in a train before, doesn't wait |
 
@@ -334,7 +348,7 @@ When one lane lands while the other is still checking, the second joins the new 
 
 First `npm run review -- 31 --train` prepares everything to read, as the usual review does, but runs none of the pull request's code: no install, checks, site or pictures. What you read is the pull request's own commit joined with `main` by git alone. It refuses a worktree with changes or commits of its own, and a branch from before the file for each city, which its contributor brings up to date with `npm run split` first, since a train never moves those lines. Where it changes code, it lists the files and stops until you read them and add the `--read COMMIT:MAIN` it prints, the pull request's commit and the `main` it was shown with. When `main` has changed one of its files since, it shows them again and asks for a new one. It records which commit you read. Then `npm run finish -- 31 --train --at COMMIT` pushes nothing and runs none of its code either. `COMMIT` is the whole commit, all 40 characters, that you said yes to, and it refuses if the pull request is at another one, or if the review recorded another one. It checks that the files in the worktree are still the ones you read, and waits until the jobs places, tests and build of GitHub's own checks each ran and passed on that commit. One that was skipped or is missing doesn't count. A plain `npm run finish -- 31` never takes that record, because nothing ran: it needs `npm run review -- 31`. It marks that exact commit with the status `train`, which names #31, its address and the first 12 characters of the `main` you read it on, and the next train takes it, also when it is a city or code. `npm run finish -- 31 --not` takes that back until the train lands it.
 
-- **Only people in "Who can merge" count,** and only those whose row starts with "Everything" for their own. Those whose row starts with "Cities and parks" clear only pull requests that change places, and for a place that they change, its own file in `packages/opencities/src/builder/cities/`, that file's data in `cities/data/`, and the drawing scripts in `site/scripts/art/` that start with its name (William, December 30, 2026). A drawing script whose name also fits another place just as well doesn't count. Docs, tests, other scripts, the engine, workflows and anything else need somebody with "Everything". A row that starts with other words clears nothing. Every train reads the table again on the exact `main` that it pushes onto, so keep its form: the name in bold, then the username in code, and those first words
+- **Only people in "Who can merge" count,** and only those whose row starts with "Everything" for their own. Those whose row starts with "Cities and parks" clear only pull requests that change places, and for a place that they change, its own file in `packages/opencities/src/builder/cities/`, that file's data in `cities/data/`, and the drawing scripts in `site/scripts/art/` that start with its name (William, December 30, 2026). The place's own test in `packages/opencities/tests/` counts too: it has the place's whole name, such as `lyon.test.mjs` or `fr-lyon.test.mjs`, and tests that place's own file for the builder. A drawing script or a test whose name also fits another place just as well doesn't count. Docs, other tests, other scripts, the engine, workflows and anything else need somebody with "Everything". A row that starts with other words clears nothing. Every train reads the table again on the exact `main` that it pushes onto, so keep its form: the name in bold, then the username in code, and those first words
 - **When an agent clears it under a standing yes,** without asking about this very commit, the pull request has to say so, because nobody else can see that conversation (Andy, December 29, 2026). Right before it clears, the agent comments whose yes it was, the whole commit, and how each condition of that yes holds for it. The [`land` skill](../.agents/skills/land/SKILL.md) says how
 - **To clear one from the page,** sign in on `/dev/approvals-queue`, choose Go and press Submit. It sets the same mark in your name, for the same people and by the same rules below, but it doesn't ask for `npm run review` or whether anybody read the change (Andy, December 30, 2026). See ["Submit on the page"](decision-cards.md#submit-on-the-page)
 - **To have an agent clear several that got a Go there,** save the copied JSON and run `npm run decided -- decisions.json`. It says which of them may be cleared, which you have to read first and which it leaves alone, and with `--go 31@COMMIT` for each one that you mean, it says on the pull request whose Go it was, runs the same `finish` command, and takes its own mark back if somebody stepped in meanwhile. It changes none of the rules here. See "Land what got a Go" in [decision-cards.md](decision-cards.md#land-what-got-a-go)
@@ -551,7 +565,7 @@ A place stays claimed while its pull request is open, so one that stands still k
 
 Don't repeat what the command already did:
 
-| Step | How much |
+| Step | How much, except for a city, whose [review](#the-review-of-a-city) is shorter |
 | --- | --- |
 | The pictures in the report | Look once at the sheet, and at a single picture only when something on it looks odd. The command flies the tour, so open Chrome only if it fails, or the change touches the tour or the viewer |
 | Speed | Only for a change to something shared, never for a building or a city. `npm run review` measures once, and skips it when nothing shared changes. The speed test is two runs before and two after, and one of each two is a first visit, as "Speed" above says |
@@ -594,7 +608,7 @@ The checks themselves are under "Our six principles".
 1. **Pick one.** First-time contributors first, then [Claude's order](#the-order-of-app-level-pull-requests) for app-level ones, then the oldest open pull request: `gh pr list --state open --json number,title,createdAt --jq 'sort_by(.createdAt)'`
 2. **Read before you run.** Read the description, and every change outside `places/`. See what changed in the rules since the branch started: `git fetch upstream main && git diff $(git merge-base upstream/main <branch>) upstream/main -- AGENTS.md BUILDING.md`
 3. **Merge `main` into it, in a separate worktree.** Fix conflicts by keeping both sides' intent. Run `npm ci` in the worktree, because a link to another folder's `node_modules` tests that folder's code instead
-4. **Run the checks and look at the pictures.** Bring it up to today's rules where `npm run check` fails. Its warnings and ideas can wait
+4. **Run the checks and look at the pictures.** For a city, do only [its own review](#the-review-of-a-city), also instead of step 3. Bring it up to today's rules where `npm run check` fails. Its warnings and ideas can wait
    - If the pull request improves a place that is already live, look only at what it changed
    - The contributor's before and after pictures show that a shared change leaves other places as they were. Open another city yourself only when they are missing or look wrong
    - Don't write extra tests for something the pull request's own tests cover. If something odd happens, try it once more first
