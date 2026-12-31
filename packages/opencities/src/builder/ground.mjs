@@ -3,6 +3,8 @@ import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { bareGround, levelWater } from "./bare.mjs";
 import { BAVARIA_PHOTO } from "./bavaria.mjs";
+import { BERLIN_PHOTO } from "./berlin.mjs";
+import { BRUSSELS_PHOTO } from "./brussels.mjs";
 import { MUNICH_PHOTO } from "./munich.mjs";
 import { SAO_PAULO_PHOTO } from "./cbers.mjs";
 import { DALLAS, DALLAS_DAY, DALLAS_PHOTO, dallasPhoto } from "./dallas.mjs";
@@ -11,6 +13,7 @@ import { capePhoto } from "./capetown.mjs";
 import { BELFAST, BELFAST_PHOTO, belfastPhoto } from "./belfast.mjs";
 import { COLOGNE_PHOTO } from "./cologne.mjs";
 import { DUBLIN, DUBLIN_PHOTO, dublinPhoto } from "./dublin.mjs";
+import { MELBOURNE, MELBOURNE_PHOTO, melbournePhoto } from "./melbourne.mjs";
 import { METERS } from "./geo.mjs";
 import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
 import { KYOTO, KYOTO_PHOTO, kyotoPhoto, photoOn } from "./kyoto.mjs";
@@ -24,7 +27,9 @@ import { NRW_PHOTO, nrwPaths } from "./nrw.mjs";
 import { DUTCH_PHOTO } from "./netherlands.mjs";
 import { PRAGUE_PHOTO } from "./prague.mjs";
 import { VIENNA_PHOTO } from "./austria.mjs";
+import { PHOTO as SWISS_PHOTO, swissPhotos } from "./switzerland.mjs";
 import { HESSEN_PHOTO } from "./hessen.mjs";
+import { FRANKFURT_PHOTO } from "./frankfurt.mjs";
 import { HOLSTEIN_PHOTO } from "./schleswigholstein.mjs";
 import { TURKU_PHOTO } from "./turku.mjs";
 import { YOKOHAMA, YOKOHAMA_PHOTO, yokohamaPhoto } from "./yokohama.mjs";
@@ -213,6 +218,12 @@ export const PHOTOS = {
     at: ([w, s, e, n], size, { infrared } = {}) => `https://geo.dgterritorio.gov.pt/wms/ortos2025?${new URLSearchParams({ SERVICE: "WMS", VERSION: "1.3.0", REQUEST: "GetMap", LAYERS: `Ortos2025-${infrared ? "IRG" : "RGB"}`, STYLES: "", CRS: "EPSG:4326", BBOX: [s, w, n, e].join(","), WIDTH: size, HEIGHT: size, FORMAT: "image/png", TRANSPARENT: "TRUE" })}`,
     source: { name: "Direção-Geral do Território, Ortofotos 25 cm, Portugal Continental, 2025", license: "CC BY 4.0", url: "https://dados.gov.pt/pt/datasets/ortofotos-25-cm-portugal-continental-2025/" },
   },
+  // Only around Terrassa, from the summer of 2025.
+  terrassa: {
+    country: "es", area: [41.5, 1.94, 41.63, 2.079],
+    at: (box, size) => `https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?${new URLSearchParams({ SERVICE: "WMS", VERSION: "1.1.1", REQUEST: "GetMap", LAYERS: "ortofoto_25cm_color_2025", STYLES: "", SRS: "EPSG:4326", BBOX: box.join(","), WIDTH: size, HEIGHT: size, FORMAT: "image/jpeg" })}`,
+    source: { name: "Institut Cartogràfic i Geològic de Catalunya (ICGC), orthophoto 25 cm, 2025", license: "CC BY 4.0", url: "https://www.icgc.cat/en/Geoinformation-and-Maps/Online-services-Geoservices/WMS-Orthoimages/WMS-Territorial-Orthophoto" },
+  },
   // Only around Mount Fuji.
   jp: { area: FUJI, snowy: true, read: fujiPhoto, source: FUJI_PHOTO },
   // Only around Kyoto.
@@ -246,6 +257,7 @@ export const PHOTOS = {
   // Only around Cologne, whose own photos were taken in summer.
   cologne: COLOGNE_PHOTO,
   // Only around Herborn and Dillenburg. It comes before North Rhine-Westphalia, because that state's box reaches across the border.
+  frankfurt: FRANKFURT_PHOTO,
   hessen: HESSEN_PHOTO,
   // North Rhine-Westphalia. Its server refuses connections from many data centers, so read the photos from a computer at home. The widest one gets more pixels, because villages and castles lie far from the middle of a country town.
   nrw: {
@@ -261,16 +273,28 @@ export const PHOTOS = {
   },
   // Dublin's center from a plane, and the rest from a satellite. June 4, 2023 had no clouds over the city.
   ie: { area: DUBLIN, read: dublinPhoto(satellite(["S2B_MSIL2A_20230604T114349_R123_T29UPV_20240926T153613"], { range: "1000,5000", gamma: 1.6 })), source: DUBLIN_PHOTO },
+  // Melbourne's center from a plane, and the suburbs around it from a satellite. October 8, 2026 had no clouds, and the grass was green.
+  melbourne: { country: "au", area: MELBOURNE, fine: true, read: melbournePhoto(satellite(["S2C_MSIL2A_20261008T001111_R073_T55HCU_20261008T034103"], { range: "1000,5000", gamma: 1.6 })), source: MELBOURNE_PHOTO },
   // The whole country, in summer.
   nl: DUTCH_PHOTO,
   // Only Turku's own.
   fi: TURKU_PHOTO,
   // Only around Geisenfeld so far. Bavaria shares its photos for the whole state.
   de: BAVARIA_PHOTO,
+  // Only around Brussels.
+  be: BRUSSELS_PHOTO,
   // Only around Munich, from the same survey, one square of it at a time.
   munich: MUNICH_PHOTO,
+  // Only around Berlin, whose own photos were taken in summer.
+  berlin: BERLIN_PHOTO,
   // Only Vienna's own.
   at: VIENNA_PHOTO,
+  // Only around Zurich so far. The survey shares its photos for the whole country, but each region was flown in another month, and the ones of May 2022 have leaves here. May 30, 2025 had no clouds over the hills around it.
+  ch: {
+    area: [47.3, 8.43, 47.45, 8.65],
+    read: swissPhotos(satellite(["S2B_MSIL2A_20250530T101559_R065_T32TMT_20250530T130924"], { range: "1000,5000", gamma: 1.6 }), { before: 2022 }),
+    source: { ...SWISS_PHOTO, name: `${SWISS_PHOTO.name}. Beyond the map, contains modified Copernicus Sentinel data 2025`, license: `${SWISS_PHOTO.license}; Copernicus Sentinel data terms (free, full and open)` },
+  },
   // Only Prague's own.
   cz: PRAGUE_PHOTO,
   // Only around Wedel, near Hamburg.
@@ -341,6 +365,12 @@ export const PHOTOS = {
     at: satellite(["S2C_MSIL2A_20260624T110621_R137_T30UWC_20260624T144908", "S2C_MSIL2A_20260624T110621_R137_T30UWB_20260624T144908"], { range: "1000,4000", gamma: 1.6 }),
     source: { name: "Contains modified Copernicus Sentinel data 2026", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
   },
+  // Around Bromsgrove, for the fields and woods between the town and the Lickey Hills. May 13, 2025 had no clouds over it, and the fields were green. The curve is darker than Lincoln's, because the town's pale roofs and car parks turned white.
+  bromsgrove: {
+    country: "gb", area: [52.293, -2.122, 52.3699, -1.996],
+    at: satellite(["S2C_MSIL2A_20250513T112131_R037_T30UWD_20250513T135636"], { range: "1000,5500", gamma: 1.7 }),
+    source: { name: "Contains modified Copernicus Sentinel data 2025", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
+  },
   // Around Valdivia, for the wetlands, the meadows and the wooded hills. December 3, 2026 had no clouds over any of it, and it is the day that says how green the city is.
   cl: {
     area: [-39.95, -73.4, -39.7, -73.1], lawns: true,
@@ -359,6 +389,12 @@ export const PHOTOS = {
   wayanad: {
     country: "in", area: [11.49, 76.0, 11.68, 76.19], roads: { strength: 1 },
     at: satellite(["S2B_MSIL2A_20231227T052229_R062_T43PFN_20231227T091447", "S2B_MSIL2A_20231227T052229_R062_T43PFP_20231227T091307", "S2B_MSIL2A_20231227T052229_R062_T43PEN_20231227T091305", "S2B_MSIL2A_20231227T052229_R062_T43PEP_20231227T091449"], { range: "1000,4000", gamma: 1.6 }),
+    source: { name: "Contains modified Copernicus Sentinel data 2023", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
+  },
+  // Only around Athirappilly, for the rainforest along the Chalakudy River. December 24, 2023 had no clouds here, and the hills were green after the monsoon.
+  athirappilly: {
+    country: "in", area: [10.19, 76.43, 10.41, 76.655], roads: { strength: 1 },
+    at: satellite(["S2B_MSIL2A_20231224T051229_R019_T43PFM_20231224T091844"], { range: "1000,3600", gamma: 1.6 }),
     source: { name: "Contains modified Copernicus Sentinel data 2023", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
   },
   // Only around Nilambur, for the teak forests and the sandbanks of the Chaliyar. November 28, 2018 had no clouds, and the forests were green after the monsoon. Read places/in/nilambur/LESSONS.md before choosing a newer day.

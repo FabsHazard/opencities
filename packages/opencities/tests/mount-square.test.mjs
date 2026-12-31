@@ -96,6 +96,13 @@ test("plain blocks, painted parts and decks share one warmed program through the
   square.dispose();
 });
 
+test("a landmark that people walk through is never the roof of the building beside it", async t => {
+  const city = await cityOf(t), slab = { foot: 0, corners: [0, 5, 0, 200, 0, 0, 0, 0, 200], faces: [["#4c6a34", "plain", 0, 1, 2]] };
+  const drawn = open => { const square = city.mountSquare(spot, { b: [], p: [], t: [], m: [[0, { ...slab, id: "w4", name: "lawn", ...(open && { open }) }]] }, true), n = city.pieces().length; square.dispose(); return n; };
+  const solid = drawn(false);
+  assert.equal(drawn(true), solid - 1);
+});
+
 test("unloads settled geometry without disposing paint used by another square", async t => {
   const city = await cityOf(t), before = [...city.scene.children];
   const first = city.mountSquare(spot, rows, true);
@@ -262,4 +269,41 @@ test("place-specific palettes retain the district selected by style name", async
     const city = await cityOf(t, { style, look: { ...STYLES.city } });
     assert.equal(city.district, expected, style);
   }
+});
+
+test("a held square stays out of the picture and its shadows until it is released, a handful at a time", async t => {
+  const city = await cityOf(t), before = [...city.scene.children], sent = [];
+  const chip = { ...renderer, render: scene => scene.traverse(o => { if (o.isMesh) sent.push(o.geometry); }) };
+  const fetched = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: false, status: 404 });
+  t.after(() => { globalThis.fetch = fetched; });
+  await city.load(chip, () => {}, async () => {}, async () => {});
+  for (const step of city.square(spot, rows, true, true)) step();
+  assert.equal(city.pieces().length, 3, "people can already bump into it");
+  assert.equal(city.holding(), true);
+  sent.length = 0;
+  city.shade();
+  city.settle(10);
+  assert.deepEqual(tileMeshes(city, before), []);
+  assert.equal(sent.length, 0);
+
+  city.release(1);
+  const first = tileMeshes(city, before).filter(mesh => mesh.renderOrder === 10);
+  assert.equal(first.length, 1);
+  assert.deepEqual(sent, [first[0].geometry]);
+  assert.equal(city.holding(), true);
+
+  city.release(Infinity);
+  const all = tileMeshes(city, before).filter(mesh => mesh.renderOrder === 10);
+  assert.equal(all.length, 3);
+  assert.deepEqual(new Set(sent), new Set(all.map(mesh => mesh.geometry)), "each goes over");
+  assert.equal(sent.length, 3, "and only once");
+  assert.equal(city.holding(), false);
+});
+
+test("closing a city also lets go of what was still held", async () => {
+  const city = await buildCity({ reach: 4000, buildings: [], stadiums: [], roads: [], green: [], water: [], land: [], piers: [], islands: [], decks: [[10, 60, 100, 40, 200, 100, 40]], posts: [[100, 100, 40, 0, 10]] }, STYLES.city, { base: "", photos: null }, async () => {});
+  for (const step of city.square(spot, rows, false, true)) step();
+  city.dispose();
+  assert.equal(city.holding(), false);
 });
