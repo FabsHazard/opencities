@@ -64,6 +64,8 @@ A person looks at this after you, in 3D. Tell them what they can't easily see th
 
 **What is still to be done isn't a reason to be `unsure`:** a speed test that is missing or over a limit, a walk or tour that nobody took yet, a box without a tick, or tests that fail only on the author's computer. The people who land it do those. Put them in `risk` on the card if there is one, and leave them out of your findings.
 
+**Nobody measures a city's speed again.** When it changes no code that other cities use, we take the contributor's own numbers as they are, for a very big city too. Another speed test is not a finding. Numbers that are missing or over a limit belong in `risk`, because the contributor is then asked to measure or to make the place lighter.
+
 ## The whole site
 
 This changes what every city runs on, and a person reviews it too. Be their second pair of eyes on the code:

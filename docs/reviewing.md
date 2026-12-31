@@ -52,12 +52,14 @@ The order matters: when two of them pull against each other, the higher one wins
 **Does it stay within every limit, and do the other cities too?** It doesn't have to be as fast as possible. If not, make it lighter first.
 
 - [ ] The speed in the report is within every [speed limit](../README.md#keep-every-place-fast)
-- [ ] Any speed test is two runs before and two after, on a computer that isn't busy. A new city has no before, so it gets two runs. If one is over a limit, say so in the report instead of measuring again
-- [ ] A normal city needs no speed test of your own when it changes nothing shared, and both of these are about three quarters of each limit or less: the sizes that GitHub measured, and the contributor's own speed numbers for the newest map
+- [ ] Any speed test is two runs before and two after, on a computer that isn't busy. If one is over a limit, say so in the report instead of measuring again
+- [ ] A city that changes nothing shared needs no speed test of your own, however big it is. Take the contributor's own numbers as they are. A slow city slows nobody else down, and anyone can make it faster later
+  - If the numbers are missing, or one is over a limit, ask the contributor to measure or to make the place lighter
+  - If it also changes something shared, such as the engine or the builder, the next point counts
   - Find the sizes under **Sizes** in the pull request's checks. They only inform you and never block a merge. GitHub's computers have no graphics card, so they can't say how fast a place opens or whether it freezes
-  - If GitHub measured nothing, for example because the check still waits for an approval, the contributor's table is enough
-- [ ] A change to the whole site and a very big city, such as Paris or London, always get a speed test on a Mac, and it covers a first visit too:
-  - **No extra runs.** Of the two runs before, one is a normal visit and one a first visit, with `FIRST=1` in front of `npm run speed`. The same goes for the two runs after, in the same order. A new city has only the two after
+  - If GitHub measured nothing, for example because the place is too big for it or the check still waits for an approval, the contributor's table is enough
+- [ ] A change to the whole site always gets a speed test of our own on a Mac, because a mistake there slows every city down. The contributor's numbers aren't enough. It covers a first visit too:
+  - **No extra runs.** Of the two runs before, one is a normal visit and one a first visit, with `FIRST=1` in front of `npm run speed`. The same goes for the two runs after, in the same order
   - **Compare like with like:** the first visit before with the first visit after, and the normal one with the normal one. A first visit usually freezes for longer, so comparing it with a normal one says nothing. Measure before and after in one session on the Mac, one right after the other, because the same version can differ a lot from one hour to the next
   - **The longest freeze stays under 200 ms on a first visit too.** The other limits are for a normal visit. The command checks all of them every time, so on a first visit look only at the freeze
   - **After switching versions in a folder, run `npm run prepare-data -w site`** before you measure. The speed test loads the engine that it built, so without it "before" and "after" are the same code. The test warns when the built engine is older than the source
@@ -184,7 +186,7 @@ When in doubt, take the slower kind.
 
 ## Start with one command
 
-`npm run review -- 31` does most of the checks: it makes a worktree in `../opencities-pr-31`, merges the newest main, runs every check, measures the speed, takes a picture of each landmark, flies the tour up to the badge, and writes one report in `.cache/review/31/`. It never pushes, merges or comments.
+`npm run review -- 31` does most of the checks: it makes a worktree in `../opencities-pr-31`, merges the newest main, runs every check, measures the speed if something shared changes, takes a picture of each landmark, flies the tour up to the badge, and writes one report in `.cache/review/31/`. It never pushes, merges or comments.
 
 The report starts with what needs a person:
 
@@ -501,7 +503,7 @@ Don't repeat what the command already did:
 | Step | How much |
 | --- | --- |
 | The pictures in the report | Look once at the sheet, and at a single picture only when something on it looks odd. The command flies the tour, so open Chrome only if it fails, or the change touches the tour or the viewer |
-| Speed | Only for a city or the whole site, never for a building. `npm run review` measures once, and a normal city needs no more when GitHub's sizes and the contributor's numbers are well within the limits. Any other speed test is two runs before and two after. For the whole site or a very big city, one of each two is a first visit, as "Speed" above says |
+| Speed | Only for a change to something shared, never for a building or a city. `npm run review` measures once, and skips it when nothing shared changes. The speed test is two runs before and two after, and one of each two is a first visit, as "Speed" above says |
 | Checks before the push | Skip them if they passed on a `main` from the last hour and the newest `main` merges without conflicts. GitHub runs them again on `main` |
 | Names of private people | Act on one you notice: take out the name and address, and list the home's map id under `"private"` in `place.json`, so a rebuild keeps them out. Don't search the files for them. The command finds phone numbers and email addresses |
 
