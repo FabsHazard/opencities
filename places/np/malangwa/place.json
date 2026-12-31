@@ -13,7 +13,7 @@
   "population": 54550,
   "populationSource": "https://citypopulation.de/en/nepal/mun/admin/sarlahi/1918__malangwa/",
   "qualifies": "Malangwa has about 54,550 people.",
-  "osm": "relation/4589419",
+  "osm": "relation/10532299",
   "style": "city",
   "maintainers": [
     "meravi"
@@ -58,12 +58,46 @@
   },
   "landmarks": [
     {
-      "id": "w907483611",
-      "name": "Chakraghatta Rural Municipality"
+      "id": "n9791697830",
+      "name": "Sarlahi Campus",
+      "shape": [
+        {
+          "ends": [
+            [
+              26.86476,
+              85.55751
+            ],
+            [
+              26.8649,
+              85.55751
+            ]
+          ],
+          "width": 20,
+          "low": 0,
+          "high": 12
+        }
+      ]
     },
     {
-      "id": "w840388746",
-      "name": "Kaudena Rural Municipality"
+      "id": "n13176447447",
+      "name": "Ram Janaki Math",
+      "shape": [
+        {
+          "ends": [
+            [
+              26.86473,
+              85.51128
+            ],
+            [
+              26.86487,
+              85.51128
+            ]
+          ],
+          "width": 20,
+          "low": 0,
+          "high": 12
+        }
+      ]
     },
     {
       "id": "w835425581",
@@ -77,5 +111,6 @@
       "id": "w1044721795",
       "name": "Ward No 3 Office"
     }
-  ]
+  ],
+  "wikidata": "Q1923693"
 }
