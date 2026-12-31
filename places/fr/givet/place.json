@@ -134,56 +134,11 @@
     "rise": -0.05
   },
   "landmarks": [
-    {
-      "id": "r11502184",
-      "name": "Fort de Charlemont",
-      "also": [
-        "w836944833",
-        "w236092972"
-      ],
-      "wikidata": "Q3078162",
-      "names": {
-        "zh": "查理蒙特",
-        "fr": "Fort de Charlemont",
-        "de": "Fort de Charlemont"
-      }
-    },
-    {
-      "id": "w99636851",
-      "name": "Tour Victoire",
-      "wikidata": "Q127414339",
-      "names": {
-        "fr": "Tour Victoire de Givet"
-      }
-    },
-    {
-      "id": "w99639974",
-      "name": "Église Saint-Hilaire",
-      "wikidata": "Q3581772",
-      "names": {
-        "fr": "Église Saint-Hilaire de Givet",
-        "hi": "सेंट-हिलेयर दे ज़िवे गिरजाघर",
-        "tr": "Saint-Hilaire de Givet Kilisesi"
-      }
-    },
-    {
-      "id": "w99635999",
-      "name": "Église Notre-Dame",
-      "wikidata": "Q3580570",
-      "names": {
-        "fr": "Église Notre-Dame de Givet",
-        "hi": "नोत्र-दाम दे झिवे चर्च",
-        "tr": "Notre-Dame de Givet Kilisesi"
-      }
-    },
-    {
-      "id": "w99634759",
-      "name": "Tour Grégoire",
-      "wikidata": "Q126191445",
-      "names": {
-        "fr": "Tour Grégoire de Givet"
-      }
-    }
+    {"id":"r11502184","name":"Fort de Charlemont","also":["w836944833","w236092972"],"wikidata":"Q3078162","names":{"zh":"查理蒙特","fr":"Fort de Charlemont","de":"Fort de Charlemont"}},
+    {"id":"w99636851","name":"Tour Victoire","wikidata":"Q127414339","names":{"fr":"Tour Victoire de Givet"}},
+    {"id":"w99639974","name":"Église Saint-Hilaire","wikidata":"Q3581772","names":{"fr":"Église Saint-Hilaire de Givet","hi":"सेंट-हिलेयर दे ज़िवे गिरजाघर","tr":"Saint-Hilaire de Givet Kilisesi"}},
+    {"id":"w99635999","name":"Église Notre-Dame","wikidata":"Q3580570","names":{"fr":"Église Notre-Dame de Givet","hi":"नोत्र-दाम दे झिवे चर्च","tr":"Notre-Dame de Givet Kilisesi"}},
+    {"id":"w99634759","name":"Tour Grégoire","wikidata":"Q126191445","names":{"fr":"Tour Grégoire de Givet"}}
   ],
   "sources": [
     {
