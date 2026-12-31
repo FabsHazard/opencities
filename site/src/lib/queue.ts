@@ -66,7 +66,7 @@ export type PullNode = {
   files: (Node<File> & { pageInfo?: { hasNextPage: boolean; endCursor: string | null } }) | null; reviews: Node<{ state: string; authorAssociation: string; submittedAt?: string | null; author: { login: string } | null; commit: { oid: string } | null }>; comments?: Node<{ authorAssociation: string; createdAt?: string; author: { login: string } | null }>;
   commits: Node<{ commit: { committedDate?: string; status: { context: Mark | null } | null; statusCheckRollup: { contexts: Node<Context> } | null } }>;
 };
-type Commit = { oid: string; statusCheckRollup: { contexts: Node<Context> } | null };
+type Commit = { oid: string; messageHeadline?: string; parents?: { nodes: { oid: string }[] }; statusCheckRollup?: { contexts: Node<Context> } | null };
 export type Answer = { repository: {
   pullRequests: { nodes: PullNode[]; pageInfo: { hasNextPage: boolean; endCursor: string | null } };
   defaultBranchRef?: { target: { history: { nodes: Commit[] } } } | null;
@@ -176,12 +176,39 @@ export function landingOf(n: Pick<Landed, "mergedAt" | "mergedBy" | "mergeCommit
   return { at: n.mergedAt, how: go ? "go" : itself ? "itself" : "hand", by: go ?? (itself ? null : n.mergedBy?.login ?? null), commit: n.mergeCommit?.oid ?? null };
 }
 
-/** main's newest finished run of Check, and whether a newer one is still running. */
+/** The commits that main itself was at, the newest first. The others in its history came in with a merge, and their checks were about a pull request. */
+export function chainOf(history: Commit[]): Commit[] {
+  const known = new Map(history.map((c) => [c.oid, c])), chain: Commit[] = [];
+  for (let c: Commit | undefined = history[0]; c; c = known.get(c.parents?.nodes[0]?.oid ?? "")) chain.push(c);
+  return chain;
+}
+/** Whether a train that carried pull request `number` passed all three checks. They stand on the commit that main was at when it left. */
+function rodeWell(number: string, before: Commit[]): boolean {
+  return before.some((c) => {
+    const passed = new Map<string, Set<string>>();
+    for (const x of list(c.statusCheckRollup?.contexts)) {
+      const [, part, cars] = /^(?:train \/ )?(places|tests|build) of (.+)$/.exec(x.name ?? "") ?? [];
+      if (!cars || x.conclusion !== "SUCCESS" || x.checkSuite?.app?.slug !== "github-actions" || !/^(?:Fast|Slow) lane$/.test(x.checkSuite.workflowRun?.workflow.name ?? "") || !new RegExp(`#${number}@`).test(cars)) continue;
+      passed.set(cars, (passed.get(cars) ?? new Set()).add(part));
+    }
+    return [...passed.values()].some((parts) => parts.size === REQUIRED.length);
+  });
+}
+/**
+ * main's newest finished run of Check, and whether a newer one is still running.
+ * After a train landed exactly what it had checked, main skips all three. Then the train's own checks count, and without them an older commit does.
+ */
 function mainOf(history: Commit[]): { main: Queue["main"]; running: boolean } {
   let running = false;
-  for (const c of history) {
+  const chain = chainOf(history);
+  for (const [i, c] of chain.entries()) {
     const contexts = list(c.statusCheckRollup?.contexts), results = REQUIRED.map((name) => checkOf(contexts, name, "Check"));
     if (results.every((r) => r === "none")) continue;
+    if (REQUIRED.every((name) => { const all = contexts.filter((x) => x.name === name && x.checkSuite?.workflowRun?.workflow.name === "Check"); return all.length > 0 && all.every((x) => x.conclusion === "SKIPPED"); })) {
+      const number = /^Merge pull request #(\d+) /.exec(c.messageHeadline ?? "")?.[1];
+      if (number && rodeWell(number, chain.slice(i + 1))) return { main: { result: "pass", sha: c.oid }, running };
+      continue;
+    }
     if (results.includes("fail")) return { main: { result: "fail", sha: c.oid }, running };
     if (results.includes("wait") || results.includes("none")) { running = true; continue; }
     return { main: { result: "pass", sha: c.oid }, running };
@@ -215,11 +242,15 @@ const PULLS = `${MOVING} title createdAt baseRefName files(first: 100) { totalCo
 const mergedSince = (since: string, after: string | null) => `search(type: ISSUE, first: 50, query: ${JSON.stringify(`repo:${owner}/${name} is:pr is:merged merged:>=${since.slice(0, 19)}Z sort:updated-desc`)}${after ? `, after: ${JSON.stringify(after)}` : ""}) { issueCount pageInfo { hasNextPage endCursor } nodes { ... on PullRequest { number title ${HOW} author { login } labels(first: 20) { nodes { name } } files(first: 20) { totalCount nodes { path } } commits(last: 1) { nodes { commit { ${TRAIN} } } } } } }`;
 /** The question for the next page of what merged. */
 export const mergedFor = (since: string, after: string) => `{ ${mergedSince(since, after)} }`;
-/** The question for main's checks, how far release is behind, and what merged since `since`. */
+/** The question for main's newest commits, how far release is behind, and what merged since `since`. */
 export const mainFor = (since: string) => `{ ${PROJECT} {
-    defaultBranchRef { target { ... on Commit { history(first: 8) { nodes { oid statusCheckRollup { ${CONTEXTS} } } } } } }
+    defaultBranchRef { target { ... on Commit { history(first: 100) { nodes { oid messageHeadline parents(first: 1) { nodes { oid } } } } } } }
     ref(qualifiedName: "refs/heads/release") { compare(headRef: "main") { aheadBy } } }
   ${mergedSince(since, null)} }`;
+/** The question for the checks of some commits of main. */
+export const checksOfMain = (oids: string[]) => `{ ${PROJECT} { ${oids.map((oid, i) => `c${i}: object(oid: "${oid}") { ... on Commit { oid statusCheckRollup { ${CONTEXTS} } } }`).join(" ")} } }`;
+/** A train brings up to ten merges, and its own checks stand on the commit before them. */
+const BACK = 12;
 /** The question for one page of open pull requests. GitHub gives up after 10 seconds. At the end of 2026, 50 with their checks and files took it 9, and 25 took 5. */
 export const questionFor = (after: string | null) => `{ ${PROJECT} { pullRequests(first: 25, states: OPEN, baseRefName: "main", orderBy: { field: CREATED_AT, direction: ASC }${after ? `, after: ${JSON.stringify(after)}` : ""}) { nodes { ${PULLS} } pageInfo { hasNextPage endCursor } } } }`;
 
@@ -244,7 +275,11 @@ export async function readQueue(ask: (query: string) => Promise<unknown>, live: 
     }
   };
   const merged = async () => {
-    const first = await ask(mainFor(since)) as Pick<Answer, "search"> & { repository: Omit<Answer["repository"], "pullRequests"> };
+    const first = await ask(mainFor(since)) as Pick<Answer, "search"> & { repository: Omit<Answer["repository"], "pullRequests"> }, newest = chainOf(first.repository.defaultBranchRef?.target.history.nodes ?? []).slice(0, BACK);
+    if (newest.length) {
+      const answer = (await ask(checksOfMain(newest.map((c) => c.oid))) as { repository: Record<string, Commit | null> }).repository;
+      newest.forEach((c, i) => { c.statusCheckRollup = answer[`c${i}`]?.statusCheckRollup ?? null; });
+    }
     for (let next = first.search?.pageInfo, i = 0; next?.hasNextPage && next.endCursor && i < 9; i++) {
       const { search } = await ask(mergedFor(since, next.endCursor)) as { search: Found };
       first.search!.nodes.push(...search.nodes);
