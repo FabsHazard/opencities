@@ -6,6 +6,7 @@
 //   TOUR=1 node site/scripts/speed.mjs fr/paris        with a pin on each landmark, as the site itself has them
 //   WALK=1 node site/scripts/speed.mjs fr/paris        only how long the page freezes when someone starts to walk 1.5 seconds after it opened. Goes together with FIRST=1 and DESKTOP=1, and needs avatars/a.glb and avatars/clips/{idle,run,jump}.glb from the site in site/public
 //   SIZES=out.json node site/scripts/speed.mjs fr/paris  writes only the numbers to a file, on a computer without a graphics card. sizes.mjs uses it
+//   OUT=out.json node site/scripts/speed.mjs fr/paris    also writes the numbers and the computer to a file. round.mjs uses it
 // One page at a time, so the numbers are fair. Compare two versions on the same computer, never two computers.
 import { existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { arch, cpus, release, type } from "node:os";
@@ -125,6 +126,7 @@ await browser.close();
 console.table(rows);
 // A time means nothing without the computer it was measured on. site/src/data/timings.json keeps this in `machines`.
 console.log(`Measured on ${about}`);
+if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify({ about, rows }));
 if (process.env.SIZES) { writeFileSync(process.env.SIZES, JSON.stringify(rows)); process.exit(); }
 if (!desktop && !process.env.SLOW && !process.env.WALK) for (const r of rows) {
   const over = Object.entries(MOST).filter(([k, most]) => r[k] > most);
