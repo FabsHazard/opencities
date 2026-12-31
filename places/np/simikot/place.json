@@ -3,31 +3,17 @@
   "name": "Simikot",
   "region": "Karnali Province",
   "country": "Nepal",
-  "names": {
-    "ja": {
-      "name": "フムラ",
-      "region": "カルナリ州"
-    },
-    "hi": {
-      "name": "हुम्ला",
-      "region": "कर्णाली प्रदेश"
-    },
-    "ne": {
-      "name": "हुम्ला",
-      "region": "कर्णाली प्रदेश"
-    }
-  },
   "kind": "city",
   "center": [
     29.9729,
     81.8202
   ],
   "reach": 4300,
-  "population": 55394,
-  "populationSource": "https://www.wikidata.org/wiki/Q28623",
-  "qualifies": "Simikot has about 55,394 people.",
-  "osm": "relation/4586370",
-  "wikidata": "Q28623",
+  "population": 11935,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/humla/6606__simkot/",
+  "qualifies": "Simikot is in Simkot Rural Municipality, which has about 11,935 people.",
+  "osm": "relation/10476384",
+  "wikidata": "Q65410692",
   "style": "city",
   "maintainers": [
     "meravi"
