@@ -134,105 +134,11 @@
     "rise": 0
   },
   "landmarks": [
-    {
-      "id": "w23040893",
-      "name": "Frauenkirche",
-      "wikidata": "Q157229",
-      "names": {
-        "zh": "圣母教堂",
-        "es": "Frauenkirche",
-        "fr": "Frauenkirche",
-        "ja": "聖母教会",
-        "de": "Frauenkirche",
-        "pt": "Frauenkirche Dresden",
-        "it": "Frauenkirche",
-        "ko": "드레스덴 성모교회",
-        "hi": "अवर लेडी गिरजाघर",
-        "pl": "Kościół Marii Panny w Dreźnie",
-        "ru": "Фрауэнкирхе",
-        "he": "פראואנקירכה",
-        "fi": "Frauenkirche",
-        "ar": "كنيسة السيدة العذراء",
-        "id": "Frauenkirche",
-        "tr": "Frauenkirche",
-        "th": "โบสถ์แม่พระเดรสเดิน"
-      }
-    },
-    {
-      "id": "r4283218",
-      "name": "Zwinger",
-      "wikidata": "Q155107",
-      "names": {
-        "zh": "茨温格宫",
-        "es": "Zwinger",
-        "fr": "Zwinger",
-        "ja": "ツヴィンガー宮殿",
-        "de": "Zwinger",
-        "pt": "Zwinger",
-        "it": "Zwinger",
-        "ko": "츠빙거",
-        "pl": "Zwinger",
-        "ru": "Цвингер",
-        "he": "צווינגר",
-        "fi": "Zwinger",
-        "ar": "تسفينغر",
-        "id": "Zwinger",
-        "th": "ซวิงเงอร์"
-      }
-    },
-    {
-      "id": "w14879154",
-      "name": "Dresden Cathedral",
-      "wikidata": "Q666935",
-      "names": {
-        "zh": "宫廷教堂",
-        "es": "Hofkirche",
-        "fr": "Cathédrale de la Sainte-Trinité de Dresde",
-        "ja": "カトリック宮廷教会",
-        "de": "Katholische Hofkirche",
-        "pt": "Catedral da Santíssima Trindade",
-        "it": "Cattedrale della Santissima Trinità",
-        "ko": "드레스덴 대성당",
-        "hi": "ड्रेसडेन कैथेड्रल",
-        "pl": "Katedra Świętej Trójcy w Dreźnie",
-        "ru": "Хофкирхе",
-        "he": "הופקירכה",
-        "fi": "Hofkirche",
-        "ar": "كاتدرائية درسدن",
-        "id": "Katedral Dresden"
-      }
-    },
-    {
-      "id": "w33719917",
-      "name": "Yenidze",
-      "wikidata": "Q512953",
-      "names": {
-        "zh": "耶尼则",
-        "es": "Yenidze",
-        "fr": "Yenidze",
-        "de": "Yenidze",
-        "it": "Yenidze",
-        "pl": "Yenidze",
-        "ru": "Йенидце",
-        "ar": "ينيدزا"
-      }
-    },
-    {
-      "id": "w376265021",
-      "name": "Blue Wonder",
-      "wikidata": "Q567518",
-      "names": {
-        "zh": "蓝色惊奇",
-        "fr": "Blaues Wunder",
-        "ja": "ブラウエス・ヴンダー橋",
-        "de": "Blaues Wunder",
-        "pt": "Blaues Wunder",
-        "it": "Loschwitzer Brücke",
-        "ko": "로슈비츠교",
-        "pl": "Blaues Wunder",
-        "ru": "Голубое чудо"
-      }
-    }
+    {"id":"w23040893","name":"Frauenkirche","wikidata":"Q157229","names":{"zh":"圣母教堂","es":"Frauenkirche","fr":"Frauenkirche","ja":"聖母教会","de":"Frauenkirche","pt":"Frauenkirche Dresden","it":"Frauenkirche","ko":"드레스덴 성모교회","hi":"अवर लेडी गिरजाघर","pl":"Kościół Marii Panny w Dreźnie","ru":"Фрауэнкирхе","he":"פראואנקירכה","fi":"Frauenkirche","ar":"كنيسة السيدة العذراء","id":"Frauenkirche","tr":"Frauenkirche","th":"โบสถ์แม่พระเดรสเดิน"}},
+    {"id":"r4283218","name":"Zwinger","wikidata":"Q155107","names":{"zh":"茨温格宫","es":"Zwinger","fr":"Zwinger","ja":"ツヴィンガー宮殿","de":"Zwinger","pt":"Zwinger","it":"Zwinger","ko":"츠빙거","pl":"Zwinger","ru":"Цвингер","he":"צווינגר","fi":"Zwinger","ar":"تسفينغر","id":"Zwinger","th":"ซวิงเงอร์"}},
+    {"id":"w14879154","name":"Dresden Cathedral","wikidata":"Q666935","names":{"zh":"宫廷教堂","es":"Hofkirche","fr":"Cathédrale de la Sainte-Trinité de Dresde","ja":"カトリック宮廷教会","de":"Katholische Hofkirche","pt":"Catedral da Santíssima Trindade","it":"Cattedrale della Santissima Trinità","ko":"드레스덴 대성당","hi":"ड्रेसडेन कैथेड्रल","pl":"Katedra Świętej Trójcy w Dreźnie","ru":"Хофкирхе","he":"הופקירכה","fi":"Hofkirche","ar":"كاتدرائية درسدن","id":"Katedral Dresden"}},
+    {"id":"w33719917","name":"Yenidze","wikidata":"Q512953","names":{"zh":"耶尼则","es":"Yenidze","fr":"Yenidze","de":"Yenidze","it":"Yenidze","pl":"Yenidze","ru":"Йенидце","ar":"ينيدزا"}},
+    {"id":"w376265021","name":"Blue Wonder","wikidata":"Q567518","names":{"zh":"蓝色惊奇","fr":"Blaues Wunder","ja":"ブラウエス・ヴンダー橋","de":"Blaues Wunder","pt":"Blaues Wunder","it":"Loschwitzer Brücke","ko":"로슈비츠교","pl":"Blaues Wunder","ru":"Голубое чудо"}}
   ],
   "private": [
     "w125936129",
