@@ -1,0 +1,118 @@
+{
+  "id": "np/khandbari",
+  "name": "Khandbari",
+  "region": "Koshi Province",
+  "country": "Nepal",
+  "names": {
+    "ja": {
+      "name": "サンクワサバー",
+      "region": "コシ州"
+    },
+    "hi": {
+      "name": "सङ्खुवासभा जिल्ला",
+      "region": "कोशी प्रदेश"
+    },
+    "pl": {
+      "name": "Sankhuwasabha"
+    },
+    "ne": {
+      "name": "सङ्खुवासभा",
+      "region": "कोशी प्रदेश"
+    }
+  },
+  "kind": "city",
+  "center": [
+    27.36668,
+    87.2068
+  ],
+  "reach": 6000,
+  "population": 158041,
+  "populationSource": "https://www.wikidata.org/wiki/Q28596",
+  "qualifies": "Khandbari has about 158,041 people.",
+  "osm": "relation/4589469",
+  "wikidata": "Q28596",
+  "style": "city",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 17287,
+    "drawn": 17287,
+    "recorded": 0,
+    "floors": 3,
+    "guessed": 17284,
+    "sections": 2,
+    "bridges": 0,
+    "trees": 44244,
+    "mappedTrees": 0
+  },
+  "relief": 897,
+  "built": "2026-12-31",
+  "added": "2026-12-31",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "view": {
+    "at": [
+      27.36668,
+      87.2068
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w994962866",
+      "name": "Khandbari Municipality Office"
+    },
+    {
+      "id": "w606935943",
+      "name": "LingLing ,School"
+    },
+    {
+      "id": "w606935454",
+      "name": "LingLing, School"
+    },
+    {
+      "id": "w749105911",
+      "name": "sandip shop"
+    },
+    {
+      "id": "n13444491101",
+      "name": "Citizens Bank",
+      "shape": [
+        {
+          "ends": [
+            [
+              27.37931,
+              87.20653
+            ],
+            [
+              27.37945,
+              87.20653
+            ]
+          ],
+          "width": 16,
+          "low": 0,
+          "high": 20
+        }
+      ]
+    }
+  ],
+  "private": [
+    "w606029056"
+  ]
+}
