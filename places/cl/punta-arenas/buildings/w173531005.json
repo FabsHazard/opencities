@@ -1,0 +1,111 @@
+{
+  "id": "w173531005",
+  "name": "Banco Estado",
+  "by": "FabsHazard",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/173531005",
+    "https://commons.wikimedia.org/wiki/File:Banco_Estado.JPG"
+  ],
+  "notes": "The green roof and corner turret follow the plaza elevation. The 14.2 m top uses the mapped building height. Simple volumes based on the mapped outline. Heights, colors and roof profiles are estimates. Visual reference by Jgaldames (CC BY-SA 3.0). No image textures. Checked 2026-12-31.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -53.1636328,
+          -70.908723
+        ],
+        [
+          -53.1637652,
+          -70.9083753
+        ],
+        [
+          -53.1634278,
+          -70.9080179
+        ],
+        [
+          -53.1632954,
+          -70.9083656
+        ]
+      ],
+      "base": 0,
+      "top": 1,
+      "wall": "#92857a",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          -53.1636328,
+          -70.908723
+        ],
+        [
+          -53.1637652,
+          -70.9083753
+        ],
+        [
+          -53.1634278,
+          -70.9080179
+        ],
+        [
+          -53.1632954,
+          -70.9083656
+        ]
+      ],
+      "base": 1,
+      "top": 6,
+      "wall": "#ebe3cf",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          -53.1636328,
+          -70.908723
+        ],
+        [
+          -53.1637652,
+          -70.9083753
+        ],
+        [
+          -53.1634278,
+          -70.9080179
+        ],
+        [
+          -53.1632954,
+          -70.9083656
+        ]
+      ],
+      "base": 6,
+      "top": 10.5,
+      "wall": "#ebe3cf",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          -53.1636328,
+          -70.908723
+        ],
+        [
+          -53.1637652,
+          -70.9083753
+        ],
+        [
+          -53.1634278,
+          -70.9080179
+        ],
+        [
+          -53.1632954,
+          -70.9083656
+        ]
+      ],
+      "base": 10.5,
+      "top": 13.5,
+      "wall": "#476454",
+      "windows": "none",
+      "roof": "gable",
+      "roofHeight": 2.9,
+      "roofColor": "#476454"
+    }
+  ]
+}
