@@ -16,7 +16,7 @@ export function housesOf(folder, place) {
   return (data, numbers) => styleHouses(data, place.center, houses, numbers, known);
 }
 
-const RULE = ["style", "skip", "area", "streets", "walls", "roofs", "years", "front", "height", "size", "share", "source", "checked"], DAY = /^\d{4}-\d{2}-\d{2}$/;
+const RULE = ["style", "skip", "area", "streets", "buildings", "facing", "walls", "roofs", "years", "front", "height", "size", "share", "source", "checked"], DAY = /^\d{4}-\d{2}-\d{2}$/;
 const range = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isFinite(n) && n >= 0) && v[0] < v[1];
 /** What is wrong with a houses.json. */
 export function checkHouses(houses, center, roads, years = false) {
@@ -32,6 +32,8 @@ export function checkHouses(houses, center, roads, years = false) {
     for (const k of ["walls", "roofs"]) if (r[k] !== undefined && !(Array.isArray(r[k]) && r[k].length && r[k].every((c) => /^#[0-9a-f]{6}$/.test(c)))) say(`has "${k}" that isn't a list of colors such as "#8d4f38"`);
     if (r.streets !== undefined && !(Array.isArray(r.streets) && r.streets.length && r.streets.every((s) => typeof s === "string" && s))) say('has "streets" that isn\'t a list of names');
     else if (r.streets) { const known = new Set(roads?.names); for (const s of r.streets) if (!known.has(s)) say(`names the street "${s}", which road-facts.json doesn't have`); }
+    if (r.buildings !== undefined && !(Array.isArray(r.buildings) && r.buildings.length && r.buildings.every((id) => /^[wr]\d+$/.test(id)))) say('has "buildings" that isn\'t a list of map ids such as "w825379781"');
+    if (r.facing !== undefined && !(r.facing && typeof r.facing === "object" && !Array.isArray(r.facing) && Object.entries(r.facing).every(([id, v]) => r.buildings?.includes?.(id) && Number.isFinite(v) && v >= 0 && v < 360))) say('has a "facing" that isn\'t a compass bearing from 0 to 360 for some of its "buildings"');
     if (r.years !== undefined && !(range(r.years) && r.years.every(Number.isInteger))) say('has "years" that aren\'t [first, last]');
     else if ((r.years || r.front) && !years) say('has "years" or a "front", and neither the map nor a years.json says when buildings here were built. For a city whose records we know, npm run years makes it');
     if (r.front !== undefined && !(typeof r.front === "string" && r.front)) say('has a "front" that isn\'t a word from years.json, such as "brownstone"');
