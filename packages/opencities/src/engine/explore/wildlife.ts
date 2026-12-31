@@ -221,8 +221,8 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
     }
     return false;
   };
-  /** Whether a flock is on the ground in front of someone, near enough to see it well. */
-  const company = () => flocks.some((l) => l.on && l.slot === "land" && !l.gone && l.birds.some((b) => LOW_SEATS.has(b.seat) && Math.hypot(b.home.x - me.x, b.home.z - me.z) < 14 && Math.abs(turned(ahead, Math.atan2(b.home.x - me.x, b.home.z - me.z))) < 0.7));
+  /** Whether a flock, or more, is on the ground in front of someone, near enough to see it well. */
+  const company = (most = 1) => flocks.filter((l) => l.on && l.slot === "land" && !l.gone && l.birds.some((b) => LOW_SEATS.has(b.seat) && Math.hypot(b.home.x - me.x, b.home.z - me.z) < 14 && Math.abs(turned(ahead, Math.atan2(b.home.x - me.x, b.home.z - me.z))) < 0.7)).length >= most;
   /** Someone came too near, or it is time to look elsewhere. */
   const leave = (l: Flock, away: Scare | null) => {
     l.stay = between(25, 80);
@@ -287,7 +287,7 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
       return;
     }
     // The first few are on the ground in front of whoever arrives. Later more turn up ahead of someone who walks, or they would only ever pass the same ones.
-    const i = flocks.indexOf(l), first = early && (l.id === "chicken" || (i < 5 && !company()));
+    const i = flocks.indexOf(l), first = early && (l.id === "chicken" || (i < 5 && !company(2)));
     const place = first ? landing(l.id, habit, birds.length, 5, 13, false, false, ahead, 0.45, true) : early ? landing(l.id, habit, birds.length, 5, 40, false) : pace > 4 && i % 2 ? landing(l.id, habit, birds.length, TINY, 95, true, false, ahead, 0.5) : landing(l.id, habit, birds.length, 24, 80, true);
     // Another kind may like it better here.
     if (!place) { if (Math.random() < 0.34) l.birds = []; return; }
@@ -418,9 +418,9 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
       else if (Math.abs(turn) < 1.2) { b.x += (dx / left) * v; b.z += (dz / left) * v; b.y += (b.aim.y - b.y) * Math.min(1, v / left); }
       b.look += -b.look * ease(8);
       // Pigeons and many others hold their heads still for a moment, then push them forward. Small birds hop on both feet.
-      const steps = v / Math.max(0.05, tip * (habit.step === "hop" || tip < 0.13 ? 0.9 : 0.28));
+      const steps = v / Math.max(0.05, tip * (habit.step === "hop" || tip < 0.195 ? 0.9 : 0.28));
       b.hop = swims ? 0 : (b.hop + steps) % 1;
-      const hops = habit.step === "hop" || (tip < 0.13 && habit.step === "walk"), nods = !swims && !hops && habit.step === "walk" && !runs;
+      const hops = habit.step === "hop" || (tip < 0.195 && habit.step === "walk"), nods = !swims && !hops && habit.step === "walk" && !runs;
       b.down += ((nods ? -0.085 * tip * (b.hop < 0.3 ? b.hop / 0.3 : 1 - (b.hop - 0.3) / 0.7) : 0) - b.down) * (nods ? 1 : ease(9));
       return;
     }
@@ -478,7 +478,7 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
       if (away < 45 && !swims && b.how !== "wheel" && b.seat !== "tree" && b.seat !== "lamp" && b.seat !== "stem") shade(b.x, b.y, b.z, (stands ? b.y : seats.under(b.x, b.y, b.z)) + high * 0.5, 0.12 + tip * 0.65);
       // A small bird would drown in the blades, so it stands higher in them, up to its belly.
       b.lift += (Math.max(0, high * 0.9 - belly) - b.lift) * Math.min(1, dt * 6);
-      const hops = stands && b.hop > 0 && (l.habit.step === "hop" || (tip < 0.13 && l.habit.step === "walk")) ? Math.sin(b.hop * Math.PI) * tip * 0.35 : 0;
+      const hops = stands && b.hop > 0 && (l.habit.step === "hop" || (tip < 0.195 && l.habit.step === "walk")) ? Math.sin(b.hop * Math.PI) * tip * 0.35 : 0;
       // A swimmer sits in the water up to a third of its body, and rocks with it.
       pose.position.set(b.x, b.y + b.lift + hops - b.sits * belly * LOW - (swims ? belly + tip * (0.04 + 0.06 * tip) - Math.sin(time * 1.7 + b.seed * 30) * 0.012 : 0), b.z); pose.rotation.set(b.pitch, b.yaw, b.bank); pose.scale.setScalar(0.95 + 0.1 * ((b.seed * 13.7) % 1)); pose.updateMatrix(); pose.scale.setScalar(1);
       (away < CLOSE * (0.7 + tip) ? nearOf(b.id, row) : row.far).add(pose.matrix, b.fold + b.sits, b.beat, b.look, b.down, undefined, swims ? b.y : DRY);

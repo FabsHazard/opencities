@@ -6,7 +6,7 @@ import PLACES from "../src/engine/explore/wildlife-places.json" with { type: "js
 import { LOOKS } from "../src/engine/explore/bird-looks.ts";
 import { NAMES } from "../src/engine/explore/bird-names.ts";
 import { crownTop, seatsOf, spacing } from "../src/engine/explore/bird-seats.ts";
-import { birdShape } from "../src/engine/explore/bird-shape.ts";
+import { birdShape, larger } from "../src/engine/explore/bird-shape.ts";
 import { membersOf } from "../src/engine/explore/bird-ways.ts";
 import { animalsOf, wildlifeOf } from "../src/engine/explore/wildlife.ts";
 import { Stage } from "../src/engine/stage.ts";
@@ -38,6 +38,12 @@ test("every bird has a shape with real sizes", () => {
     assert.ok(SIZES[look.like ?? id], `${id} has no measurements`);
     for (const plain of [true, false]) { const { geometry, measures: m } = birdShape(id, look, plain); assert.ok(geometry.attributes.position.array.every(Number.isFinite), id); assert.ok(m.tip > 0.05 && m.tip < 1.8 && m.tall > 0.03 && m.tall < 1.9, `${id}: ${m.tip} by ${m.tall}`); }
   }
+});
+test("small birds are drawn half again as large, and hens, egrets and gulls at their real size", () => {
+  const by = (id) => larger(LOOKS[id], SIZES[LOOKS[id].like ?? id][4]);
+  for (const id of ["house-sparrow", "zebra-dove", "common-myna"]) assert.equal(by(id), 1.5, id);
+  for (const id of ["hen", "chick", "eastern-cattle-egret", "black-headed-gull", "mallard"]) assert.equal(by(id), 1, id);
+  assert.ok(by("pigeon") > 1 && by("pigeon") < 1.2);
 });
 test("cities list only birds and squirrels that we draw", () => {
   for (const place of Object.keys(PLACES)) {

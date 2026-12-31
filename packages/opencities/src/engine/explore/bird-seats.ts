@@ -155,7 +155,7 @@ export function seatsOf(world: Pick<World, "ground" | "floor" | "push" | "bridge
       }
       // Tall grass would hide them, so only small birds come down there, on top of its stems.
       if (grass && grass.tall(x, z) > 0.2) {
-        if (wide > 0.17) return null;
+        if (wide > 0.255) return null;
         const out: Place[] = [];
         for (let k = 0; k < count * 2 && out.length < Math.min(count, 5); k++) {
           const a = Math.random() * TAU, d = k && between(0.7, 3.5), at = grass.stem(x + Math.sin(a) * d, z + Math.cos(a) * d, 0.8);
