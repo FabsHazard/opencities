@@ -50,8 +50,9 @@ export function draw(o) {
       const long = hypot(q[0] - p[0], q[1] - p[1]), h = (z1 - z0) / n; for (let i = 0; i < n; i++) { const w = (long * (n - i)) / n / 2; d.slab(m, p, q, long / 2 - w, long / 2 + w, z0 + i * h, z0 + (i + 1) * h, 0.12, thick); }
       if (niche) for (let i = 0; i < count; i++) { const t = (long * (i + 0.5)) / count, high = z0 + (1 - Math.abs(t - long / 2) / (long / 2)) * (z1 - z0) - h * 1.1; if (high > z0 + 1.3) { const u = [(q[0] - p[0]) / long, (q[1] - p[1]) / long], e = [u[1] * 0.13, -u[0] * 0.13]; d.hole(niche, [p[0] + e[0], p[1] + e[1]], [q[0] + e[0], q[1] + e[1]], t, (long / count) * 0.5, z0 + 0.5, high, { arch: true }); } }
     },
-    /** Saves the shape as a model, with a light shape of about `far` triangles for the view from far away. `simple` is a drawing around the same spot that serves as the light shape instead, for something so thin that nothing would be left. */
-    async save({ far, simple, ...about }) {
+    /** Saves the shape as a model, with a light shape of about `far` triangles for the view from far away. `simple` is a drawing around the same spot that serves as the light shape instead, for something so thin that nothing would be left. `gates` are ways through it: a width, a height above its ground and both ends, 1 m outside. */
+    async save({ far, simple, gates, ...about }) {
+      if (gates) about.gates = gates.map(([width, height, ...ends]) => ({ width, height: Math.round(height * 10) / 10, ends: ends.map((e) => { const p = from(half(e)); return [p.lat, p.lon].map((v) => Math.round(v * 1e6) / 1e6); }) }));
       const out = mkdtempSync(join(tmpdir(), "malmo-")), file = join(out, "model.glb"), data = glb(s), p = from(half(o));
       try { writeFileSync(file, data); await addLandmark(folder, file, { at: [p.lat, p.lon].map((v) => Math.round(v * 1e7) / 1e7), by: "jgerell", license: "ODbL-1.0", credit: "Landmark drawings for OpenCities, by jgerell", ...about }, () => {}); } finally { rmSync(out, { recursive: true }); }
       const light = await lightShape(simple ? (await readGlb(glb(simple.s))).soup : await farShape((await readGlb(data)).soup, far)), model = { ...read(`models/${about.id}.json`), ...light };
@@ -60,6 +61,28 @@ export function draw(o) {
     },
   };
   return d;
+}
+/** The viewer lets people stand 0.8 m outside a floor, so a floor is that much narrower than its planks on each side. It must be at least 2 m wide. */
+const EDGE = 0.8;
+/** One strip to walk on, `half` meters to each side of `line`. The line is spots in meters from the map's center, each with its height above the map's zero. */
+export const floor = (half, line) => {
+  const bend = line.filter(([, , z], i) => i === 0 || i === line.length - 1 || Math.abs(z - line[i - 1][2]) > 0.02 || Math.abs(z - line[i + 1][2]) > 0.02 || line[i].bend);
+  return [Math.max(2, Math.round((half - EDGE) * 20) / 10), ...bend.flatMap(([x, y, z]) => [Math.round(x * 2), Math.round(y * 2), Math.round(z * 20) / 10])];
+};
+/** Strips that cover a deck of any shape at one height, except its `holes`. They run along the angle `turn` in degrees. */
+export function floorsOver(ring, holes, z, turn = 0) {
+  const { L } = axes([0, 0], turn), back = axes([0, 0], -turn).L, edges = [ring, ...holes].flatMap((r) => r.map((p, i) => [p, r[(i + 1) % r.length]]));
+  const within = (r, [x, y]) => { let is = false; r.forEach((p, i) => { const q = r[(i + 1) % r.length]; if (p[1] > y !== q[1] > y && x < ((q[0] - p[0]) * (y - p[1])) / (q[1] - p[1]) + p[0]) is = !is; }); return is; };
+  const gap = ([x, y]) => Math.min(...edges.map(([[a, b], [c, d]]) => { const u = c - a, v = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1))); return hypot(a + u * t - x, b + v * t - y); }));
+  const on = (p) => within(ring, p) && !holes.some((r) => within(r, p)) && gap(p) >= 0.9, spots = ring.map((p) => back(...p)), [x0, x1, y0, y1] = [0, 1].flatMap((k) => [Math.min(...spots.map((p) => p[k])), Math.max(...spots.map((p) => p[k]))]), out = [];
+  for (let y = y0 + 1; y < y1; y += 1.5) { let from; for (let x = x0; x <= x1 + 0.5; x += 0.5) { const ok = x <= x1 && on(L(x, y)); if (ok && from === undefined) from = x; if (!ok && from !== undefined) { const end = Math.max(x - 0.5, from + 0.5); out.push(floor(1.8, [[...L(from, y), z], [...L(end, y), z]])); from = undefined; } } }
+  return out;
+}
+/** Writes floors into the scene, in place of those that lie in the same area. `npm run new` leaves them out. */
+export function saveFloors(floors) {
+  const scene = read("scene.json"), box = (l) => [0, 1].flatMap((k) => { const v = l.flatMap((f) => f.slice(1).filter((_, i) => i % 3 === k)); return [Math.min(...v), Math.max(...v)]; }), [x0, x1, y0, y1] = box(floors);
+  const others = (scene.floors ?? []).filter((f) => { const [a, b, c, d] = box([f]); return a < x0 - 2 || b > x1 + 2 || c < y0 - 2 || d > y1 + 2; });
+  writeFileSync(`${folder}scene.json`, JSON.stringify({ ...scene, floors: [...others, ...floors] })); console.log(`${floors.length} floors to walk on.`);
 }
 /** A building's own axes: u along `angle` in degrees from east, and v to its left. */
 export const axes = (o, angle) => { const a = (angle * Math.PI) / 180, c = Math.cos(a), n = Math.sin(a), L = (u, v) => [o[0] + u * c - v * n, o[1] + u * n + v * c]; return { L, rect: (u0, u1, v0, v1) => [L(u0, v0), L(u1, v0), L(u1, v1), L(u0, v1)] }; };

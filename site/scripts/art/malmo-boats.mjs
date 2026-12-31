@@ -1,6 +1,6 @@
 // The ships, boats and piers of Malmö: the submarine U3 at the Technology and Maritime Museum, three moored ships that had been drawn as houses, the marinas Lagunen and Dockan, and the bathing piers along Ribersborg beach, where no boats lie.
 // Run with: node site/scripts/art/malmo-boats.mjs [id of one model], after malmo-ground.mjs. Ships keep the outline and piers the line they have on OpenStreetMap. Heights, colors and rigging are estimated. The hulls and small boats follow stockholm-ships.mjs.
-import { chance, draw, ground, read, SEA } from "./malmo-kit.mjs";
+import { chance, draw, floor, ground, read, saveFloors, SEA } from "./malmo-kit.mjs";
 import { shore } from "./stockholm-shore.mjs";
 
 const { abs, hypot, max, min, round, sin, cos, PI } = Math, only = process.argv[2], wetAt = shore(read("scene.json")), WATER = SEA - 5, SELF = "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/malmo.mjs";
@@ -66,6 +66,8 @@ function pier(c, line, which, water = WATER) {
     S.skin(k % 2 ? C.plank : C.board, [ring(0.28), ring(0)], { base: true }); if (k % 2 === 0) for (const e of [-1, 1]) S.bar(C.pile, side(a, e * 0.86, -1.6), side(a, e * 0.86, y + 0.16), 0.22);
   });
 }
+/** The planks of a pier, to walk on, at the heights that `pier` gives them. */
+const planks = (line) => { const spots = [], z = (p) => max(WATER + 5 + DECK, ground([p[0] * 2, p[1] * 2]) + 0.12); along(line, 4, (a, b) => { if (!spots.length) spots.push([...a, z(a)]); spots.push(Object.assign([...b, z(b)], { bend: line.some((p) => hypot(p[0] - b[0], p[1] - b[1]) < 0.01) })); }); return floor(HALF, spots); };
 /** How far a spot is from the closest pier. */
 const toPier = (p, lines) => { let best = Infinity; for (const l of lines) for (let i = 0; i + 1 < l.length; i++) { const [a, b] = [l[i], l[i + 1]], d = [b[0] - a[0], b[1] - a[1]], t = max(0, min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2 || 1))); best = min(best, hypot(p[0] - a[0] - d[0] * t, p[1] - a[1] - d[1] * t)); } return best; };
 /** Boats side by side along a pier, wherever there is water for them, each with a mooring pole behind it. `taken` holds the ones that are there already, and `piers` all the lines that a boat must not lie across. */
@@ -155,5 +157,5 @@ for (const [id, name, building, o, lines, boats] of PIERS) {
   if (only && only !== id) continue; const c = base(o), taken = []; let n = 0; lines.forEach((l, i) => pier(c, l, i)); if (boats) for (const l of lines) n += moor(c, l, taken, lines, { sails: 0.55 }); console.log(`${name}: ${n} boats at ${lines.length} piers.`);
   // Seen from far away, a bathing pier is one plain plank for each straight stretch.
   const simple = boats ? undefined : draw(o); if (simple) for (const l of lines) for (let i = 0; i + 1 < l.length; i++) { const [a, b] = [l[i], l[i + 1]], long = hypot(b[0] - a[0], b[1] - a[1]), n = [(-(b[1] - a[1]) / long) * HALF, ((b[0] - a[0]) / long) * HALF], z = WATER + 5 - simple.zero + DECK; simple.block(C.board, [[a[0] - n[0], a[1] - n[1]], [b[0] - n[0], b[1] - n[1]], [b[0] + n[0], b[1] + n[1]], [a[0] + n[0], a[1] + n[1]]], z - 0.3, z); }
-  await c.save({ far: 40, simple, id, name, building, open: true, hollow: true, notes: boats ? "The piers and the marina are on OpenStreetMap. The boats are examples, since boats come and go." : "The piers are on OpenStreetMap. Their width and height are estimated.", ...saved });
+  await c.save({ far: 40, simple, id, name, building, open: true, hollow: true, notes: boats ? "The piers and the marina are on OpenStreetMap. The boats are examples, since boats come and go." : "The piers are on OpenStreetMap. Their width and height are estimated.", ...saved }); saveFloors(lines.map(planks));
 }

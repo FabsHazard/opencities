@@ -2,7 +2,7 @@
 // Plans are from OpenStreetMap. Heights, proportions and colors are estimated from openly licensed photos, listed in SOURCES.md in the place's folder.
 // The church and the City Hall have detail, because their architects died more than 70 years ago. The top of the church's tower, the castle's museum wings of 1937 and the bath are plain volumes on purpose. See LESSONS.md there.
 // Run with: node site/scripts/art/malmo.mjs [church|hall|castle|bath]. Run it after npm run new.
-import { axes, chance, draw, SEA } from "./malmo-kit.mjs";
+import { axes, chance, draw, floor, floorsOver, saveFloors, SEA } from "./malmo-kit.mjs";
 
 const { PI, cos, sin, hypot } = Math, wanted = process.argv[2], SELF = "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/malmo.mjs";
 const PANE = "glass #39444a", DARK = "paint #231f1c", GOLD = "gold #c79b45", COPPER = "copper #86b8a0";
@@ -117,6 +117,7 @@ function castle() {
   // The bridge over the moat
   const [p, q] = [[-613.6, -86], [-625.6, -41.5]], l = hypot(q[0] - p[0], q[1] - p[1]), side = [(q[1] - p[1]) / l, -(q[0] - p[0]) / l], z = Math.max(0.5, d.high(q) + 0.25), at = (t, e) => [p[0] + (q[0] - p[0]) * t + side[0] * e, p[1] + (q[1] - p[1]) * t + side[1] * e], deck = [at(0, -2.6), at(0, 2.6), at(1, 2.6), at(1, -2.6)].reverse();
   d.block("wood #6d5a48", deck, z - 0.5, z, "wood #8d7a64"); for (const e of [-2.5, 2.5]) { d.bar("wood #5a4a3c", at(0, e), z + 1, at(1, e), z + 1, 0.14); for (let i = 0; i <= 12; i++) d.bar("wood #5a4a3c", at(i / 12, e), i % 2 ? z : -5, at(i / 12, e), z + 1, 0.16); }
+  d.floors = [floor(2.6, [[...at(0, 0), d.zero + z], [...at(1, 0), d.zero + z]])];
   return d;
 }
 
@@ -129,21 +130,27 @@ function bath() {
   d.top(DECK, outer, F, pools); d.sides(DECK, outer, F - 0.45, F); for (const r of pools) d.sides(DECK, r, F - 0.45, F, true);
   const piles = (ring, step) => ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length], l = hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / step)); for (let k = 0; k < n; k++) { const g = [p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n]; d.bar(PILE, g, sea - 1.5, g, F - 0.4, 0.3); } }); piles(outer, 3); pools.forEach((r) => piles(r, 4));
   // The cabins and saunas, as they stand on OpenStreetMap: a long thin wall along each side, and rows of cabins between the pools.
+  // The way in from the pier goes straight through the entrance building.
+  const DOOR = [[-1931.6, -105.8], [-1929.2, -104.5], [-1935.5, -91.6], [-1938.1, -91.5]], LINTEL = F + 2.5;
   const cabins = [
-    [[-1916.5, -87], [-1903, -80], [-1930.5, -27.5], [-1929, -26.5], [-1900, -81], [-1919, -91], [-1928, -95.5], [-1924.5, -102], [-1932, -106], [-1943, -112], [-1946.5, -105.5], [-1954, -109.5], [-1972, -119.5], [-1973, -117.5], [-1972, -117], [-1982, -97.5], [-2001, -92.5], [-2000, -89], [-1979.5, -94.5], [-1969, -89.5], [-1968, -92], [-1977.5, -97], [-1968.5, -115], [-1957.5, -109.5], [-1958, -108.5], [-1943, -100.5], [-1944, -98.5], [-1942, -93], [-1949, -81], [-1950.5, -78.5], [-1964, -54.5], [-1968, -56.5], [-1974.5, -45.5], [-1978.5, -48.5], [-1984.5, -44], [-1977, -36.5], [-1962, -28], [-1960, -32], [-1961, -33], [-1959.5, -35], [-1964.5, -37.5], [-1957, -50.5], [-1961, -52.5], [-1947, -76.5], [-1945, -78.5], [-1945.5, -79], [-1938.5, -91.5], [-1928.5, -92], [-1917, -86]],
+    [[-1916.5, -87], [-1903, -80], [-1930.5, -27.5], [-1929, -26.5], [-1900, -81], [-1919, -91], [-1928, -95.5], [-1924.5, -102], DOOR[1], DOOR[2], [-1928.5, -92], [-1917, -86]],
+    [DOOR[0], [-1932, -106], [-1943, -112], [-1946.5, -105.5], [-1954, -109.5], [-1972, -119.5], [-1973, -117.5], [-1972, -117], [-1982, -97.5], [-2001, -92.5], [-2000, -89], [-1979.5, -94.5], [-1969, -89.5], [-1968, -92], [-1977.5, -97], [-1968.5, -115], [-1957.5, -109.5], [-1958, -108.5], [-1943, -100.5], [-1944, -98.5], [-1942, -93], [-1949, -81], [-1950.5, -78.5], [-1964, -54.5], [-1968, -56.5], [-1974.5, -45.5], [-1978.5, -48.5], [-1984.5, -44], [-1977, -36.5], [-1962, -28], [-1960, -32], [-1961, -33], [-1959.5, -35], [-1964.5, -37.5], [-1957, -50.5], [-1961, -52.5], [-1947, -76.5], [-1945, -78.5], [-1945.5, -79], [-1938.5, -91.5], DOOR[3]],
     [[-1969.5, -95.5], [-1967.5, -94.5], [-1960.5, -107.5], [-1962.5, -108.5]], [[-1968.5, -89], [-1969.5, -87.5], [-1964.5, -84.5], [-1963.5, -86.5]], [[-1965.5, -90], [-1962, -88.5], [-1954, -104.5], [-1957, -106]], [[-1923, -87.5], [-1937.5, -61.5], [-1936.5, -61], [-1944, -47], [-1940.5, -45.5], [-1933, -59.5], [-1919, -85]],
   ];
-  for (const r of cabins) d.solid(GREEN, r, F - 0.1, TOP, ROOF);
+  for (const r of cabins) d.solid(GREEN, r, F - 0.1, TOP, ROOF); d.solid(GREEN, DOOR, LINTEL, TOP, ROOF);
   for (const [x, y] of [[-1947.5, -109], [-1927, -98.5]]) { const { rect } = axes([x, y], 28); d.block(GREEN, rect(-2.2, 2.2, -2.2, 2.2), F, TOP + 1.8, ROOF); }
   // The breakwater of loose stones on the sea side.
   const heap = [[-1929.5, -23.5], [-1920, -22.5], [-1916, -20], [-1916, -15.5], [-1918.5, -10.5], [-1931.5, -10], [-1939, -11], [-1958, -15], [-1971.5, -19.5], [-1982.5, -27], [-1990, -33.5], [-1994.5, -39.5], [-2003.5, -56], [-2010.5, -73], [-2013.5, -85], [-2015, -91.5], [-2016, -100], [-2014, -103], [-2010, -104], [-2007, -103.5], [-2003, -101], [-2002.5, -93], [-2003, -88], [-2000.5, -77], [-1997, -68], [-1993, -60.5], [-1984.5, -45.5], [-1977, -38], [-1966, -31], [-1956, -27.5], [-1945, -25.5]];
   d.solid("stone #746f67", heap, sea - 2, sea + 0.35); const within = ([x, y]) => { let c = false; heap.forEach((p, i) => { const q = heap[(i + 1) % heap.length]; if (p[1] > y !== q[1] > y && x < ((q[0] - p[0]) * (y - p[1])) / (q[1] - p[1]) + p[0]) c = !c; }); return c; };
   for (let x = -2016; x < -1914; x += 2) for (let y = -104; y < -9; y += 2) { const p = [x + chance(x, y) * 1.4, y + chance(y, x) * 1.4]; if (!within(p)) continue; const r = 0.75 + chance(x + 3, y) * 0.65, h = 0.7 + chance(y, x + 5) * 0.8; d.lathe(chance(x, y + 9) < 0.5 ? ROCK : "stone #6d6861", p, [[sea - 0.2, r * 1.1], [sea + h * 0.6, r], [sea + h, r * 0.45]], 5, chance(x, y)); }
   // The long pier from the beach.
-  const pier = [[-1929, -108], [-1896, -175.5], [-1856.5, -253.5]], HALF = 2;
+  const pier = [[-1930.4, -105.1], [-1896, -175.5], [-1856.5, -253.5]], HALF = 2, walk = [];
   pier.slice(1).forEach((q, i) => { const p = pier[i], l = hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], n = Math.round(l / 6), at = (t, e) => [p[0] + u[0] * t - u[1] * e, p[1] + u[1] * t + u[0] * e], z = (g) => Math.max(F, d.high(g) + 0.15);
+    for (let k = i ? 1 : 0; k <= n; k++) { const g = at((l * k) / n, 0); walk.push(Object.assign([...g, d.zero + z(g)], { bend: k === n })); }
     for (let k = 0; k < n; k++) { const [t0, t1] = [(l * k) / n, (l * (k + 1)) / n], [y0, y1] = [z(at(t0, 0)), z(at(t1, 0))], ring = (h) => [d.at(at(t0, HALF), y0 - h), d.at(at(t0, -HALF), y0 - h), d.at(at(t1, -HALF), y1 - h), d.at(at(t1, HALF), y1 - h)]; d.s.skin(k % 2 ? DECK : "wood #97826a", [ring(0.4), ring(0)], { base: true });
       for (const e of [-1, 1]) { d.bar(WHITE, at(t0, e * (HALF - 0.1)), y0 + 1.05, at(t1, e * (HALF - 0.1)), y1 + 1.05, 0.09); d.bar(WHITE, at(t0, e * (HALF - 0.1)), y0 + 0.55, at(t1, e * (HALF - 0.1)), y1 + 0.55, 0.06); d.bar(WHITE, at(t0, e * (HALF - 0.1)), y0, at(t0, e * (HALF - 0.1)), y0 + 1.05, 0.1); if (k % 2 === 0) d.bar(PILE, at(t0, e * 1.5), sea - 1.5, at(t0, e * 1.5), y0 - 0.3, 0.4); } } });
+  // People walk on the planks: strips over the decks, and one along the pier.
+  d.floors = [...floorsOver(outer, pools, d.zero + F, 28), floor(HALF, walk)]; d.gates = [[2.6, LINTEL, [-1929.9, -106.1], [-1937.3, -90.6]]];
   return d;
 }
 
@@ -151,6 +158,6 @@ const MODELS = {
   church: [church, { id: "malmo-st-peter", name: "St. Peter's Church", building: "w28415187", far: 700, notes: "Drawn in code. The plan and the heights of the tower, nave and aisles are from OpenStreetMap, which gives 78 m to the top. The gables, windows, clocks and colors are estimated from openly licensed photos on Wikimedia Commons." }],
   hall: [hall, { id: "malmo-city-hall", name: "Malmö City Hall", building: "w52037561", far: 600, notes: "Drawn in code. The plan is from OpenStreetMap. All heights, the front by Helgo Zettervall and the colors are estimated from openly licensed photos on Wikimedia Commons. The wings behind are plain." }],
   castle: [castle, { id: "malmo-castle", name: "Malmöhus Castle", building: "r282978", replaces: ["w41181258", "w953051819", "w1189228621"], hollow: true, far: 700, notes: "Drawn in code. The plan is from OpenStreetMap. All heights and colors are estimated from openly licensed photos on Wikimedia Commons. The museum wings of 1937 are plain volumes on purpose." }],
-  bath: [bath, { id: "malmo-ribersborg-bath", name: "Ribersborg Open-Air Bath", building: "r12689251", hollow: true, open: true, far: 500, notes: "Plain volumes in one color on purpose. The outlines of the cabins, decks, pools, pier and breakwater are from OpenStreetMap. Heights and colors are estimated from openly licensed photos on Wikimedia Commons." }],
+  bath: [bath, { id: "malmo-ribersborg-bath", name: "Ribersborg Open-Air Bath", building: "r12689251", hollow: true, far: 500, notes: "Plain volumes in one color on purpose. The outlines of the cabins, decks, pools, pier and breakwater are from OpenStreetMap. Heights and colors are estimated from openly licensed photos on Wikimedia Commons." }],
 };
-for (const [key, [make, about]] of Object.entries(MODELS)) if (!wanted || wanted === key) await make().save({ source: SELF, ...about });
+for (const [key, [make, about]] of Object.entries(MODELS)) if (!wanted || wanted === key) { const d = make(); await d.save({ source: SELF, gates: d.gates, ...about }); if (d.floors) saveFloors(d.floors); }
