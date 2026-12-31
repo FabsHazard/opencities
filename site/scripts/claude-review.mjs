@@ -249,6 +249,11 @@ const endsAt = (text, most) => (text.length <= most ? text : `${text.slice(0, mo
 const ALWAYS_SO = [/^I (?:could|can|ca|did|have)(?: ?not|n['’]t) (?:open|run|see|view|look|walk|visit|test|check|verif|measure|confirm)/i, /\b(?:this|the other|another|other) parts? of (?:the|this) (?:diff|change|pull request)|\bin (?:the other|another) part\b/i];
 /** Claude's words without the sentences that are true of every card, or `none` when nothing else is left. */
 export const telling = (text, none) => text.split(/(?<=[.!?])\s+(?=[A-Z])/).filter((s) => !ALWAYS_SO.some((x) => x.test(s))).join(" ").trim() || none;
+/** The note that goes back to the author with one press on /dev/queue. When Claude says "Not yet" and wrote none, it is the first finding with what to change. */
+function draftIn({ card, findings: [first] }) {
+  const own = typeof card.draft === "string" ? card.draft.trim() : "";
+  return own || card.recommend !== "Not yet" || !first?.change ? own : `Thank you for this! ${first.change} ${first.problem}`;
+}
 /**
  * What a person has to answer before this can go in, most important first, and what the first answer hangs on. Nothing when Claude passed or stopped it.
  * It never comes back empty for a doubt: without a question of its own, the first finding is what to decide about. `ask` is one that a script adds, such as `withHomes`.
@@ -278,7 +283,7 @@ export function cardIn(answer, { unread, sha, review, number }) {
     risk: cut(telling(c.risk, "Claude saw none in the text."), 400), ...(typeof c.glance === "string" && c.glance.trim() && { glance: cut(c.glance.replace(/\s+/g, " "), 90) }),
     first: [stopped && "Go means that Claude is wrong here, so say why in a comment.", (stopped || unread.length) && `No train takes it, so a person merges it with npm run finish -- ${number}.`].filter(Boolean).join(" "),
     // It can't be for what it stopped or hasn't read in full.
-    recommendation: c.recommend === "Go" && (stopped || unread.length) ? "" : c.recommend, why: cut(telling(c.why, c.why), 400), draft: typeof c.draft === "string" ? cut(c.draft, 800) : "",
+    recommendation: c.recommend === "Go" && (stopped || unread.length) ? "" : c.recommend, why: cut(telling(c.why, c.why), 400), draft: cut(draftIn(answer), 800),
   };
   // These letters as codes, so no word of a pull request can end the hidden part, call anyone or name another pull request.
   return `${CARD}${JSON.stringify(card).replace(/[<>&@#`]/g, (x) => `\\u00${x.charCodeAt(0).toString(16)}`)}\n-->`;

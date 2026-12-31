@@ -188,7 +188,7 @@ Then fill in `card` for a person who may have to decide about this pull request 
 - `risk`: what could go wrong, and for whom. If you see no risk, say so
 - `recommend`: what you would do. Go, Not yet (something has to happen first) or No. With a question, it is your own best answer to it: Go when you lean to yes
 - `why`: your reason, from what you read yourself. With a question, why you lean that way
-- `draft`: a short, friendly comment that a person could send to the author, about what has to change or be answered. Leave it empty when there is nothing to ask. Nobody sends it by itself
+- `draft`: a short, friendly comment that a person can send to the author with one press, just as you wrote it. With Not yet there is always one, about the same thing as `question`. After a few words of thanks, say in the first 120 characters what the author has to change or answer, and then why. Leave it empty when there is nothing to ask. Nobody sends it by itself
 
 Never write that you couldn't open a link, run something or see a picture: it is true of every pull request, so it helps nobody to decide.
 

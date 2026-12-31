@@ -49,6 +49,10 @@ test("a doubt always comes with one question and what it hangs on, and nothing e
   assert.match(both[0][0], /^Are the names that Claude picked out fine/);
   assert.deepEqual([both[0][1], both[1]], [CARD.question, homes[0].problem], "Claude's own question stays, after the names");
   assert.equal(cardFrom(withHomes({ verdict: "pass", findings: [], card: CARD }, homes)).recommendation, "Not yet");
+  assert.match(cardFrom(withHomes({ verdict: "pass", findings: [], card: CARD }, homes)).draft, /^Thank you[^.]*! Please read the names[\s\S]*w1, w2/, "the note is about the names too");
+  const fixes = [{ file: "a.json", problem: "It has no license.", change: "Name the photo's license." }];
+  assert.equal(cardFrom({ findings: fixes, card: { ...CARD, recommend: "Not yet", draft: " " } }).draft, "Thank you for this! Name the photo's license. It has no license.");
+  for (const card of [{ ...CARD, draft: "" }, { ...CARD, recommend: "No", draft: "" }]) assert.equal(cardFrom({ findings: fixes, card }).draft, "", "only Not yet needs one");
   const long = cardFrom({ card: { ...CARD, question: "word ".repeat(60), fact: "word ".repeat(60) } });
   assert.ok(long.questions[0].length <= 140 && long.fact.length <= 160);
 });

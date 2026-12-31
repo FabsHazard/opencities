@@ -54,6 +54,6 @@ export function withHomes(answer, found) {
   const ask = { question: "Are the names that Claude picked out fine to show, because they don't say who lives there?", fact: found[0].problem };
   return {
     ...answer, ask, verdict: answer.verdict === "pass" ? "unsure" : answer.verdict, findings: [...found, ...answer.findings],
-    ...(answer.card && { card: { ...answer.card, recommend: "Not yet", why: "Some new names may say who lives in a home. The author reads them first, and takes out those that do." } }),
+    ...(answer.card && { card: { ...answer.card, recommend: "Not yet", why: "Some new names may say who lives in a home. The author reads them first, and takes out those that do.", draft: `Thank you for this! Please read ${found.length === 1 ? "the names" : "the names in each place"} that may say who lives in a home. ${found.map((f) => f.problem).join(" ")} ${found[0].change}` } }),
   };
 }
