@@ -4,6 +4,7 @@ import { inBloom } from "opencities/season";
 import type { Report } from "@/lib/weather";
 import type { Key } from "@/lib/language";
 import { T, useText } from "./text";
+import { Icon, useOutside } from "./tool";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 /** "live" is the real weather there now, and in the other menu the real sun. */
@@ -30,17 +31,11 @@ const TIMES: Choice<Hour>[] = [
   { value: "night", name: "time.night", d: MOON },
   LIVE,
 ];
-const Icon = ({ d }: { d: string }) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 
 /** A small button that shows what is chosen now, and opens a short list to change it. */
 function Menu<T>({ label, live, choices, value, onChange, below, children }: { /** More to choose below the list. It gets a way to close the menu. */ children?: (close: () => void) => ReactNode; label: Key; /** What "Live" shows now, for the button. */ live?: string; choices: Choice<T>[]; value: T; onChange: (value: T) => void; /** The button is near the top of the screen, so the list opens downward. */ below?: boolean }) {
   const { t } = useText(), [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null), now = choices.find((c) => c.value === value)!;
-  useEffect(() => {
-    if (!open) return;
-    const outside = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener("pointerdown", outside, true);
-    return () => document.removeEventListener("pointerdown", outside, true);
-  }, [open]);
+  useOutside(box, open, setOpen);
   const close = () => { setOpen(false); button.current?.focus({ preventScroll: true }); };
   return (
     // On a short phone the list lines up with the whole group of buttons, so it stays on the map.
@@ -48,7 +43,7 @@ function Menu<T>({ label, live, choices, value, onChange, below, children }: { /
     <div ref={box} className="relative short:static" onKeyDown={(e) => { if (open && e.key === "Escape") { e.stopPropagation(); close(); } }}>
       <button ref={button} onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`${t(label)}: ${t(now.name)}`} data-tip={open ? undefined : t(label)} className="relative grid size-11 place-items-center"><Icon d={live ?? now.d} />{live && <span className="absolute top-2 right-2 size-2 rounded-full bg-[#f3c56b]" />}</button>
       {open && (
-        <div role="group" aria-label={t(label)} className={`absolute ${below ? "top-0 right-[calc(100%+.5rem)] landscape:short:grid-cols-2" : "bottom-0 right-[calc(100%+.5rem)] short:-top-13 short:bottom-auto landscape:short:grid-cols-2"} grid w-max overflow-hidden rounded-lg border border-white/15 bg-[#0a0a0a]/90 text-[15px]`}>
+        <div role="group" aria-label={t(label)} className={`absolute ${below ? "top-0 right-[calc(100%+.5rem)] landscape:short:grid-cols-2" : "bottom-0 right-[calc(100%+.5rem)] short:-top-13 short:bottom-auto landscape:short:grid-cols-2"} grid w-max overflow-hidden glass rounded-lg text-[15px]`}>
           {choices.map((s) => (
             <button key={s.name} onClick={(e) => { onChange(s.value); if (e.detail) setOpen(false); else close(); }} aria-pressed={s.value === value} className={`flex h-10 items-center gap-2.5 ps-3 pe-4 max-lg:h-11 short:h-10! ${s.value === value ? "bg-[#f3c56b]! text-black" : ""}`}><Icon d={s.d} />{t(s.name)}</button>
           ))}
@@ -64,15 +59,15 @@ export const Weather = ({ sky, real, dark, onChange, below, blossoms }: { sky: S
   <Menu label="weather" live={sky !== "live" ? undefined : !real ? LIVE.d : real.sky ? SKIES.find((s) => s.value === real.sky)!.d : real.clouds > 0.6 ? CLOUD : dark ? STARRY : SKIES[0].d} choices={dark ? SKIES.map((s) => (s.value === null ? { ...s, d: STARRY } : s)) : SKIES} value={sky} onChange={onChange} below={below}>{(close) => <>
     {blossoms && <Blossoms {...blossoms} onChange={(on) => { blossoms.onChange(on); close(); }} />}
     {/* Their license asks for this credit wherever people see the weather. */}
-    {sky === "live" && <p className="border-t border-white/15 px-3 py-2 text-[13px] text-white/75 landscape:short:col-span-2"><T k="weather.source" links={{ a: "https://api.met.no/" }} className="underline" /></p>}
+    {sky === "live" && <p className="border-t border-line px-3 py-2 text-[13px] text-muted landscape:short:col-span-2"><T k="weather.source" links={{ a: "https://api.met.no/" }} className="underline" /></p>}
   </>}</Menu>
 );
 export const TimeOfDay = ({ time, hour, onChange, below }: { time: Hour; /** The time of day on the map, also while it follows the sun. */ hour: Time; onChange: (time: Hour) => void; below?: boolean }) => <Menu label="time" live={time === "live" ? TIMES.find((c) => c.value === hour)!.d : undefined} choices={TIMES} value={time} onChange={onChange} below={below} />;
 const FLOWER = `${[0, 72, 144, 216, 288].map((a) => { const at = (r: number, d: number) => `${(12 + r * Math.sin(((a + d) * Math.PI) / 180)).toFixed(1)} ${(12 - r * Math.cos(((a + d) * Math.PI) / 180)).toFixed(1)}`; return `M${at(2, 0)}C${at(6, -42)} ${at(9.5, -30)} ${at(9, 0)}C${at(9.5, 30)} ${at(6, 42)} ${at(2, 0)}`; }).join("")}M12 12v.01`;
-/** Brings out the cherry blossoms at any time of the year. Until someone presses it, they follow the calendar, which only the visitor's own device knows. */
+/** Brings out the cherry blossoms, or the jacarandas, at any time of the year. Until someone presses it, they follow the calendar, which only the visitor's own device knows. */
 type Flowering = { days: Days; on: boolean | null; onChange: (on: boolean) => void };
 function Blossoms({ days, on, onChange }: Flowering) {
   const { t } = useText(), [today, setToday] = useState(false), now = on ?? today;
   useEffect(() => setToday(inBloom(days)), [days]);
-  return <button onClick={() => onChange(!now)} aria-pressed={now} className={`flex h-10 items-center gap-2.5 border-t border-white/15 ps-3 pe-4 max-lg:h-11 short:h-10! ${now ? "bg-[#ffc2d6]! text-black" : ""}`}><Icon d={FLOWER} />{t("blossoms")}</button>;
+  return <button onClick={() => onChange(!now)} aria-pressed={now} className={`flex h-10 items-center gap-2.5 border-t border-line ps-3 pe-4 max-lg:h-11 short:h-10! ${now ? "bg-[#ffc2d6]! text-black" : ""}`}><Icon d={FLOWER} />{t(days.tree === "jacaranda" ? "jacarandas" : "blossoms")}</button>;
 }
