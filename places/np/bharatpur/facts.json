@@ -100,10 +100,6 @@
   "w245135381": {
     "name": "narayani pipe factory"
   },
-  "w245135382": {
-    "name": "Bhasker tamang",
-    "height": 7.4
-  },
   "w245137969": {
     "name": "Ganesh Mandir",
     "use": "place_of_worship"
@@ -124,10 +120,6 @@
     "name": "Bharatpur eye hospital",
     "height": 14.2,
     "use": "hospital"
-  },
-  "w314973380": {
-    "name": "Timilsina",
-    "height": 4
   },
   "w325865392": {
     "name": "Corparate"
@@ -189,10 +181,6 @@
   "w327729534": {
     "name": "Nepal Hardware Concern"
   },
-  "w327730144": {
-    "name": "sangita house",
-    "height": 7.4
-  },
   "w327730392": {
     "name": "urasia reukai",
     "height": 7.4,
@@ -243,11 +231,6 @@
   "w327917526": {
     "name": "Nirmal Cold and Icecream",
     "height": 7.4
-  },
-  "w327920806": {
-    "name": "Prabin karki",
-    "height": 10.8,
-    "use": "residential"
   },
   "w327924053": {
     "name": "Maulakali Devi Temple",
@@ -379,9 +362,6 @@
   "w329725071": {
     "name": "Nepal Telecom"
   },
-  "w329749284": {
-    "name": "Pathak bhawan"
-  },
   "w329796562": {
     "name": "Peace Heaven Montessori School",
     "use": "kindergarten"
@@ -398,10 +378,6 @@
   "w330314119": {
     "name": "New Asian Food Resturant",
     "use": "restaurant"
-  },
-  "w330460047": {
-    "name": "Poudel newas",
-    "height": 4
   },
   "w330750781": {
     "name": "suryaman feeds pvt.ltd"
@@ -727,18 +703,9 @@
   "w338431728": {
     "name": "suresh"
   },
-  "w338432145": {
-    "name": "sanjay house"
-  },
   "w338435089": {
     "name": "Pratima Smiriti Swaroswoti Mandir",
     "use": "place_of_worship"
-  },
-  "w338566489": {
-    "name": "Aatish house"
-  },
-  "w338566493": {
-    "name": "Asmita house"
   },
   "w338586859": {
     "name": "Vodka Chaudhary Auto Repair"
@@ -752,36 +719,6 @@
   },
   "w338723352": {
     "name": "Anil House"
-  },
-  "w338723358": {
-    "name": "Arun house"
-  },
-  "w338723365": {
-    "name": "karan house"
-  },
-  "w338723366": {
-    "name": "krishna house"
-  },
-  "w338723368": {
-    "name": "Sudesh house"
-  },
-  "w338723369": {
-    "name": "Anish house"
-  },
-  "w338723372": {
-    "name": "Nirmal house"
-  },
-  "w338723373": {
-    "name": "shakti house"
-  },
-  "w338725628": {
-    "name": "Mp house"
-  },
-  "w338725632": {
-    "name": "bishal house"
-  },
-  "w338732381": {
-    "name": "dipendra house"
   },
   "w340769561": {
     "name": "Radha Krishna Temple",
@@ -846,10 +783,6 @@
   "w343738346": {
     "name": "Akbare Sekuwa & Restro"
   },
-  "w343739345": {
-    "name": "Sabal Baral",
-    "height": 4
-  },
   "w343742439": {
     "name": "Samikshya",
     "use": "hotel"
@@ -870,13 +803,6 @@
   },
   "w344612498": {
     "name": "Chitwan Gym hall"
-  },
-  "w344812672": {
-    "name": "tilak house"
-  },
-  "w344825447": {
-    "name": "Khakural Niwash",
-    "height": 7.4
   },
   "w344875305": {
     "name": "Tractor holder"
@@ -1070,9 +996,6 @@
     "name": "Radhakrishna Temple",
     "use": "temple"
   },
-  "w887057041": {
-    "name": "rasik house"
-  },
   "w905584978": {
     "name": "PetrolPump"
   },
@@ -1085,9 +1008,6 @@
     "height": 14.2,
     "use": "hotel",
     "website": "https://bharatpurtownresidency.com.np/"
-  },
-  "w912384743": {
-    "name": "mahendra"
   },
   "w1037884618": {
     "name": "ac hall"
@@ -1125,10 +1045,6 @@
   "w1228264305": {
     "name": "Shining cafeteria",
     "use": "fast_food"
-  },
-  "w1228874577": {
-    "name": "Bishow Sapkota",
-    "height": 3
   },
   "w1281211971": {
     "name": "College Cafe",
