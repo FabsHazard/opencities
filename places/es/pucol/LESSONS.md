@@ -26,7 +26,7 @@ After the original roof pass and before changing any building rows, run `node si
 
 The tree file includes a separate canopy pass from point clouds. Preserve that file and its credits when the frame and source features are unchanged. Recompute the matches if those inputs move. The survey replay only covers buildings. Source caches and geospatial import tools live outside the map contribution.
 
-Of 18,832 individual buildings, 1,059 have measured or recorded heights, 15,944 use floor counts and 1,829 (9.7%) still use estimates.
+Of 18,832 individual buildings, 1,062 have measured or recorded heights, 15,944 use floor counts and 1,826 (9.7%) still use estimates.
 
 Run `npm run fences -- places/es/pucol --extract /path/to/valencia.osm.pbf` on a compatible builder to regenerate the barrier layer. Keep the scene, paths and authored model exclusions together.
 
@@ -36,4 +36,8 @@ Start from the reviewed place and its authored models. Apply pucol-heights.mjs b
 
 ## Mapped agricultural plots
 
-Run `node site/scripts/art/pucol-plots.mjs` after the other local edits. The adjacent ledger trims only the original synthetic rectangles under the mapped plots. It retains the clipped remainders and inserts the inset field rings in half metres from the map centre. Keep the existing water, road, building and meadow checks when rebuilding. If any of those layers changed, repeat the intersection checks before replay. Restore both scene.json and place.json from the pre-pass snapshot after an interrupted run.
+Run `node site/scripts/art/pucol-plots.mjs` before the final terrain and water checks. The adjacent ledger trims only the original synthetic rectangles under the mapped plots. It retains the clipped remainders and inserts the inset field rings in half metres from the map centre. Keep the existing water, road, building and meadow checks when rebuilding. If any of those layers changed, repeat the intersection checks before replay. Restore both scene.json and place.json from the pre-pass snapshot after an interrupted run.
+
+## Final survey checks
+
+After all earlier edits, run `node site/scripts/art/pucol-ground.mjs`. Finish with `node site/scripts/art/pucol-water.mjs`. The scripts check their input rows. Start again from the saved scene if the source geometry changes.

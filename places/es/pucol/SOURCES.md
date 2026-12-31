@@ -24,9 +24,9 @@ Exclude all tour stops from the automated height edits. Two stops have custom se
 
 ## Supplementary survey pass
 
-The additional survey pass replaces 468 estimates and refreshes 403 older measurements. Of 18,832 individual buildings, 1,059 have measured or recorded heights, 15,944 use floor counts and 1,829 (9.7%) still use estimates. New 2023 survey assignments include 603 high-confidence and 254 moderate-confidence measurements. The 2015 flight supplies cross-checks only in this pass.
+The additional survey pass replaces 468 estimates and refreshes 403 older measurements. Of 18,832 individual buildings, 1,062 have measured or recorded heights, 15,944 use floor counts and 1,826 (9.7%) still use estimates. New 2023 survey assignments include 603 high-confidence and 254 moderate-confidence measurements. The 2015 flight supplies cross-checks only in this pass.
 
-PNOA laser surveys provide heights for 1058 buildings (857 from 2023, 201 from 2009). Catastro supplies 14 additional floor counts. Other heights use mapped values, floors or estimates. Older surveys may predate construction.
+PNOA laser surveys provide heights for 1061 buildings (860 from 2023, 201 from 2009). Catastro supplies 14 additional floor counts. Other heights use mapped values, floors or estimates. Older surveys may predate construction.
 
 The additional pass uses [PNOA 2023](https://centrodedescargas.cnig.es/CentroDescargas/catalogo.do?Serie=LIDA3) and [PNOA 2015](https://centrodedescargas.cnig.es/CentroDescargas/catalogo.do?Serie=LIDA2) from IGN and CNIG, CC BY 4.0 scne.es. The earlier [2009 surface grid](https://pnoa.ign.es/pnoa-lidar/modelo-digital-de-superficie-normalizado) supplies additional comparisons. We checked plain, single-outline OSM buildings against their original geometry. A typical 2023 height uses the median of classified roof cells one metre inside the walls, minus the median of nearby classified ground. The scan must cover at least 70% of the interior cells with at least twelve roof cells and fifteen ground cells. Doubtful cases are withheld. Survey agreement cannot rule out later alterations.
 
@@ -70,3 +70,23 @@ At the church tower (w77707767, ETRS89 / UTM 30N 731708, 4388646), PNOA 2015 and
 [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The [plot ledger](../../../site/scripts/art/pucol-plots.json) identifies 38 mapped fields and 87 orchard outlines in the same OSM extract. Only closed ways edited in 2020 or later were eligible. Edits do not establish the survey date. A small inward drawing margin separates plots. These are land-use boundaries, unsuitable for property decisions.
 
 [PNOA third coverage](https://centrodedescargas.cnig.es/CentroDescargas/catalogo.do?Serie=LIDA3), 2023 VAL H30 NPC02, CC BY 4.0 scne.es. The ledger lists the grid tiles. Class 6 returns in the two-metre inset exclude a plot. For orchard shading, at least 10% of the screening cells have first-return class 5 vegetation. Ordinary fields need ground returns and a consistent shade across existing satellite-derived plots. [ESA WorldCover and Copernicus Sentinel](https://esa-worldcover.org/en/data-access) credits remain in place. No individual trees, crop species or cadastral divisions are inferred from the shading.
+
+## Industrial roofs and ground
+
+At these sites the coarse grid rose toward roof level. The [2023 PNOA survey](https://centrodedescargas.cnig.es/CentroDescargas/catalogo.do?Serie=LIDA3) separates building returns from ground returns. The new half-metre heights use the difference between the median roof cell inside each outline and median ground cell outside it within its bounding box extended by 24 m. Overlapping scenes share one measurement per way. The single roof plane cannot capture every step, particularly on way 790339042.
+
+| OSM way | Previous height | New height | 2023 roof / ground elevation | 1 m roof / ground cells used | Grid vertices lowered |
+|---|---:|---:|---:|---:|---:|
+| [790339042](https://www.openstreetmap.org/way/790339042) | 7 m estimate | 15 m | 77.7 / 62.6 m | 40,340 / 40,636 | 50 |
+| [1180495257](https://www.openstreetmap.org/way/1180495257) | 7 m estimate | 15 m | 21.4 / 6.6 m | 22,793 / 40,398 | 29 |
+| [94352428](https://www.openstreetmap.org/way/94352428) | 4 m estimate | 10.5 m | 21.1 / 10.7 m | 27,387 / 48,011 | 33 |
+
+Ground beneath the roofs is interpolated. Eight-metre squares supply median ground elevations if they contain at least eight observed cells and differ by less than 2.5 m from the local median. Each estimate uses the eight closest such squares weighted by 1 / (distance² + 16) in metres. Only grid vertices inside the footprint or within 16 m of its edge and over a metre too high change. One in five squares was held out from both estimates. On those squares the median absolute error decreased for both roof elevation and affected exterior ground at each site.
+
+Run `node site/scripts/art/pucol-ground.mjs` after the earlier map overlays on the reviewed input. The script checks the original rows and height counts before applying these changes.
+
+## Swimming pools
+
+Keep the roofs over the sports facilities. The [northern site](https://www.openstreetmap.org/way/1175562595) shows a roof and paving across the pool outline in all three flights. The 2015 and 2023 surveys also support a roof. It has no visible water surface outside. At the [southern site](https://www.openstreetmap.org/way/412940846) the mapped water extended over the deck and nearby buildings. Two separate basins are visible. The replay uses the inside edges of the rims in the PNOA image, rounded to the map’s half-metre grid. At the [coastal site](https://www.openstreetmap.org/way/1039280299), the water now follows the basin and its shallow end, clear of the lawn and the small roof to the southwest.
+
+Imagery credits for these checks include [PNOA Máxima Actualidad](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetCapabilities) and [PNOA 2015](https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&REQUEST=GetCapabilities), CC BY 4.0 scne.es, and [Generalitat Valenciana, Institut Cartogràfic Valencià, Serie ODCV05, 2025](https://terramapas.icv.gva.es/0202_2025PVAL0015?SERVICE=WMS&REQUEST=GetCapabilities), CC BY 4.0.
