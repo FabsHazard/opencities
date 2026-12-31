@@ -1,0 +1,114 @@
+{
+  "id": "w563171886",
+  "name": "Palacio Sara Braun",
+  "by": "FabsHazard",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/563171886",
+    "https://commons.wikimedia.org/wiki/File:Palacio_Sara_Braun.jpg"
+  ],
+  "notes": "The corner bay and winter garden are simplified. The rear wing follows the map. Simple volumes based on the mapped outline. Heights, colors and roof profiles are estimates. Visual reference by Pablo Montt C. (Pablomontt) (CC BY-SA 3.0). No image textures. Checked 2026-12-31.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -53.1616521,
+          -70.9078817
+        ],
+        [
+          -53.1617051,
+          -70.9077426
+        ],
+        [
+          -53.1616141,
+          -70.9076462
+        ],
+        [
+          -53.1615611,
+          -70.9077853
+        ]
+      ],
+      "base": 0,
+      "top": 10,
+      "wall": "#c9bba4",
+      "windows": "separate",
+      "roof": "gable",
+      "roofHeight": 2,
+      "roofColor": "#434548"
+    },
+    {
+      "outline": [
+        [
+          -53.1618306,
+          -70.9079997
+        ],
+        [
+          -53.1619124,
+          -70.9077848
+        ],
+        [
+          -53.1617456,
+          -70.9076081
+        ],
+        [
+          -53.1616638,
+          -70.907823
+        ]
+      ],
+      "base": 0,
+      "top": 1.3,
+      "wall": "#92857a",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          -53.1618306,
+          -70.9079997
+        ],
+        [
+          -53.1619124,
+          -70.9077848
+        ],
+        [
+          -53.1617456,
+          -70.9076081
+        ],
+        [
+          -53.1616638,
+          -70.907823
+        ]
+      ],
+      "base": 1.3,
+      "top": 10,
+      "wall": "#dbc897",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          -53.1618306,
+          -70.9079997
+        ],
+        [
+          -53.1619124,
+          -70.9077848
+        ],
+        [
+          -53.1617456,
+          -70.9076081
+        ],
+        [
+          -53.1616638,
+          -70.907823
+        ]
+      ],
+      "base": 10,
+      "top": 12.8,
+      "wall": "#c9bba4",
+      "windows": "none",
+      "roof": "gable",
+      "roofHeight": 2.7,
+      "roofColor": "#434548"
+    }
+  ]
+}
