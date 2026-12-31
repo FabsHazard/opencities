@@ -109,6 +109,23 @@ export function onto(ring, q) {
   });
   return best;
 }
+/** How far a corner of the map's own section may move to its house's wall, in half meters. */
+const NEAR = 4;
+/**
+ * Keeps the map's own bell towers. One without a height gets the survey's. One that stands outside every building becomes a building, because the builder draws a section only inside its house.
+ * The builder also leaves out a section with too many corners outside its house, even by a few centimeters. Such corners move onto the wall.
+ */
+function standing(buildings, drawn, under, center) {
+  const { to, from } = project(center), houses = buildings.flatMap((b) => linesOf(b, "outer").map((r) => { const ring = r.map(([lon, lat]) => to({ lat, lon })); return { ring, box: boxOf(ring) }; }));
+  for (const e of drawn) {
+    const line = linesOf(e, "outer")[0], t = e.tags ?? {}, tower = t.man_made === "tower" || Boolean(t["tower:type"]);
+    if (!line || e.type !== "way") continue;
+    const ring = line.map(([lon, lat]) => to({ lat, lon })), [x, y] = middle(ring), home = houses.find(({ ring: r, box }) => x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3] && inside([x, y], r));
+    if (tower && !(parseFloat(t.height) > 0)) { const top = half(under(line, []).found, (q) => q.top); if (top) t.height = String(top); }
+    if (home) { const moved = ring.map((q) => { const w = onto(home.ring, q); return Math.hypot(w[0] - q[0], w[1] - q[1]) <= NEAR ? w : q; }); if (moved.some((q, i) => q !== ring[i])) e.geometry = [...moved, moved[0]].map(from); }
+    else if (tower && parseFloat(t.height) > 0) buildings.push({ ...e, tags: { ...t, building: "tower" } });
+  }
+}
 const roll = (n) => { const x = Math.sin((n % 100003) * 12.9898) * 43758.5453; return x - Math.floor(x); };
 
 /**
@@ -117,6 +134,7 @@ const roll = (n) => { const x = Math.sin((n % 100003) * 12.9898) * 43758.5453; r
  */
 export function placeRoofs(buildings, volumes, { center, drawn = [], walls = [], tiles = [] } = {}) {
   const under = volumesUnder(volumes), { to, from } = project(center), sections = [], differ = [];
+  standing(buildings, drawn, under, center);
   const shown = drawn.filter((e) => parseFloat(e.tags?.height) > 0 || parseFloat(e.tags?.["building:levels"]) > 0).flatMap((e) => linesOf(e, "outer").slice(0, 1).map((r) => ({ e, at: middle(r) })));
   let added = 0;
   for (const b of buildings) {
@@ -124,9 +142,9 @@ export function placeRoofs(buildings, volumes, { center, drawn = [], walls = [],
     if (!ring || isUndrawn(t) || /^(roof|ship|boat|houseboat|bridge|portal|column|carport|greenhouse)$/.test(t.building)) continue;
     const holes = linesOf(b, "inner"), { share, found, within } = under(ring, holes);
     if (share < 0.5) continue;
-    const m = half(found, (q) => q.m), top = half(found, (q) => q.top), said = parseFloat(t.height), church = solemn(t), own = shown.filter(({ at }) => inside(at, ring)), old = !church && !/^(industrial|parking|garages?|office)$/.test(t.building);
+    const m = half(found, (q) => q.m), top = half(found, (q) => q.top), said = parseFloat(t.height), church = solemn(t), own = shown.filter(({ at }) => inside(at, ring)), old = !church && !/^(industrial|parking|garages?|office|tower)$/.test(t.building);
     // Sections from the map get the windows of an old house too.
-    if (old) for (const { e } of own) e.separate = true;
+    if (old) for (const { e } of own) if (e.tags.man_made !== "tower") e.separate = true;
     if (said > 0) { if (Math.abs(said - top) > Math.max(6, top * 0.35)) differ.push([Math.abs(said - top), `${b.type[0]}${b.id} ${t.name ?? ""} (map ${said} m, survey ${top} m)`]); }
     const pieces = within.filter((q) => formOf(q.ring).size >= 4), tops = pieces.map((q) => q.m), covers = pieces.reduce((s, q) => s + formOf(q.ring).size - q.holes.reduce((n, h) => n + formOf(h).size, 0), 0) / (formOf(ring).size - holes.reduce((n, h) => n + formOf(h).size, 0));
     if (!own.length && pieces.length > 1 && share > 0.85 && covers > 0.8 && (church || pieces.length > 2 || Math.max(...tops) - Math.min(...tops) > 1)) {

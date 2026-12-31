@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import venice from "../src/builder/cities/it-venice.mjs";
+import { copenhagenWays } from "../src/builder/copenhagen-streets.mjs";
 import { project } from "../src/builder/geo.mjs";
+import { measuredPaths } from "../src/builder/records.mjs";
+import { layOut } from "../src/builder/roads.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
 import { bridgesIn, decksAt, isWhole, opened, placeRoofs, readHeights, roofOf, touches, volumesIn } from "../src/builder/veneto.mjs";
 
@@ -100,6 +104,27 @@ test("a survey half a meter outside the map's outline still gives the house its 
   for (const q of parts) for (let i = 10; i < q.length; i += 2) assert.ok(q[i] >= 0 && q[i] <= 40 && q[i + 1] >= 0 && q[i + 1] <= 20, q.slice(10).join());
 });
 
+test("a bell tower from the map stays whole: over its church's wall, without a height, or outside every building", () => {
+  const tower = (id, x, y, tags = {}) => ({ type: "way", id, tags: { "building:part": "yes", man_made: "tower", ...tags }, geometry: [...square(x, y, 6), [x, y]].map(([a, b]) => at(a, b)) });
+  const church = way(1, square(0, 0, 30), { building: "church", height: "20" }), list = [church];
+  // The first stands a meter over the wall at two corners, the second is in the middle of the church, and the third is on its own.
+  const drawn = [tower(11, -1, 5, { height: "55" }), tower(12, 15, 15), tower(13, 60, 0)];
+  const { sections } = placeRoofs(list, [volume(square(0, 0, 30), 20, 20), volume(square(15, 15, 6), 38, 40), volume(square(60, 0, 6), 30, 33)], { center: CENTER, drawn });
+  const { parts } = buildScene({ center: CENTER, reach: 1000, kind: "city", map: { buildings: list, parts: [...drawn, ...sections], ground: [] } }).scene;
+  assert.deepEqual(parts.map((q) => [q[9], q[0] / 2]).sort((p, q) => p[1] - q[1]), [["w1", 20], ["w13", 33], ["w1", 40], ["w1", 55]]);
+});
+
+test("the path over the Rialto Bridge is left to its model, and drawn as usual without one", () => {
+  const city = venice.footbridges[450089490], ways = [{ type: "way", id: 450089490, tags: { highway: "footway", bridge: "yes", name: "Ponte" }, geometry: [] }];
+  assert.ok(city.model);
+  measuredPaths(CENTER, ways);
+  const path = copenhagenWays(ways).find((w) => w.id === 450089490);
+  assert.equal(path.tags.surfaceKind, "model"); assert.equal(path.tags.across, 4.6);
+  const V = [{ x: 0, y: 0, g: 0 }, { x: 30, y: 0, g: 0 }], line = { path: [0, 1], kind: "pedestrian", surfaceKind: "model", bridge: true, width: 4.6, segs: [], layer: 1 };
+  const kinds = (held) => layOut({ V, h: [6, 6], lines: [line], flat: [] }, { wet: () => false, h: 1000, clip: (l) => [l], simplify: (l) => l, held }).deckPaths;
+  assert.deepEqual([kinds(() => ({})), kinds(() => false)], [{ 0: "model" }, { 0: "walk" }]);
+});
+
 test("sections that somebody drew on the map win over the survey's", () => {
   const house = way(1, square(0, 0, 30, 10)), part = { ...way(9, square(5, 2, 5)), tags: { "building:part": "yes", height: "12" } };
   const out = placeRoofs([house], [volume(square(0, 0, 10), 9, 11), volume(square(10, 0, 10), 12, 14), volume(square(20, 0, 10), 6, 8)], { center: CENTER, drawn: [part] });
@@ -170,5 +195,6 @@ test("reading only the streets again keeps every measured footbridge in sight", 
   assert.ok(mapped.length < lines.length);
   const { found } = await readStreets("nowhere", { center: CENTER, reach: 3000 }, async () => mapped);
   assert.deepEqual(found.map((w) => w.id).sort(), lines.map(([id]) => +id).sort());
-  for (const w of found) assert.equal(w.tags.surfaceKind, "walk", `${w.id} would be walked on, but not seen`);
+  // The Rialto Bridge has a model, which shows its steps.
+  for (const w of found) assert.equal(w.tags.surfaceKind, rialto.includes(w.id) ? "model" : "walk", `${w.id} would be walked on, but not seen`);
 });
