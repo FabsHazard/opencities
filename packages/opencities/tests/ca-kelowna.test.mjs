@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import kelowna, { LEVEL, leveled } from "../src/builder/cities/ca-kelowna.mjs";
 import { photoKey } from "../src/builder/ground.mjs";
-import { blueLakesIn } from "../src/builder/records.mjs";
+import { blueLakesIn, groundStep } from "../src/builder/records.mjs";
 
 test("Kelowna's own file covers its map", () => {
   const [s, w, n, e] = kelowna.box;
@@ -30,4 +30,18 @@ test("the map's ground has none of those holes, and every outline read off the s
   // The lake is about 12 m above the map's zero.
   assert.ok(lowest > 9, `the lowest ground is ${lowest} m`);
   assert.equal(JSON.parse(readFileSync(new URL("../src/builder/cities/ca-kelowna-scanned.json", import.meta.url), "utf8")).buildings.length, 73);
+});
+
+test("the boxes over the scan's holes cover the whole hole", () => {
+  const at = leveled(() => 330);
+  // The lowest spot of each hole. Three of them were just outside the first, smaller boxes.
+  for (const [lat, lon] of [[49.884934, -119.477293], [49.879436, -119.440262], [49.879113, -119.443943], [49.87649, -119.476512], [49.87843, -119.433458], [49.885078, -119.488893]]) assert.ok(at(lat, lon) > 345, `${lat}, ${lon}`);
+});
+
+test("Kelowna's ground is light enough not to freeze the page, and finer at its bridges, streets and houses", () => {
+  const { hills } = JSON.parse(readFileSync(new URL("../../../places/ca/kelowna/scene.json", import.meta.url), "utf8")), squares = hills.fine.squares.length;
+  // Three corners of 4 bytes for each of a square's two triangles. A square that is cut finer has 64 times as many. Lists over about 10 MB froze the page.
+  assert.ok(((hills.across - 1) ** 2 + squares * 63) * 24 < 10_300_000);
+  assert.ok(squares > 100);
+  assert.equal(groundStep([49.887, -119.495]), 18);
 });
