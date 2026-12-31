@@ -328,6 +328,12 @@ export const PHOTOS = {
     at: satellite(["S2B_MSIL2A_20220318T044659_R076_T45RVL_20240525T223128", "S2B_MSIL2A_20220318T044659_R076_T45RVM_20240525T223128"]),
     source: { name: "Contains modified Copernicus Sentinel data 2022", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
   },
+  // Only around Whistler, for the forests, the ski runs and the bare summits. August 22, 2025 had no clouds and little snow.
+  whistler: {
+    country: "ca", area: [49.98, -123.13, 50.23, -122.77], snowy: true,
+    at: satellite(["S2C_MSIL2A_20250822T190931_R056_T10UDA_20250822T235612", "S2C_MSIL2A_20250822T190931_R056_T10UEA_20250822T235612"], { range: "1000,5000", gamma: 1.6 }),
+    source: { name: "Contains modified Copernicus Sentinel data 2025", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
+  },
   // Only around Cape Town, for the mountain and the coast. January 14, 2026 had no clouds, and little of the cliffs was in the shade.
   za: {
     area: [-34.02, 18.33, -33.85, 18.52],
