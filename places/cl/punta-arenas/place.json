@@ -105,14 +105,58 @@
     "guessed": 2860,
     "sections": 22,
     "bridges": 4,
-    "trees": 21631,
+    "trees": 21632,
     "mappedTrees": 697,
-    "joined": 55176,
+    "joined": 55175,
     "blocks": 26589
   },
   "relief": 207,
   "built": "2026-12-31",
   "added": "2026-12-31",
+  "view": {
+    "at": [
+      -53.16249,
+      -70.9086
+    ],
+    "facing": 111,
+    "distance": 610,
+    "rise": 0.34
+  },
+  "walk": {
+    "at": [
+      -53.16265,
+      -70.90909
+    ],
+    "facing": 302,
+    "rise": -0.18
+  },
+  "landmarks": [
+    {
+      "id": "w172106391",
+      "name": "Catedral de Punta Arenas",
+      "wikidata": "Q21209387",
+      "names": {
+        "es": "Catedral de Punta Arenas",
+        "id": "Katedral Punta Arenas"
+      }
+    },
+    {
+      "id": "w231993101",
+      "name": "Palacio Braun Menéndez"
+    },
+    {
+      "id": "w231993095",
+      "name": "Santuario María Auxiliadora"
+    },
+    {
+      "id": "w221080869",
+      "name": "Iglesia Anglicana St. James"
+    },
+    {
+      "id": "w342661368",
+      "name": "Mercado Municipal de Punta Arenas"
+    }
+  ],
   "private": [
     "w1221452282",
     "w1221457477",
@@ -137,35 +181,6 @@
       "url": "https://docs.overturemaps.org/attribution/",
       "used": "Houses that OpenStreetMap doesn't have"
     },
-    {
-      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
-      "license": "CC BY 4.0",
-      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
-      "used": "Average rain and warmth, for how wild grass looks"
-    }
-  ],
-  "view": {
-    "at": [
-      -53.16249,
-      -70.9086
-    ],
-    "facing": 111,
-    "distance": 610,
-    "rise": 0.34
-  },
-  "walk": {
-    "at": [
-      -53.16265,
-      -70.90909
-    ],
-    "facing": 302,
-    "rise": -0.18
-  },
-  "landmarks": [
-    {"id":"w172106391","name":"Catedral de Punta Arenas","wikidata":"Q21209387","names":{"es":"Catedral de Punta Arenas","id":"Katedral Punta Arenas"}},
-    {"id":"w231993101","name":"Palacio Braun Menéndez"},
-    {"id":"w231993095","name":"Santuario María Auxiliadora"},
-    {"id":"w221080869","name":"Iglesia Anglicana St. James"},
-    {"id":"w342661368","name":"Mercado Municipal de Punta Arenas"}
+    {"name":"World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)","license":"CC BY 4.0","url":"https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree","used":"Average rain and warmth, for how wild grass looks"}
   ]
 }
