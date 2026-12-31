@@ -106,5 +106,6 @@
     {"id":"w1432184717","name":"Rinsen-ji","names":{"ja":"春日山林泉寺"}},
     {"id":"w1435078869","name":"Uesugi Clan Mausoleum","also":["w1435078862","w1435078863","w1435078864","w1435078865","w1435078866","w1435078867","w1435078868","w1435078870","w1435078871"],"names":{"ja":"上杉家廟所"},"wikidata":"Q11359155"},
     {"id":"w1427290135","name":"Yonezawa Station","names":{"zh":"米泽车站","fr":"Yonezawa","ja":"米沢駅","it":"Stazione di Yonezawa","ko":"요네자와역","hi":"योनेज़ावा स्टेशन","id":"Stasiun Yonezawa"},"wikidata":"Q1137040"}
-  ]
+  ],
+  "private": ["w185596820", "w1094660215", "w1112864423"]
 }
