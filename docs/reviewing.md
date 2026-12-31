@@ -431,7 +431,7 @@ A second, deeper reader that also runs the code is a trial, and it is off. It ch
 | --- | --- |
 | Green tick | Claude found nothing to stop it |
 | Red cross, "Claude found something to change" | The contributor changes it, or answers that Claude is wrong |
-| Yellow dot, "Claude isn't sure, so a person decides" | A person answers the question in its first finding, such as a source without a license or a name that may be private. Size, a walk that nobody took yet or "somebody should look" is no such question. Don't wait for the dot to change, because it stays until there is a new version |
+| Yellow dot, "Claude isn't sure, so a person decides" | A person answers the question in its first finding, such as a source without a license. A phone number or an email address in the map data shows up here too, and [the reviewer takes it out](#fix-a-small-privacy-issue). Size, a walk that nobody took yet or "somebody should look" is no such question. Don't wait for the dot to change, because it stays until there is a new version |
 | Yellow dot, "Claude is reading it" | Wait a few minutes |
 | Yellow dot, "Two reviews answered at once, so Claude reads it again" | Wait for the next round. Nobody has to start it |
 | Red cross, "Claude couldn't …" | Claude couldn't read some files or gave no answer, so a person decides. Clearing it for a train doesn't count then: a person merges it with `npm run finish -- 31` |
