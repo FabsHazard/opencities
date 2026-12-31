@@ -4,20 +4,8 @@
   "region": "Gandaki Province",
   "country": "Nepal",
   "names": {
-    "ja": {
-      "name": "マナン",
-      "region": "ガンダキ州"
-    },
-    "hi": {
-      "name": "मनाङ",
-      "region": "गण्डकी प्रदेश"
-    },
-    "pl": {
-      "name": "Manang",
-      "region": "Prowincja 4"
-    },
     "ne": {
-      "name": "मनाङ",
+      "name": "चामे",
       "region": "गण्डकी प्रदेश"
     }
   },
@@ -27,11 +15,10 @@
     84.24235
   ],
   "reach": 1500,
-  "population": 5658,
-  "populationSource": "https://www.wikidata.org/wiki/Q28434",
-  "qualifies": "Chame has about 5,658 people.",
-  "osm": "relation/4588152",
-  "wikidata": "Q28434",
+  "population": 1276,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/manang/4101__chame/",
+  "qualifies": "Chame Rural Municipality has about 1,276 people.",
+  "osm": "relation/10516305",
   "style": "city",
   "maintainers": [
     "meravi"
@@ -103,8 +90,8 @@
             ]
           ],
           "width": 16,
-          "low": 0,
-          "high": 20
+          "low": 97,
+          "high": 115
         }
       ]
     },
@@ -124,8 +111,8 @@
             ]
           ],
           "width": 16,
-          "low": 0,
-          "high": 20
+          "low": 97,
+          "high": 115
         }
       ]
     }
