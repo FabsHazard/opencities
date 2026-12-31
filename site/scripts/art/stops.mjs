@@ -14,6 +14,18 @@ export function away([x, y], P) {
   return within ? 0 : best;
 }
 
+/** Says so if paving faces down. It would still be drawn, but the builder works out from the way it faces how much sky it sees, so it would get dark patches. `near` is a list of corners, as below. */
+export function faceDown(near) {
+  let up = 0, down = 0;
+  for (let i = 0; i + 2 < near.length; i += 3) {
+    const [a, b, c] = near.slice(i, i + 3), [u, v] = [b, c].map((p) => p.map((n, k) => n - a[k])), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    // Only what lies flat on the ground. The underside of a table may face down.
+    if (Math.max(a[2], b[2], c[2]) > 0.6 || Math.abs(n[2]) < 0.8 * Math.hypot(...n)) continue;
+    if (n[2] > 0) up += n[2]; else down -= n[2];
+  }
+  if (down > 0.05 * up) return "Paving faces down. Give the corners of its triangles counterclockwise, as seen from above.";
+}
+
 /**
  * Says what is wrong with a paving model, or nothing. `near` and `far` are its detailed and light triangles, as lists of corners `[x, y, h]`:
  * meters east and north, and meters over the ground. `stops` are the outlines that stop people.
