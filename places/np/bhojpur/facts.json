@@ -2,23 +2,22 @@
   "w506465161": {
     "name": "Tourist House"
   },
-  "w517732003": {
-    "name": "Pauwa Dunma Gaunpalika office",
-    "use": "house",
-    "website": "https://www.pauwadungmamun.gov.np/"
+  "n5765697038": {
+    "name": "Siddhakali Mandir",
+    "use": "place_of_worship"
   },
-  "w517732046": {
-    "name": "Pauwa Dunma Gaupalika Office",
-    "use": "government",
-    "website": "http://www.pauwadungamun.gov.np/"
+  "w1380063762": {
+    "name": "Bhojpur Rangashala"
   },
-  "w745657472": {
-    "name": "Arun Municipal Office",
-    "use": "government",
-    "website": "https://www.arunmun.gov.np/"
+  "w905791429": {
+    "name": "Bhojpur Municipality",
+    "use": "government"
   },
-  "n2864061487": {
-    "name": "Rastriya Banijya Bank",
-    "use": "bank"
+  "n2864061484": {
+    "name": "Bhojpur Khukuri Udyog"
+  },
+  "w524657068": {
+    "name": "Bhojpur Airport",
+    "wikidata": "Q619837"
   }
 }
