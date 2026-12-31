@@ -120,13 +120,15 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
   };
   const taken = (p: Spot) => flocks.some((l) => l.on && l.birds.some((b) => Math.abs(b.home.x - p.x) < 0.3 && Math.abs(b.home.z - p.z) < 0.3 && Math.abs(b.home.y - p.y) < 1));
 
+  /** From someone toward a bird, and on. */
+  const beyond = (b: Spot, away: Spot) => Math.atan2(b.x - away.x, b.z - away.z);
   /** Somewhere for a flock between two distances from someone. `hidden` asks for a spot out of sight, and `high` for one off the ground. */
-  const landing = (id: string, habit: Habit, count: number, near: number, far: number, hidden: boolean, high = false): { places: Place[]; seat: Seat } | null => {
+  const landing = (id: string, habit: Habit, count: number, near: number, far: number, hidden: boolean, high = false, /** Which way to flee, if from somebody. */ off?: number): { places: Place[]; seat: Seat } | null => {
     const seat = pick(Object.entries(habit.seats).map(([s, n]) => [s as Seat, high && (s === "roof" || s === "tree" || s === "lamp") ? n * 3 : n] as const))!, wide = rows.get(id)?.measures.tip ?? 0.3;
     // Water and its edges are rare, so it looks for them in more spots.
     for (let k = seat === "shore" || seat === "water" ? 10 : seat === "lawn" ? 4 : 2; k > 0; k--) {
       // More of them close by than an even spread would give.
-      const a = Math.random() * TAU, d = between(near, far), places = seats.find(seat, me.x + Math.sin(a) * d, me.z + Math.cos(a) * d, count, wide, taken);
+      const a = off === undefined ? Math.random() * TAU : off + between(-1.2, 1.2), d = between(near, far), places = seats.find(seat, me.x + Math.sin(a) * d, me.z + Math.cos(a) * d, count, wide, taken);
       if (!places || places.some((p) => room(p) < habit.shy + 2) || (hidden && places.some((p) => inView(p.x, p.y, p.z, 1.5)))) continue;
       return { places, seat: places[0].stem ? "stem" : seat };
     }
@@ -136,7 +138,7 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
 
   /** Sends birds to the spots of a place. Where there are fewer, the others look for one of their own, so no two share one. */
   const settle = (l: Flock, some: Bird[], place: { places: Place[]; seat: Seat }, away: Spot | null, late: (b: Bird) => number) => some.map((b, i) => {
-    const own = i < place.places.length ? { ...place, at: place.places[i] } : (() => { const other = landing(l.id, l.habit, 1, 5, 70, false); return other && { ...other, at: other.places[0] }; })();
+    const own = i < place.places.length ? { ...place, at: place.places[i] } : (() => { const other = landing(l.id, l.habit, 1, 5, 70, false, false, away ? beyond(b, away) : undefined); return other && { ...other, at: other.places[0] }; })();
     return own ? go(b, own.at, own.seat, l.habit.fast, away, late(b)) : false;
   }).some(Boolean);
 
@@ -192,12 +194,16 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
       const x = (to.x - b.x) / d, z = (to.z - b.z) / d, plan = { from: spot(b.x, b.y, b.z), to, secs: 0.6, out: spot(x * 7, 3.2, z * 7), in: spot(x * 2, -1.6, z * 2) };
       if (open(plan)) { send(b, plan, Math.random() * 0.04); sit(b, to, b.seat); return true; }
     }
-    return false;
+    // Hemmed in, it flutters up where it is and lets them pass.
+    const x = Math.sin(off), z = Math.cos(off), plan = { from: spot(b.x, b.y, b.z), to: { ...b.home, x: b.x, y: b.y, z: b.z }, secs: 0.9, out: spot(-x, 6, -z), in: spot(-x, -3, -z) };
+    if (!open(plan)) return false;
+    send(b, plan, 0); sit(b, plan.to, b.seat);
+    return true;
   };
   /** Out of reach of someone who keeps after it: a hen onto a roof or into a tree, and other birds far away. */
   const escape = (b: Bird, l: Flock, away: Spot | null) => {
     for (let k = 0; k < 8; k++) {
-      const a = Math.random() * TAU, d = between(8, 40), hen = l.id === "chicken", perch: Seat = k % 2 ? "roof" : "tree", place = hen ? { places: seats.find(perch, b.x + Math.sin(a) * d, b.z + Math.cos(a) * d, 1, 0.3, taken) ?? [], seat: perch } : landing(l.id, l.habit, 1, 25, 70, false);
+      const a = away && k < 6 ? beyond(b, away) + between(-1.2, 1.2) : Math.random() * TAU, d = between(8, 40), hen = l.id === "chicken", perch: Seat = k % 2 ? "roof" : "tree", place = hen ? { places: seats.find(perch, b.x + Math.sin(a) * d, b.z + Math.cos(a) * d, 1, 0.3, taken) ?? [], seat: perch } : landing(l.id, l.habit, 1, 25, 70, false, false, away && k < 6 ? beyond(b, away) : undefined);
       if (place?.places.length && go(b, place.places[0], place.seat, l.habit.fast * (hen ? 1.3 : 1), away, 0)) return true;
     }
     return false;
@@ -210,15 +216,15 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
       // Someone who keeps after them drives them up onto a roof or into a tree, and the water's birds far away.
       const again = time - l.fled < 4; l.fled = time;
       if (again) for (const b of l.birds) if (b.how === "stand" && room(b) < l.habit.shy * 0.5) escape(b, l, away);
-      const near = l.birds.filter((b) => b.how === "stand" && room(b) < l.habit.shy * 0.5), some = near.filter((b) => room(b) > -1.5 || !aside(b, l, away)), place = some.length ? landing(l.id, l.habit, some.length, 5, 22, false) : null;
-      if (place) settle(l, some, place, away, () => Math.random() * 0.1);
+      const near = l.birds.filter((b) => b.how === "stand" && room(b) < l.habit.shy * 0.5), some = near.filter((b) => room(b) > -1.5 || !aside(b, l, away)), place = some.length ? [1, 2, 3].reduce<ReturnType<typeof landing>>((found) => found ?? landing(l.id, l.habit, some.length, 5, 22, false, false, beyond(some[0], away)), null) : null;
+      if (place) settle(l, some, place, away, () => Math.random() * 0.04);
       // Nowhere to fly to, or no way there.
       for (const b of some) if (b.how === "stand") aside(b, l, away);
       return;
     }
     if (l.birds.length > 2 && Math.random() < l.habit.wheel && wheel(l, away)) return;
     for (let k = 0; k < 4; k++) {
-      const place = landing(l.id, l.habit, l.birds.length, away ? 14 : 8, away ? 75 : 55, false, Boolean(away));
+      const place = landing(l.id, l.habit, l.birds.length, away ? 14 : 8, away ? 75 : 55, false, Boolean(away), away && k < 3 ? beyond(l.birds[0], away) : undefined);
       if (!place) continue;
       if (settle(l, l.birds, place, away, (b) => lateness(b, away))) return;
     }
@@ -287,7 +293,7 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
     for (const b of birds) if (b.how === "stand") { const d = room(b); if (d < near) near = d; if (d < (habit.runs ? habit.shy * 0.35 : habit.shy * (0.8 + 0.4 * b.seed))) scare = from; }
     l.wait = Math.max(0, l.wait - dt);
     // When there was nowhere to go, they look again a moment later.
-    if (scare) { if (!l.wait) { l.wait = 0.3; leave(l, scare); } }
+    if (scare) { if (!l.wait) { l.wait = 0.3; leave(l, scare); if (habit.runs && birds.some((b) => b.how === "stand" && room(b) < 0)) l.wait = 0.05; } }
     else if (birds.every((b) => b.how === "stand") && (l.stay -= dt) < 0) { if (habit.runs && Math.random() < 0.7) l.stay = 40; else leave(l, null); }
     // Never down onto someone who is there by now.
     if (l.left <= 0 && !l.gone) for (const [i, b] of birds.entries()) if ((tick + i) % 6 === 0 && b.how === "fly" && b.t > 0.35 && b.y - b.to.y < 2.5 && (b.seat === "ground" || b.seat === "lawn" || b.seat === "shore") && room(b.to) < 0.5 && from) escape(b, l, from);

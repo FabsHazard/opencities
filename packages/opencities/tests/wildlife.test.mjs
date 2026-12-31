@@ -89,6 +89,22 @@ test("nobody runs through a hen, also when they keep after her", () => {
   }
   assert.ok(hits < 4, `${hits} of 40 times under someone's feet`); assert.equal(through, 0, "she flew through someone");
 });
+test("a hen flees away from whoever runs at her, and in time, also where she is hemmed in", () => {
+  for (const tight of [false, true]) {
+    const { clear } = things; let behind = 0, late = 0;
+    try { for (let n = 0; n < 40; n++) {
+      things.clear = clear;
+      const { run, me, life } = here({ birds: [["chicken", 1]] }), l = run(3)[0], hen = l.birds[0], a = Math.random() * 6.28, dx = Math.sin(a), dz = Math.cos(a), camera = new THREE.PerspectiveCamera();
+      l.birds.length = 1; l.wait = 0; for (const o of life.flocks) if (o !== l) { o.on = false; o.birds = []; o.wait = 1e9; }
+      Object.assign(hen, { how: "stand", x: -12, y: 0, z: 0, aim: null, seat: "lawn", home: { x: -12, y: 0, z: 0 } }); Object.assign(me, { x: -12 - dx * 14, z: -dz * 14 });
+      if (tight) things.clear = () => false;
+      for (let t = 0; t < 0.9 && hen.how === "stand"; t += 1 / 60) { me.x += (dx * 16) / 60; me.z += (dz * 16) / 60; life.follow(1 / 60, me, 16, camera); }
+      if (Math.hypot(hen.x - me.x, hen.z - me.z) < 1) late++;
+      if ((hen.to.x - hen.from.x) * dx + (hen.to.z - hen.from.z) * dz < -1) behind++;
+    } } finally { things.clear = clear; }
+    assert.equal(late, 0, "she waited too long"); assert.ok(behind < 8, `toward them ${behind} of 40 times`);
+  }
+});
 test("birds stay on top of a path that is laid under them", () => {
   let laid = 0; const floor = world.floor; world.floor = (x, y, z) => Math.max(floor(x, y, z), laid);
   try {
