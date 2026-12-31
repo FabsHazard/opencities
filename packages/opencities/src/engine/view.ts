@@ -37,6 +37,7 @@ import type { Interior } from "./interior.ts";
 import type { RoomFile } from "./room.ts";
 import type { FurnitureFile } from "./explore/furniture.ts";
 import type { SignFile } from "./explore/street-signs.ts";
+import { type NamedStreet, onSigns } from "./named-streets.ts";
 import type { SmallMap } from "./explore/map.ts";
 import type { wear } from "./explore/vr.ts";
 import { highestOf } from "./hills.ts";
@@ -1461,10 +1462,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       const found = file?.shops.filter((s) => s.name === name).sort((a, b) => far(a) - far(b))[0];
       return found ? cardOf(found, file!.timeZone) : null;
     },
-    /** Every street with a name, and a spot on each of its stretches. Empty where the map's streets have no names yet. Downloads what `roadFacts` does. */
-    async namedStreets(): Promise<{ name: string; spots: [lat: number, lon: number][] }[]> {
+    /** Every street with a name, and a spot on each of its stretches. A place whose streets have no names yet gives those on its street signs. Downloads what `roadFacts` does, or the signs. */
+    async namedStreets(): Promise<NamedStreet[]> {
       const known = await this.roadFacts(), streets = new Map<string, [number, number][]>(), wide = 111320 * Math.cos((place.center[0] * Math.PI) / 180);
-      if (!known) return [];
+      if (!known) return signs ? onSigns(await signs()) : [];
       const add = (line: number[], name: string | undefined, step: number) => {
         if (!name) return;
         // The middle of the stretch in the middle, so the spot is on the street.
