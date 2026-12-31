@@ -49,10 +49,6 @@
     "height": 7.4,
     "use": "school"
   },
-  "w414964149": {
-    "name": "Jungay house",
-    "height": 4
-  },
   "w435500518": {
     "name": "Rose Public School",
     "height": 4,
@@ -60,9 +56,6 @@
   },
   "w435582549": {
     "name": "Shop"
-  },
-  "w435582841": {
-    "name": "pradeep house"
   },
   "w492495634": {
     "name": "Hunainath Temple",
@@ -93,9 +86,6 @@
   "w503710329": {
     "name": "District police office",
     "use": "police"
-  },
-  "w503894048": {
-    "name": "Bhatta Niwash"
   },
   "w503897008": {
     "name": "तिवारी मेडिकल हल"
@@ -151,15 +141,6 @@
     "name": "Old Age Home",
     "use": "social_facility"
   },
-  "w810738522": {
-    "name": "Kapil Bhatt"
-  },
-  "w839541453": {
-    "name": "Ashok Thakulla"
-  },
-  "w839541454": {
-    "name": "Bipin Joshi"
-  },
   "w840970187": {
     "name": "International Public School",
     "use": "school"
@@ -198,12 +179,6 @@
   "w865014683": {
     "name": "Mill"
   },
-  "w940891676": {
-    "name": "Mahesh Prasad Bhatta House"
-  },
-  "w940891677": {
-    "name": "Puspa awasthi house"
-  },
   "w940891678": {
     "name": "शिखर एकेडेमी विल्डिङ २",
     "use": "school"
@@ -226,10 +201,6 @@
   },
   "w1023329117": {
     "name": "Sunrise Kids Campus"
-  },
-  "w1030050821": {
-    "name": "Sujal residents",
-    "height": 4
   },
   "w1044491116": {
     "name": "SARC EDUCATION FOUNDATION",
@@ -280,12 +251,6 @@
   },
   "w1058863389": {
     "name": "District Ward Office"
-  },
-  "w1172480855": {
-    "name": "Badar house"
-  },
-  "w1226369919": {
-    "name": "udaya bhai"
   },
   "w1388249940": {
     "name": "Department Of Law"
