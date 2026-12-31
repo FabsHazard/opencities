@@ -3,35 +3,17 @@
   "name": "Chainpur",
   "region": "Sudurpashchim Province",
   "country": "Nepal",
-  "names": {
-    "zh": {
-      "name": "巴章",
-      "region": "远西省"
-    },
-    "ja": {
-      "name": "バジャン",
-      "region": "スドゥパシュチム州"
-    },
-    "hi": {
-      "name": "बझाङ",
-      "region": "सुदूरपश्चिम प्रदेश"
-    },
-    "ne": {
-      "name": "बझाङ",
-      "region": "सुदूरपश्चिम प्रदेश"
-    }
-  },
   "kind": "city",
   "center": [
     29.5515,
     81.1973
   ],
   "reach": 6000,
-  "population": 189085,
-  "populationSource": "https://www.wikidata.org/wiki/Q28592",
-  "qualifies": "Chainpur has about 189,085 people.",
-  "osm": "relation/4586291",
-  "wikidata": "Q28592",
+  "population": 21933,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/bajhang/6805__jaya_prithvi/",
+  "qualifies": "Chainpur is in Jaya Prithvi Municipality, which has about 21,933 people.",
+  "osm": "relation/10470785",
+  "wikidata": "Q17870386",
   "style": "city",
   "maintainers": [
     "meravi"
@@ -80,8 +62,8 @@
       "name": "Jayaprithibi Municipality office"
     },
     {
-      "id": "w836393810",
-      "name": "Masta Gaunpalika office"
+      "id": "w370329721",
+      "name": "Surma Devi Mandir"
     },
     {
       "id": "w437403849",
