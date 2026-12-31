@@ -1,0 +1,87 @@
+{
+  "id": "w547239568",
+  "name": "Palacio José Montes",
+  "by": "FabsHazard",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/547239568",
+    "https://commons.wikimedia.org/wiki/File:Palacio_Jos%C3%A9_Montes_punta_arenas_2018-11-13_-2.jpg"
+  ],
+  "notes": "The raised corner faces the plaza. The remaining roof steps down toward the side entrance. Simple volumes based on the mapped outline. Heights, colors and roof profiles are estimates. Visual reference by Z thomas (CC BY-SA 4.0). No image textures. Checked 2026-12-31.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -53.163217,
+          -70.9086199
+        ],
+        [
+          -53.1631207,
+          -70.9088728
+        ],
+        [
+          -53.1632724,
+          -70.9090334
+        ],
+        [
+          -53.1633687,
+          -70.9087805
+        ]
+      ],
+      "base": 0,
+      "top": 2,
+      "wall": "#92857a",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          -53.163217,
+          -70.9086199
+        ],
+        [
+          -53.1631207,
+          -70.9088728
+        ],
+        [
+          -53.1632724,
+          -70.9090334
+        ],
+        [
+          -53.1633687,
+          -70.9087805
+        ]
+      ],
+      "base": 2,
+      "top": 11,
+      "wall": "#c9bba4",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          -53.1632198,
+          -70.9086406
+        ],
+        [
+          -53.1631331,
+          -70.9088682
+        ],
+        [
+          -53.1632696,
+          -70.9090127
+        ],
+        [
+          -53.1633563,
+          -70.9087851
+        ]
+      ],
+      "base": 11,
+      "top": 13,
+      "wall": "#c9bba4",
+      "windows": "none",
+      "roof": "pointed",
+      "roofHeight": 1.8,
+      "roofColor": "#476454"
+    }
+  ]
+}
