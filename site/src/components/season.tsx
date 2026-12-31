@@ -67,6 +67,8 @@ export function useSeason(city: RefObject<CityView | null>, /** The city on the 
     }
     const season = kind && momentsOf(place).find((m) => m.kind === kind);
     set(season ? (inSeason(season) ? dayOf() : middleOf(season)) : null);
+    // Someone who picks what is out of view is taken to it.
+    if (kind) city.current?.seek(kind);
   };
   const first = seen.kinds ? momentsOf(place, day ?? undefined).find((m) => seen.kinds.split(",").includes(m.kind)) : undefined;
   const special: Special | null = first ? { kind: first.kind, name: NAMES[first.kind], on: inSeason(first, day ?? undefined) && (first.kind !== "christmas" || heavens.dark), fresh: seen.fresh } : null;

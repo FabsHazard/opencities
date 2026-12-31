@@ -20,7 +20,7 @@ import { applyEdits, type Business, type Edits, type Facts, flatten, howKnown, t
 import { readFacts } from "./facts.ts";
 import { HOURS, type Time } from "./light.ts";
 import { hourAt, moonAt, moved, nameOf, nightAt, type Sun, sunAt } from "./sun.ts";
-import { GROVE, type Grove, grovesOf, type Moment, noticed } from "./season.ts";
+import { GROVE, type Grove, grovesOf, type Moment, noticed, thickest } from "./season.ts";
 import { CHERRY, JACARANDA, KANZAN } from "./tree-shapes.mjs";
 import { apart, beside, blocksOf, holds, only, pick, seenOf, shell, type Solid, solidsOf, wallsInSteps } from "./pick.ts";
 import { awaited, caughtUp, drawing, prepare as prepareFor, taking } from "./prepare.ts";
@@ -312,6 +312,11 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   };
   /** Where the trees that flower stand, and the list of trees that this was made from. */
   let groves: Grove[] = [], groveOf: ArrayLike<number> | null = null;
+  const grown = () => {
+    const trees = place.blossoms ? city.trees() : null;
+    if (trees !== groveOf) { groveOf = trees; groves = trees ? grovesOf(trees, place.blossoms!.tree === "jacaranda" ? (s) => s === JACARANDA : (s) => s === CHERRY || s === KANZAN) : []; }
+    return groves;
+  };
   const flat = flatten(place.center), here: Rows[] = [], roofTiles:{box:Spot["box"],rows:Rows}[]=[];
   /** The squares with houses of a local style. */
   const styled: { box: Spot["box"]; rows: Rows }[] = [];
@@ -1589,9 +1594,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       const found: Moment[] = [], ball = new THREE.Sphere(), sees = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       const inView = (x: number, z: number, wide: number) => sees.intersectsSphere(ball.set(new THREE.Vector3(x, groundAt(x, z) + 4, z), wide));
       if (place.blossoms) {
-        const trees = city.trees();
-        if (trees !== groveOf) { groveOf = trees; groves = trees ? grovesOf(trees, place.blossoms.tree === "jacaranda" ? (s) => s === JACARANDA : (s) => s === CHERRY || s === KANZAN) : []; }
-        if (noticed(groves.filter((g) => inView(g.x, g.z, GROVE * 0.7)).map((g) => ({ count: g.count, far: camera.position.distanceTo(new THREE.Vector3(g.x, groundAt(g.x, g.z), g.z)) })))) found.push(place.blossoms.tree ?? "cherry");
+        if (noticed(grown().filter((g) => inView(g.x, g.z, GROVE * 0.7)).map((g) => ({ count: g.count, far: camera.position.distanceTo(new THREE.Vector3(g.x, groundAt(g.x, g.z), g.z)) })))) found.push(place.blossoms.tree ?? "cherry");
       }
       if (place.merry) {
         const spots = place.merry.spots ?? [[...place.center, place.reach] as const];
@@ -1601,6 +1604,15 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         })) found.push("christmas");
       }
       return found;
+    },
+    /** Moves the map to where something seasonal is at its best, unless it is in view already or someone roams: the spot with the most flowering trees around it, or the first of the Christmas lights. */
+    seek(kind: Moment) {
+      if (person || enteringStreet || this.special().includes(kind)) return;
+      const best = kind === "christmas" ? null : thickest(grown()), lit = place.merry?.spots?.[0];
+      if (best) Object.assign(goal, { x: best.x, z: best.z, distance: 700, rise: 0.45 });
+      else if (kind === "christmas" && lit) { const [e, n] = flat([lit[0], lit[1]]); Object.assign(goal, { x: e / 2, z: -n / 2, distance: 900, rise: 0.45 }); }
+      else return;
+      nudge();
     },
     /** Draw an externally simulated vehicle. The caller supplies every position and decides when to move. */
     async attachVehicle(url: string, mountRoad: (scene: THREE.Scene, center: [number, number]) => () => void) {

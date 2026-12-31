@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { checkBlossoms } from "../src/check.mjs";
 import { shapeOf } from "../src/builder/plants.mjs";
-import { dayOf, grovesOf, inSeason, middleOf, momentsOf, noticed } from "../src/engine/season.ts";
+import { dayOf, grovesOf, inSeason, middleOf, momentsOf, noticed, thickest } from "../src/engine/season.ts";
 import { CHERRY, KANZAN, RED, ROUND } from "../src/engine/tree-shapes.mjs";
 
 const spring = { from: "03-22", to: "04-14" }, winter = { from: "11-20", to: "01-24" };
@@ -58,4 +58,10 @@ test("no two of Washington's trees stand on the same spot", () => {
   const bytes = readFileSync(new URL("../../../places/us/washington/trees.bin", import.meta.url)), all = new Int16Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length)), spots = new Set();
   for (let i = 0; i < all.length; i += 3) spots.add(`${all[i]},${all[i + 1]}`);
   assert.equal(all.length / 3 - spots.size, 0);
+});
+
+test("the map goes to the grove with the most flowering trees around it, not to the largest one alone", () => {
+  const groves = [{ x: 0, z: 0, count: 30 }, { x: 2000, z: 0, count: 20 }, { x: 2100, z: 0, count: 25 }, { x: 2000, z: 5000, count: 1 }];
+  assert.equal(thickest(groves).x, 2000);
+  assert.equal(thickest([]), null);
 });

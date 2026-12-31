@@ -46,3 +46,12 @@ export function grovesOf(rows: ArrayLike<number>, flowers: (shape: number) => bo
 }
 /** Whether enough flowering trees are close enough to notice: a dozen at 300 m, or as many more as they look smaller. `far` is the distance to each grove in view. */
 export const noticed = (groves: { count: number; far: number }[]) => groves.reduce((sum, { count, far }) => sum + count * (300 / Math.max(60, far)) ** 2, 0) >= 12;
+/** The grove with the most trees within 200 m of it, or null without any. */
+export function thickest(groves: Grove[]): Grove | null {
+  let best: Grove | null = null, most = 0;
+  for (const g of groves) {
+    const around = groves.reduce((sum, o) => sum + (Math.hypot(o.x - g.x, o.z - g.z) < 200 ? o.count : 0), 0);
+    if (around > most) { most = around; best = g; }
+  }
+  return best;
+}
