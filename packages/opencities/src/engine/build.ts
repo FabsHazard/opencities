@@ -282,7 +282,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const lamp = lampOf(light.uniforms);
   lamp.off();
   scene.add(lamp.group);
-  const storm = { value: 0 }, falling = { value: 0 }, snow = { value: 0 }, bloom = { value: Number(inSeason(extras.blossoms)) }, merry = { value: 0 };
+  const storm = { value: 0 }, falling = { value: 0 }, snow = { value: 0 }, bloom = { value: Number(inSeason(extras.blossoms, extras.day ?? undefined)) }, merry = { value: 0 };
   /** What stands on each square, kept so that Christmas lights can be hung on it. */
   const homes: Rows[] = [];
   const tones = { value: ["#ff7a3d", "#ffc93c", "#5aa9ff", "#2fbf71"].map((c) => new THREE.Color(c)) }, helping = { value: 0 };
@@ -737,7 +737,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     return { o, level, box };
   };
   const rain = fall(5000, true), flakes = fall(6000, false);
-  let weather: "rain" | "snow" | null = null, gray = 0, flowering = bloom.value, festal = Number(inSeason(extras.merry)), hung = festal;
+  let weather: "rain" | "snow" | null = null, gray = 0, flowering = bloom.value, festal = Number(inSeason(extras.merry, extras.day ?? undefined)), hung = festal;
 
   let rules: Rules | null = null, lanes: Car[][] = [], gates: Gate[][] | null = null;
   /** Where each car is, for people who bump into it. */
@@ -1161,7 +1161,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       gray = w ? 1 : overcast(clouds);
       pictures.cover(clouds);
     },
-    /** The time of the year, as "03-22", which blossoms and Christmas lights follow. Null is today. */
+    /** The time of the year, as "03-22", which blossoms and Christmas lights follow. Null is today, and `NONE` is no season. */
     setDay(day: string | null) {
       flowering = Number(inSeason(extras.blossoms, day ?? undefined));
       festal = Number(inSeason(extras.merry, day ?? undefined));
