@@ -7,6 +7,7 @@ import { Weekly } from "./weekly";
 import { track, versionOf } from "@/lib/analytics";
 import { fullName, type Listed, where } from "@/lib/brand";
 import { HERE } from "@/lib/early";
+import { whole } from "@/lib/find";
 import { Divider, WIDTH } from "./divider";
 import { Footer, Header } from "./header";
 import { ContributePanel, type ContributeTab, PickedPanel, UsePanel } from "./panels";
@@ -141,7 +142,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   }, [id, page]);
   /** Another avatar in the same spot, on the same ride. */
   const redress = () => {
-    const p = landed.current === id && !areaNow.current?.link ? city.current?.pass() : null;
+    const p = landed.current === id && !between(areaNow.current) ? city.current?.pass() : null;
     stroll(null);
     if (p) setArrive({ at: p.at, y: p.y, facing: p.yaw });
     setAgain(true); setWalk("pick"); setRoamed((n) => n + 1);
@@ -222,12 +223,15 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
         if (over || layer.current?.node !== node || strolling.current) return stop();
         over = true;
         ahead.current = null;
-        view.adopt(from.gaze());
+        const gaze = from.gaze();
+        view.adopt(gaze);
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         const old = layer.current;
         holder.inert = false;
         holder.style.cssText = "position:absolute;inset:0;z-index:1";
         crossNow.current(to, { node: holder, view, remove } as unknown as Shown);
+        // They were on their way to a building on this map.
+        if (gaze.elsewhere) view.select(gaze.elsewhere);
         setTimeout(() => { old.remove(); old.node.remove(); holder.style.zIndex = ""; }, 60);
       })(),
     });
@@ -299,7 +303,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     onStop: (stop) => { if (layer.current?.node !== node || !city.current || progress.read()[city.current.place.id]?.seen[stop.id] || (!strolling.current && settled.current)) return false; leadNow.current(stop); return true; },
     onPick: (p) => {
       // Buildings between two cities belong to neither, so they have no page.
-      if (layer.current?.node !== node || (p && areaNow.current?.link)) return;
+      if (layer.current?.node !== node || (p && between(areaNow.current))) return;
       // Landing opens the page that has been there since takeoff, so it stays where someone scrolled it.
       const same = Boolean(p) && p!.type !== "business" && p!.id === had.current;
       setPicked(p);
@@ -352,19 +356,21 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     setTour({ id: shown.view.place.id, stops: shown.view.place.landmarks }); setAim(null);
     setPicked(null); had.current = null;
     setArea(to);
-    if (to.link) return;
-    setLoad({ id: to.id, state: "ready", tileError: false });
-    if (to.id === idNow.current) return;
-    passed.current = to.id;
-    changed.current(to.id, { replace: true });
+    if (between(to)) return;
+    const own = to.part ?? to.id;
+    setLoad({ id: own, state: "ready", tileError: false });
+    if (own === idNow.current) return;
+    passed.current = own;
+    changed.current(own, { replace: true });
   }, []);
   crossNow.current = cross; listenNow.current = listen; dressNow.current = dress; strolling.current = walk === "walk";
   useEffect(() => { if (walk === "walk") ahead.current?.stop(); }, [walk]);
   // Between two cities there is no map to come back to, so leaving opens the last city again. On the way to a city, it opens that one.
   useEffect(() => {
     if (walk === "walk") return;
-    if (areaNow.current?.link || (city.current && passed.current === null && landed.current !== idNow.current)) setAttempt((n) => n + 1);
-    setArea(null);
+    if (between(areaNow.current) || (city.current && passed.current === null && landed.current !== idNow.current)) setAttempt((n) => n + 1);
+    // The rest of a city stays on the screen, as the city itself does.
+    if (!areaNow.current?.part) setArea(null);
   }, [walk]);
   // The city waits behind the list of cities and the globe, and whoever rides along stays aboard.
   useEffect(() => {
@@ -374,12 +380,15 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     return () => { if (city.current === c) c.rest(false); };
   }, [away, walk]);
   // The name of the next city shows for a moment, like a new region in a game.
-  const [arrived, setArrived] = useState<string | null>(null);
+  const [arrived, setArrived] = useState<string | null>(null), inCity = useRef(id);
   useEffect(() => {
-    if (!area || walk !== "walk") return setArrived(null);
+    const own = area?.part ?? area?.id ?? id, same = own === inCity.current;
+    inCity.current = own;
+    if (!area || walk !== "walk" || same) return setArrived(null);
     setArrived(places.find((p) => p.id === area.id)?.name ?? area.name);
     const t = setTimeout(() => setArrived(null), 3500);
     return () => clearTimeout(t);
+    // Not again when the address follows, or the name would go at once.
   }, [area, walk, places]);
 
   /** Opens a page, or the city itself. */
@@ -419,6 +428,9 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
       if (walk === "pick" && again && stop.at) return setStop(stop);
       if (!strolling.current) return c.select(to.id);
       setAim(null); setCheer(null);
+      // On the other map of this city.
+      const there = c.facts[to.id]?.at;
+      if (there) return void voyage.current?.to(there).then((here) => { if (here) city.current?.open(stop); });
       if (beside() || !stop.at) c.open(stop); else c.select(null);
       if (stop.at) void fly(stop);
       return;
@@ -471,7 +483,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
                   <p className="label max-lg:-mt-3">{t("home.open")}</p>
                 </div>
                 <div className="grid content-start gap-2 pt-1 max-sm:gap-2.5 max-sm:pt-0 lg:gap-3 lg:pt-0">
-                  <Action icon="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19ZM2.5 12h19M12 2.5c2.8 2.6 4.2 5.8 4.2 9.5s-1.4 6.9-4.2 9.5c-2.8-2.6-4.2-5.8-4.2-9.5s1.4-6.9 4.2-9.5Z" color="bg-[#f3c56b] text-black" onClick={() => show("explore")}>{count("explore.title", places.length)}</Action>
+                  <Action icon="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19ZM2.5 12h19M12 2.5c2.8 2.6 4.2 5.8 4.2 9.5s-1.4 6.9-4.2 9.5c-2.8-2.6-4.2-5.8-4.2-9.5s1.4-6.9 4.2-9.5Z" color="bg-[#f3c56b] text-black" onClick={() => show("explore")}>{count("explore.title", whole(places).length)}</Action>
                   <div className="grid grid-cols-2 gap-2 max-sm:gap-2.5 lg:gap-3">
                     <Half icon="M4 20V9l6-3.5V20M10 20v-9h6v9M2.5 20h15M19 3v6M16 6h6" color="bg-[#0b5cad] text-white" onClick={() => add("")}>{t("home.contribute")}</Half>
                     <Half icon="M8 6.5 2.5 12 8 17.5M16 6.5l5.5 5.5-5.5 5.5M13.5 4.5l-3 15" color="bg-[#1d6b4c] text-white" onClick={() => show("use")}>{t("home.use")}</Half>
@@ -557,6 +569,8 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     </div>
   );
 }
+/** Whether an area is a road between two cities, and belongs to neither. */
+const between = (area: Region | null) => Boolean(area?.link && !area.part);
 /** What someone searched for as a stop to fly to. A tour's landmark brings everything that is known about it. */
 const landmarkOf = (c: CityView, { id, name }: { id: string; name: string }): Landmark => c.place.landmarks?.find((s) => s.id === id) ?? { id, name, at: c.spotOf(id) ?? undefined };
 /** The three main choices. Colors come from the globe: ocean, land and city lights. */
