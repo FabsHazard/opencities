@@ -11,9 +11,11 @@
  },
  "shapeSources": [
   "https://www.openstreetmap.org/way/33570471",
-  "https://commons.wikimedia.org/wiki/Category:Hivernacle_de_la_Ciutadella"
+  "https://commons.wikimedia.org/wiki/Category:Hivernacle_de_la_Ciutadella",
+  "https://commons.wikimedia.org/wiki/File:025_Hivernacle_del_parc_de_la_Ciutadella_(Barcelona),_angle_sud-oest.jpg",
+  "https://commons.wikimedia.org/wiki/File:136_Parc_de_la_Ciutadella_(Barcelona),_hivernacle.jpg"
  ],
- "notes": "Iron-and-glass winter garden vs Commons photos: three naves, taller central nave, green painted frame restored 2023, glass walls/roofs, open central ends. Height estimated from photos. Checked 2026-12-30.",
+ "notes": "Iron-and-glass winter garden vs Commons photos: three naves, taller central nave, green painted frame restored 2023, glass walls/roofs, open central ends. Height estimated from photos. Checked 2026-12-30. Reference photos (Wikimedia Commons): \"025 Hivernacle del parc de la Ciutadella (Barcelona), angle sud-oest.jpg\" by Enric, CC BY-SA 4.0; \"136 Parc de la Ciutadella (Barcelona), hivernacle.jpg\" by Enric, CC BY-SA 4.0.",
  "sections": [
   {
    "outline": [

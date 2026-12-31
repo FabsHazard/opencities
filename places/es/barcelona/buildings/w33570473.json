@@ -11,9 +11,11 @@
  },
  "shapeSources": [
   "https://www.openstreetmap.org/way/33570473",
-  "https://commons.wikimedia.org/wiki/Category:Museu_Martorell"
+  "https://commons.wikimedia.org/wiki/Category:Museu_Martorell",
+  "https://commons.wikimedia.org/wiki/File:024_Centre_Martorell_d'Exposicions,_pg._Picasso_9-11_(Barcelona).jpg",
+  "https://commons.wikimedia.org/wiki/File:332_Museu_Martorell_de_geologia,_fa%C3%A7ana_pg._Picasso.JPG"
  ],
- "notes": "Neoclassical museum vs Commons photos: long stone block, columned portico on park facade, pediment centre, regular tall windows, low pitched roof. Height estimated from photos. Checked 2026-12-30.",
+ "notes": "Neoclassical museum vs Commons photos: long stone block, columned portico on park facade, pediment centre, regular tall windows, low pitched roof. Height estimated from photos. Checked 2026-12-30. Reference photos (Wikimedia Commons): \"024 Centre Martorell d'Exposicions, pg. Picasso 9-11 (Barcelona).jpg\" by Enric, CC BY-SA 4.0; \"332 Museu Martorell de geologia, fa\u00e7ana pg. Picasso.JPG\" by Enfo, CC BY-SA 4.0.",
  "sections": [
   {
    "outline": [

@@ -10,9 +10,10 @@
   }
  },
  "shapeSources": [
-  "https://www.openstreetmap.org/way/574334618"
+  "https://www.openstreetmap.org/way/574334618",
+  "https://commons.wikimedia.org/wiki/File:Parc_de_la_Ciutadella_-_Glorieta_o_quiosc.jpg"
  ],
- "notes": "Octagonal bandstand vs photos: raised stone platform, slender columns, open sides, tiled pyramidal roof and finial. Height estimated from photos. Checked 2026-12-30.",
+ "notes": "Octagonal bandstand vs photos: raised stone platform, slender columns, open sides, tiled pyramidal roof and finial. Height estimated from photos. Checked 2026-12-30. Reference photos (Wikimedia Commons): \"Parc de la Ciutadella - Glorieta o quiosc.jpg\" by Jaume Meneses, CC BY-SA 2.0.",
  "sections": [
   {
    "outline": [

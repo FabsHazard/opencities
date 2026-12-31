@@ -11,9 +11,11 @@
  },
  "shapeSources": [
   "https://www.openstreetmap.org/way/33570474",
-  "https://commons.wikimedia.org/wiki/Category:Castell_dels_Tres_Dragons"
+  "https://commons.wikimedia.org/wiki/Category:Castell_dels_Tres_Dragons",
+  "https://commons.wikimedia.org/wiki/File:151_Parc_de_la_Ciutadella_(Barcelona),_Castell_dels_Tres_Dragons.jpg",
+  "https://commons.wikimedia.org/wiki/File:338_Castell_dels_Tres_Dragons,_des_del_pg._Picasso.JPG"
  ],
- "notes": "Red-brick castle-cafe vs Commons photos: square main block, four corner towers, battlements, arched window bands, ceramic shield discs, blue-grey tower caps. Height and ornament estimated from photos; footprint from OSM. Checked 2026-12-30.",
+ "notes": "Red-brick castle-cafe vs Commons photos: square main block, four corner towers, battlements, arched window bands, ceramic shield discs, blue-grey tower caps. Height and ornament estimated from photos; footprint from OSM. Checked 2026-12-30. Reference photos (Wikimedia Commons): \"151 Parc de la Ciutadella (Barcelona), Castell dels Tres Dragons.jpg\" by Enric, CC BY-SA 4.0; \"338 Castell dels Tres Dragons, des del pg. Picasso.JPG\" by Enfo, CC BY-SA 4.0.",
  "sections": [
   {
    "outline": [

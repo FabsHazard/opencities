@@ -12,9 +12,11 @@
  "shapeSources": [
   "https://www.openstreetmap.org/way/135115868",
   "https://commons.wikimedia.org/wiki/Category:Font_de_la_Cascada_(Parc_de_la_Ciutadella)",
-  "https://www.barcelona.cat/artpublic/en/works/birth-venus"
+  "https://www.barcelona.cat/artpublic/en/works/birth-venus",
+  "https://commons.wikimedia.org/wiki/File:118_Cascada_del_parc_de_la_Ciutadella_(Barcelona),_de_Josep_Fontser%C3%A8.jpg",
+  "https://commons.wikimedia.org/wiki/File:275_Font_de_la_Cascada,_parc_de_la_Ciutadella_(Barcelona),_amb_la_Quadriga_de_l'Aurora.jpg"
  ],
- "notes": "Monumental cascade vs Commons photos: triumphal-arch centre, side pavilions and stair wings, two-level pond side facing south, Birth of Venus in central arch, griffins, stepped water channels, gilded Quadriga of Aurora on top. Sculpture stylised; heights/ornament estimated from photos and mapped 27.5 m scene height. Checked 2026-12-30.",
+ "notes": "Monumental cascade vs Commons photos: triumphal-arch centre, side pavilions and stair wings, two-level pond side facing south, Birth of Venus in central arch, griffins, stepped water channels, gilded Quadriga of Aurora on top. Sculpture stylised; heights/ornament estimated from photos and mapped 27.5 m scene height. Checked 2026-12-30. Reference photos (Wikimedia Commons): \"118 Cascada del parc de la Ciutadella (Barcelona), de Josep Fontser\u00e8.jpg\" by Enric, CC BY-SA 4.0; \"275 Font de la Cascada, parc de la Ciutadella (Barcelona), amb la Quadriga de l'Aurora.jpg\" by Enric, CC BY-SA 4.0.",
  "sections": [
   {
    "outline": [
