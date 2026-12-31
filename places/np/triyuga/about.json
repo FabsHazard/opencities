@@ -1,4 +1,6 @@
-{"source":"OpenStreetMap contributors and Wikidata","license":"ODbL","read":"2026-12-31",
-"buildings":{
-"w786099406":{"address":"20 Khuwalung Marg"}
-}}
+{
+  "source": "OpenStreetMap contributors and Wikidata",
+  "license": "ODbL",
+  "read": "2026-12-31",
+  "buildings": {}
+}
