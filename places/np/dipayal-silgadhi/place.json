@@ -4,16 +4,8 @@
   "region": "Sudurpashchim Province",
   "country": "Nepal",
   "names": {
-    "ja": {
-      "name": "ドーティ",
-      "region": "スドゥパシュチム州"
-    },
-    "hi": {
-      "name": "डोटी",
-      "region": "सुदूरपश्चिम प्रदेश"
-    },
     "ne": {
-      "name": "डोटी",
+      "name": "दिपायल सिलगढी",
       "region": "सुदूरपश्चिम प्रदेश"
     }
   },
@@ -23,11 +15,11 @@
     80.9867
   ],
   "reach": 6000,
-  "population": 204831,
-  "populationSource": "https://www.wikidata.org/wiki/Q28600",
-  "qualifies": "Dipayal Silgadhi has about 204,831 people.",
-  "osm": "relation/4586289",
-  "wikidata": "Q28600",
+  "population": 33968,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/doti/7004__dipayal_silgadhi/",
+  "qualifies": "Dipayal Silgadhi has about 33,968 people.",
+  "osm": "relation/10466481",
+  "wikidata": "Q2514694",
   "style": "city",
   "maintainers": [
     "meravi"
@@ -80,16 +72,16 @@
       "name": "Durga Temple"
     },
     {
-      "id": "w922065132",
-      "name": "Aadarsha Gaunpalika office"
+      "id": "w516014692",
+      "name": "बाईसधारा"
     },
     {
       "id": "w867759279",
       "name": "Dipayal Silgadhi Municipality office"
     },
     {
-      "id": "w480996377",
-      "name": "On the way to Khaptad"
+      "id": "w517612133",
+      "name": "लोक सेवा आयोग राजपुर डोटी"
     }
   ]
 }
