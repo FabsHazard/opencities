@@ -4,16 +4,8 @@
   "region": "Sudurpashchim Province",
   "country": "Nepal",
   "names": {
-    "ja": {
-      "name": "バイタディ",
-      "region": "スドゥパシュチム州"
-    },
-    "hi": {
-      "name": "बैतडी",
-      "region": "सुदूरपश्चिम प्रदेश"
-    },
     "ne": {
-      "name": "बैतडी",
+      "name": "दशरथचन्द",
       "region": "सुदूरपश्चिम प्रदेश"
     }
   },
@@ -23,11 +15,10 @@
     80.4164
   ],
   "reach": 6000,
-  "population": 242157,
-  "populationSource": "https://www.wikidata.org/wiki/Q28076",
-  "qualifies": "Dasharathchand has about 242,157 people.",
-  "osm": "relation/4586293",
-  "wikidata": "Q28076",
+  "population": 31567,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/baitadi/7401__dasharathchand/",
+  "qualifies": "Dasharathchand has about 31,567 people.",
+  "osm": "relation/10467164",
   "style": "city",
   "maintainers": [
     "meravi"
