@@ -31,11 +31,11 @@
     84.629
   ],
   "reach": 6000,
-  "population": 251027,
-  "populationSource": "https://www.wikidata.org/wiki/Q28476",
-  "qualifies": "Gorkha has about 251,027 people.",
-  "osm": "relation/4588150",
-  "wikidata": "Q28476",
+  "population": 52468,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/gorkha/3607__gorkha/",
+  "qualifies": "Gorkha Municipality has about 52,468 people.",
+  "osm": "relation/10524445",
+  "wikidata": "Q262223",
   "style": "city",
   "maintainers": [
     "meravi"
@@ -110,12 +110,12 @@
       "name": "Gorkha Municipality"
     },
     {
-      "id": "w341172888",
-      "name": "Siranchowk Gaunpalika"
+      "id": "w966471806",
+      "name": "Gorkha Museum"
     },
     {
-      "id": "w341100934",
-      "name": "Gorkha Municipality Canteen"
+      "id": "w340892694",
+      "name": "Gorkha Post Office"
     }
   ]
 }
