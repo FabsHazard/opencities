@@ -248,13 +248,13 @@ export function checkModel(m, file, { center, reach, outlines, low = 0 }) {
 export function checkFurniture(file, place) {
   const { source, license, read, fill, typed, pillars, paint, bins, spots } = file ?? {};
   if (place.kind !== "city" || source !== "OpenStreetMap contributors" || license !== "ODbL" || !DAY.test(read ?? "") || !Array.isArray(fill) ||
-    ![typed, pillars].every((n) => Number.isSafeInteger(n) && n >= 0) || pillars > typed || !spots || Object.keys(spots).length !== FURNITURE.length || !FURNITURE.every((k) => Array.isArray(spots[k]))) return ["must be made with npm run furniture"];
+    ![typed, pillars].every((n) => Number.isSafeInteger(n) && n >= 0) || pillars > typed || !spots || ![FURNITURE.length, FURNITURE.length - 1].includes(Object.keys(spots).length) || !FURNITURE.every((k) => k === "wallace" ? spots[k] === undefined || Array.isArray(spots[k]) : Array.isArray(spots[k]))) return ["must be made with npm run furniture"];
   const bad = [], ids = new Set(), [lat, lon] = place.center, wide = METERS * Math.cos(lat * Math.PI / 180);
-  if (new Set(fill).size !== fill.length || !fill.every((k) => FURNITURE.includes(k) && mayFill(k, spots[k].length, place.reach, typed, pillars))) bad.push("fill needs enough examples of each kind");
+  if (new Set(fill).size !== fill.length || !fill.every((k) => FURNITURE.includes(k) && mayFill(k, spots[k]?.length ?? 0, place.reach, typed, pillars))) bad.push("fill needs enough examples of each kind");
   if (bins && !(text(bins.name, 200) && text(bins.license, 100) && /^https:\/\//.test(bins.url) && !fill.includes("bin"))) bad.push("a city's own bins need their source, and nothing is added to them");
   if (paint !== null && !PAINTS.includes(paint)) bad.push("paint needs a color from the list, or null");
   if (spots.hydrant.length > pillars && (typed < 20 || pillars * 10 < typed * 9)) bad.push("too few pillars to include hydrants without a type");
-  for (const k of FURNITURE) for (const row of spots[k]) {
+  for (const k of FURNITURE) for (const row of spots[k] ?? []) {
     if (!Array.isArray(row) || row.length !== (k === "bench" ? 5 : 3)) { bad.push(`wrong row for ${k}`); continue; }
     const [id, a, b, direction, back] = row;
     if (typeof id !== "string" || !(k === "bin" && bins ? /^c[1-9]\d*$/ : /^[nwr][1-9]\d*$/).test(id) || !Number.isSafeInteger(+id.slice(1)) || ids.has(id)) bad.push(`${k} needs its own map id`);
