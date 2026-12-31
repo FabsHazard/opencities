@@ -25,7 +25,7 @@
   "https://commons.wikimedia.org/wiki/File:GareBarceloneFranca2016_04.jpg",
   "https://commons.wikimedia.org/wiki/File:04_Estaci%C3%B3_de_Fran%C3%A7a,_fa%C3%A7ana_sud.JPG"
  ],
- "notes": "The 36.27 m overall height (32.27 m above the platforms) is from the Vía Libre account. Mapped parts give the wings, the head hall and four roof sections of the iron-and-glass shed; their heights are 15–18 m, the shed 36.27 m. The west façade with its raised pavilion and three arched windows is reconstructed from open photos. The shed roof rises from 15 m, on the side wings and on slim columns between the tracks; that height and the columns are estimated. Colours, arch glazing and roof pitch are estimated. Checked 2026-12-30.",
+ "notes": "The 36.27 m overall height (32.27 m above the platforms) is from the Vía Libre account. Mapped parts give the wings, the head hall and four roof sections of the iron-and-glass shed; their heights are 15–18 m, the shed 36.27 m. The west façade with its raised pavilion and three arched windows is reconstructed from open photos. The glass walls of the shed start at 15 m, on the side wings and on slim columns between the tracks; that height and the columns are estimated. Colours, arch glazing and roof pitch are estimated. Checked 2026-12-30.",
  "sections": [
   {
    "outline": [
@@ -206,7 +206,7 @@
    "base": 15.0,
    "top": 36.27,
    "roof": "dome",
-   "roofHeight": 21.27,
+   "roofHeight": 9.26,
    "wall": "#6d6f69",
    "roofColor": "#76766f",
    "windows": "glass"
@@ -228,7 +228,7 @@
    "base": 15.0,
    "top": 36.24,
    "roof": "dome",
-   "roofHeight": 21.24,
+   "roofHeight": 9.23,
    "wall": "#6d6f69",
    "roofColor": "#76766f",
    "windows": "glass"
@@ -261,7 +261,7 @@
    "base": 15.0,
    "top": 36.21,
    "roof": "dome",
-   "roofHeight": 21.21,
+   "roofHeight": 9.2,
    "wall": "#6d6f69",
    "roofColor": "#76766f",
    "windows": "glass"
@@ -293,7 +293,7 @@
    "base": 15.0,
    "top": 36.18,
    "roof": "dome",
-   "roofHeight": 21.18,
+   "roofHeight": 9.17,
    "wall": "#6d6f69",
    "roofColor": "#76766f",
    "windows": "glass"
