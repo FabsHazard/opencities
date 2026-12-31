@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { linesOf, PLACES, RUNS } from "../scripts/round.mjs";
+import { add, checked, linesOf, PLACES, RUNS } from "../scripts/round.mjs";
 import { timedOf } from "../src/lib/dashboard.ts";
 import { join } from "../src/lib/measured.ts";
 
-const about = { machine: "mini", date: "2026-12-31", commit: "c" }, machines = { mini: { name: "Mac mini", system: null, browser: null, graphics: null, limits: true } };
+const about = { machine: "mini", date: "2026-12-31", commit: "c".repeat(40) }, machines = { mini: { name: "Mac mini", system: null, browser: null, graphics: null, limits: true } };
 const rows = PLACES.flatMap((place, k) => Array.from({ length: RUNS }, (_, i) => ({ place, "opens ms": 600 + k * 100 + i, "longest freeze ms": 80 + i })));
 const results = PLACES.map((place) => ({ place, visits: Array.from({ length: RUNS }, (_, i) => ({ parts: { turn: { p95: 10 }, low: { p95: 20.04 + i }, across: { p95: 5 } } })) }));
 
@@ -24,4 +24,15 @@ test("newer rounds join those of the build, and what isn't whole is left out", (
   assert.deepEqual(timedOf(all.timings, "open", all.machines)[0].slowest.map((p) => p.day), ["2026-12-30", "2026-12-31"]);
   assert.deepEqual(all.snapshots.map((s) => [s.date, s.landmarks[0].score]), [["2026-12-29", 71], ["2026-12-31", 72]]);
   for (const nothing of [null, undefined, "<html>", { timings: 1, snapshots: {} }]) assert.deepEqual(join({ timings: old, machines }, [], nothing, nothing), { timings: old, machines, snapshots: [] });
+});
+
+test("only a whole round is added, with nothing but the known fields, and it takes the place of the same day's", () => {
+  const lines = linesOf(rows, results, about), one = (change) => lines.map((l, i) => (i ? l : { ...l, ...change }));
+  assert.deepEqual(checked(one({ note: "hello", value: 1 })), lines, "the middle is worked out again");
+  for (const wrong of [null, [], lines.slice(1), one({ place: "us/boston" }), one({ metric: "frame" }), one({ date: "2026-12-30" }), lines.map((l) => ({ ...l, date: "2026-02-30" })), lines.map((l) => ({ ...l, commit: "main" })), lines.map((l) => ({ ...l, machine: "A b" })), one({ each: Array(9).fill("1") }), one({ each: Array(9).fill(-1) }), one({ each: Array(9).fill(1e9) }), one({ each: [1] })]) assert.throws(() => checked(wrong), JSON.stringify(wrong)?.slice(0, 80));
+  const first = add(null, lines), next = add(first, lines.map((l) => ({ ...l, date: "2027-01-01" })));
+  assert.deepEqual(JSON.parse(first), { timings: lines });
+  assert.equal(JSON.parse(next).timings.length, 18);
+  assert.equal(add(next, lines).length, next.length);
+  assert.throws(() => add("{}", lines), /no timings/);
 });
