@@ -1,7 +1,7 @@
 {
   "id": "cl/punta-arenas",
   "name": "Punta Arenas",
-  "region": "Magallanes and Chilean Antarctica Region",
+  "region": "Magallanes",
   "country": "Chile",
   "names": {
     "zh": {
@@ -93,7 +93,9 @@
   "osm": "node/181356942",
   "wikidata": "Q51599",
   "style": "city",
-  "maintainers": [],
+  "maintainers": [
+    "FabsHazard"
+  ],
   "photos": null,
   "counts": {
     "mapped": 2950,
@@ -135,6 +137,20 @@
       "url": "https://docs.overturemaps.org/attribution/",
       "used": "Houses that OpenStreetMap doesn't have"
     },
-    {"name":"World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)","license":"CC BY 4.0","url":"https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree","used":"Average rain and warmth, for how wild grass looks"}
-  ]
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    }
+  ],
+  "view": {
+    "at": [
+      -53.16249,
+      -70.9086
+    ],
+    "facing": 111,
+    "distance": 610,
+    "rise": 0.34
+  }
 }
