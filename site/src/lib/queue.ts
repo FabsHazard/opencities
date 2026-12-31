@@ -66,7 +66,7 @@ export type PullNode = {
   files: (Node<File> & { pageInfo?: { hasNextPage: boolean; endCursor: string | null } }) | null; reviews: Node<{ state: string; authorAssociation: string; submittedAt?: string | null; author: { login: string } | null; commit: { oid: string } | null }>; comments?: Node<{ authorAssociation: string; createdAt?: string; author: { login: string } | null }>;
   commits: Node<{ commit: { committedDate?: string; status: { context: Mark | null } | null; statusCheckRollup: { contexts: Node<Context> } | null } }>;
 };
-type Commit = { oid: string; messageHeadline?: string; parents?: { nodes: { oid: string }[] }; statusCheckRollup?: { contexts: Node<Context> } | null };
+type Commit = { oid: string; message?: string; committer?: { email: string | null } | null; parents?: { nodes: { oid: string }[] }; statusCheckRollup?: { contexts: Node<Context> } | null };
 export type Answer = { repository: {
   pullRequests: { nodes: PullNode[]; pageInfo: { hasNextPage: boolean; endCursor: string | null } };
   defaultBranchRef?: { target: { history: { nodes: Commit[] } } } | null;
@@ -182,31 +182,19 @@ export function chainOf(history: Commit[]): Commit[] {
   for (let c: Commit | undefined = history[0]; c; c = known.get(c.parents?.nodes[0]?.oid ?? "")) chain.push(c);
   return chain;
 }
-/** Whether a train that carried pull request `number` passed all three checks. They stand on the commit that main was at when it left. */
-function rodeWell(number: string, before: Commit[]): boolean {
-  return before.some((c) => {
-    const passed = new Map<string, Set<string>>();
-    for (const x of list(c.statusCheckRollup?.contexts)) {
-      const [, part, cars] = /^(?:train \/ )?(places|tests|build) of (.+)$/.exec(x.name ?? "") ?? [];
-      if (!cars || x.conclusion !== "SUCCESS" || x.checkSuite?.app?.slug !== "github-actions" || !/^(?:Fast|Slow) lane$/.test(x.checkSuite.workflowRun?.workflow.name ?? "") || !new RegExp(`#${number}@`).test(cars)) continue;
-      passed.set(cars, (passed.get(cars) ?? new Set()).add(part));
-    }
-    return [...passed.values()].some((parts) => parts.size === REQUIRED.length);
-  });
-}
+/** Whether a train put this commit on main just as it had checked it. Check skips its three jobs by the same rule, in the first lines of .github/workflows/check.yml. */
+const byTrain = (c: Commit) => c.committer?.email === "41898282+github-actions[bot]@users.noreply.github.com" && !!c.message?.trimEnd().endsWith("Checked: by its merge train");
 /**
  * main's newest finished run of Check, and whether a newer one is still running.
- * After a train landed exactly what it had checked, main skips all three. Then the train's own checks count, and without them an older commit does.
+ * After a train landed exactly what it had checked, main skips all three, and that counts as passed. Skipped for any other reason, an older commit counts.
  */
 function mainOf(history: Commit[]): { main: Queue["main"]; running: boolean } {
   let running = false;
-  const chain = chainOf(history);
-  for (const [i, c] of chain.entries()) {
+  for (const c of chainOf(history)) {
     const contexts = list(c.statusCheckRollup?.contexts), results = REQUIRED.map((name) => checkOf(contexts, name, "Check"));
     if (results.every((r) => r === "none")) continue;
     if (REQUIRED.every((name) => { const all = contexts.filter((x) => x.name === name && x.checkSuite?.workflowRun?.workflow.name === "Check"); return all.length > 0 && all.every((x) => x.conclusion === "SKIPPED"); })) {
-      const number = /^Merge pull request #(\d+) /.exec(c.messageHeadline ?? "")?.[1];
-      if (number && rodeWell(number, chain.slice(i + 1))) return { main: { result: "pass", sha: c.oid }, running };
+      if (byTrain(c)) return { main: { result: "pass", sha: c.oid }, running };
       continue;
     }
     if (results.includes("fail")) return { main: { result: "fail", sha: c.oid }, running };
@@ -244,12 +232,12 @@ const mergedSince = (since: string, after: string | null) => `search(type: ISSUE
 export const mergedFor = (since: string, after: string) => `{ ${mergedSince(since, after)} }`;
 /** The question for main's newest commits, how far release is behind, and what merged since `since`. */
 export const mainFor = (since: string) => `{ ${PROJECT} {
-    defaultBranchRef { target { ... on Commit { history(first: 100) { nodes { oid messageHeadline parents(first: 1) { nodes { oid } } } } } } }
+    defaultBranchRef { target { ... on Commit { history(first: 100) { nodes { oid message committer { email } parents(first: 1) { nodes { oid } } } } } } }
     ref(qualifiedName: "refs/heads/release") { compare(headRef: "main") { aheadBy } } }
   ${mergedSince(since, null)} }`;
 /** The question for the checks of some commits of main. */
 export const checksOfMain = (oids: string[]) => `{ ${PROJECT} { ${oids.map((oid, i) => `c${i}: object(oid: "${oid}") { ... on Commit { oid statusCheckRollup { ${CONTEXTS} } } }`).join(" ")} } }`;
-/** A train brings up to ten merges, and its own checks stand on the commit before them. */
+/** A train brings up to ten merges, and only the last of them has checks. */
 const BACK = 12;
 /** The question for one page of open pull requests. GitHub gives up after 10 seconds. At the end of 2026, 50 with their checks and files took it 9, and 25 took 5. */
 export const questionFor = (after: string | null) => `{ ${PROJECT} { pullRequests(first: 25, states: OPEN, baseRefName: "main", orderBy: { field: CREATED_AT, direction: ASC }${after ? `, after: ${JSON.stringify(after)}` : ""}) { nodes { ${PULLS} } pageInfo { hasNextPage endCursor } } } }`;

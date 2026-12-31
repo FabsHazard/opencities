@@ -397,17 +397,19 @@ test("what is kept has one name for pages and for /api, and a page waits for it 
 });
 
 test("main passed when a train had already checked exactly what it landed", () => {
-  const three = (conclusion) => ["places", "tests", "build"].map((n) => run(n, conclusion)), train = (cars, results = ["SUCCESS", "SUCCESS", "SUCCESS"], lane = "Slow lane") => ["places", "tests", "build"].map((n, i) => run(`train / ${n} of ${cars}`, results[i], lane));
-  const commit = (oid, parent, contexts, messageHeadline = "") => ({ oid, messageHeadline, parents: { nodes: parent ? [{ oid: parent }] : [] }, statusCheckRollup: { contexts: { nodes: contexts } } });
-  const says = (before, top = three("SKIPPED")) => { const q = shapeQueue([page([], { repository: { defaultBranchRef: { target: { history: { nodes: [commit("b", "a", top, "Merge pull request #1791 from x/y"), commit("a", null, before)] } } } } })], live, "x"); return [q.main?.sha, q.main?.result]; };
-  assert.deepEqual(says([...three("FAILURE"), ...train("#1791@1f4c0f8e817c #7@aaaaaaa")]), ["b", "pass"]);
-  assert.deepEqual(says([...three("SUCCESS"), ...train("#1791@1f4c0f8e817c", ["SUCCESS", "FAILURE", "SUCCESS"])]), ["a", "pass"], "without its train's checks, the next older one with a result counts");
-  assert.deepEqual(says([...three("FAILURE"), ...train("#17@1f4c0f8e817c"), ...train("#1791@1f4c0f8e817c", undefined, "Check")]), ["a", "fail"], "another train's checks say nothing");
-  assert.deepEqual(says(train("#1791@1f4c0f8e817c"), [run("places", "SKIPPED"), run("tests", "SUCCESS"), run("build", "SUCCESS")]), ["b", "fail"], "one skipped check is still no pass");
+  const three = (conclusion) => ["places", "tests", "build"].map((n) => run(n, conclusion)), BOT = "41898282+github-actions[bot]@users.noreply.github.com", DONE = "Merge pull request #1791 from x/y\n\nPave squares\n\nChecked: by its merge train\n";
+  const commit = (oid, parent, contexts, more) => ({ oid, parents: { nodes: parent ? [{ oid: parent }] : [] }, statusCheckRollup: { contexts: { nodes: contexts } }, ...more });
+  const says = (message, email, top = three("SKIPPED")) => { const q = shapeQueue([page([], { repository: { defaultBranchRef: { target: { history: { nodes: [commit("b", "a", top, { message, committer: { email } }), commit("a", null, three("SUCCESS"))] } } } } })], live, "x"); return [q.main?.sha, q.main?.result]; };
+  assert.deepEqual(says(DONE, BOT), ["b", "pass"]);
+  assert.deepEqual(says(DONE, "ana@example.org"), ["a", "pass"], "only a train may say so, and otherwise the next older one with a result counts");
+  assert.deepEqual(says("Checked: on main, after it landed", BOT), ["a", "pass"]);
+  assert.deepEqual(says(DONE, BOT, [run("places", "SKIPPED"), run("tests", "SUCCESS"), run("build", "SUCCESS")]), ["b", "fail"], "one skipped check is still no pass");
+  const check = readFileSync(new URL("../../.github/workflows/check.yml", import.meta.url), "utf8");
+  assert.equal(check.split(`committer.email != '${BOT}' || !endsWith(github.event.head_commit.message, 'Checked: by its merge train')`).length, 4, "the same rule as in check.yml, for each of its three jobs");
 });
 
 test("the checks of main are read for the commits that main was at", async () => {
-  const asked = [], history = { nodes: [{ oid: "new", messageHeadline: "Merge", parents: { nodes: [{ oid: "old" }] } }, { oid: "theirs", parents: { nodes: [] } }, { oid: "old", parents: { nodes: [] } }] };
+  const asked = [], history = { nodes: [{ oid: "new", parents: { nodes: [{ oid: "old" }] } }, { oid: "theirs", parents: { nodes: [] } }, { oid: "old", parents: { nodes: [] } }] };
   const q = await readQueue(async (question) => {
     if (question.includes("defaultBranchRef")) return { repository: { defaultBranchRef: { target: { history } } } };
     if (!question.includes("object(oid")) return page([]);
