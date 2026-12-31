@@ -3,35 +3,17 @@
   "name": "Dunai",
   "region": "Karnali Province",
   "country": "Nepal",
-  "names": {
-    "zh": {
-      "name": "德尔帕",
-      "region": "格尔纳利省"
-    },
-    "ja": {
-      "name": "ドルパ",
-      "region": "カルナリ州"
-    },
-    "hi": {
-      "name": "डोल्पा",
-      "region": "कर्णाली प्रदेश"
-    },
-    "ne": {
-      "name": "डोल्पा",
-      "region": "कर्णाली प्रदेश"
-    }
-  },
   "kind": "city",
   "center": [
     28.9555,
     82.8925
   ],
   "reach": 3800,
-  "population": 42774,
-  "populationSource": "https://www.wikidata.org/wiki/Q28610",
-  "qualifies": "Dunai has about 42,774 people.",
-  "osm": "relation/4586359",
-  "wikidata": "Q28610",
+  "population": 9861,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/dolpa/6207__thuli_bheri/",
+  "qualifies": "Dunai is in Thuli Bheri Municipality, which has about 9,861 people.",
+  "osm": "relation/10495601",
+  "wikidata": "Q55887648",
   "style": "city",
   "maintainers": [
     "meravi"
@@ -88,8 +70,8 @@
       "name": "Ward No. 10 Office, ThuliBheri"
     },
     {
-      "id": "w366348284",
-      "name": "Dolpa Prison"
+      "id": "w366348232",
+      "name": "Dunai Gompa"
     },
     {
       "id": "w366348252",
