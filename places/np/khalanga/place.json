@@ -3,31 +3,16 @@
   "name": "Khalanga",
   "region": "Sudurpashchim Province",
   "country": "Nepal",
-  "names": {
-    "ja": {
-      "name": "ダルチュラ",
-      "region": "スドゥパシュチム州"
-    },
-    "hi": {
-      "name": "दार्चुला",
-      "region": "सुदूरपश्चिम प्रदेश"
-    },
-    "ne": {
-      "name": "दार्चुला",
-      "region": "सुदूरपश्चिम प्रदेश"
-    }
-  },
   "kind": "city",
   "center": [
     29.845,
     80.5428
   ],
   "reach": 6000,
-  "population": 133310,
-  "populationSource": "https://www.wikidata.org/wiki/Q28601",
-  "qualifies": "Khalanga has about 133,310 people.",
-  "osm": "relation/4586290",
-  "wikidata": "Q28601",
+  "population": 24081,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/darchula/7505__mahakali/",
+  "qualifies": "Khalanga is in Mahakali Municipality, which has about 24,081 people.",
+  "osm": "relation/10468415",
   "style": "city",
   "maintainers": [
     "meravi"
@@ -99,8 +84,8 @@
             ]
           ],
           "width": 16,
-          "low": 0,
-          "high": 20
+          "low": 161,
+          "high": 181
         }
       ]
     },
@@ -120,8 +105,8 @@
             ]
           ],
           "width": 16,
-          "low": 0,
-          "high": 20
+          "low": 141,
+          "high": 161
         }
       ]
     }
