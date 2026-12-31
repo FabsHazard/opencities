@@ -2,6 +2,11 @@ export function outerRight(sign) {
     return (sign.outer ?? sign.arrow) === 'right';
 }
 const cities = {
+    krakow: ['cracow'], gdansk: ['danzig'], kielce: [], izmir: [],
+    'santiago-centro': [], talca: [], temuco: [],
+    'las-condes-el-golf': ['barrio el golf', 'el golf', 'el golf las condes'],
+    santiago: ['santiago de chile', 'nunoa'], 'kuala-lumpur': ['kl', '吉隆坡'],
+    bandung: ['kota bandung', 'bandoeng'], oakland: ['oakland ca'], 'redwood-city': ['redwood city ca'],
     'san-francisco-chinatown': ['sf chinatown'], 'new-york-chinatown': ['manhattan chinatown'],
     'los-angeles-chinatown': ['la chinatown'], 'honolulu-chinatown': [],
     'vancouver-chinatown': [], 'london-chinatown': [], 'london-banglatown': ['banglatown'],
@@ -12,7 +17,25 @@ const cities = {
     'los-angeles-historic': ['historic la', 'historic los angeles'],
     london: ['london', 'city of london', 'westminster'],
     'new-orleans': ['french quarter', 'vieux carre', 'new orleans french quarter'],
-    korea: ['seoul', '서울', '서울특별시', 'busan', 'incheon', 'gimpo', 'south korea', 'korea'],
+    seoul: ['서울', '서울특별시'],
+    korea: ['busan', '부산', 'incheon', '인천', 'daegu', '대구', 'daejeon', '대전', 'gwangju', '광주', 'gimpo', 'south korea', 'korea'],
+    melbourne: [], brisbane: [], perth: [], adelaide: [],
+    auckland: ['tāmaki makaurau'], christchurch: ['ōtautahi'], 'hamilton-nz': ['hamilton', 'kirikiriroa'], tauranga: [],
+    houston: [], phoenix: [], calgary: [], ottawa: [], edmonton: [],
+    birmingham: [], glasgow: [], leeds: [], manchester: [], sheffield: [],
+    brasilia: [], fortaleza: [], salvador: [], 'belo-horizonte': [],
+    bengaluru: ['bangalore', 'ಬೆಂಗಳೂರು'], hyderabad: ['హైదరాబాద్', 'حیدرآباد'],
+    chennai: ['madras', 'சென்னை'], ahmedabad: ['અમદાવાદ'],
+    japan: ['日本'], yokohama: ['横浜', '横浜市'], osaka: ['大阪', '大阪市'], nagoya: ['名古屋', '名古屋市'],
+    sapporo: ['札幌', '札幌市'], fukuoka: ['福岡', '福岡市'],
+    'fukuoka-tenjin': ['tenjin', '天神'],
+    warsaw: ['warszawa'], szczecin: [], dhaka: ['ঢাকা'],
+    jakarta: ['dki jakarta'], 'new-delhi': ['delhi', 'नई दिल्ली', 'दिल्ली', 'نئی دہلی'],
+    guangzhou: ['广州', '广州市', '廣州', '廣州市', 'canton'], cairo: ['القاهرة', 'al qahirah'],
+    manila: ['maynila', 'city of manila'], kolkata: ['কলকাতা', 'calcutta'],
+    karachi: ['کراچی'], lahore: ['لاہور'], 'sao-paulo': [], moscow: ['москва', 'moskva'],
+    'north-andover': [], melrose: [], 'massachusetts-red': [], 'massachusetts-maroon': [],
+    'dubai-zaabeel': [], 'rio-corner': [], 'toronto-legacy': [],
     paris: ['paris'],
     berlin: ['berlin'],
     tokyo: ['tokyo', '東京', '東京都'],
@@ -32,9 +55,24 @@ const cities = {
     singapore: ['新加坡'], bangkok: ['กรุงเทพมหานคร'], taipei: ['台北', '臺北', '台北市', '臺北市'],
     shanghai: ['上海', '上海市'], beijing: ['北京', '北京市'], macau: ['macao', '澳門', '澳门'],
     mumbai: ['bombay'], dubai: ['دبي'], jerusalem: ['ירושלים', 'القدس'],
-    'buenos-aires': [], 'rio-de-janeiro': ['rio'], sydney: [], wellington: [], 'cape-town': ['kaapstad'],
+    'buenos-aires': [], 'rio-de-janeiro': ['rio'], sydney: ['city of sydney', 'city of sydney council'], wellington: [], 'cape-town': ['kaapstad'],
 };
 const countries = {
+    krakow: 'pl', gdansk: 'pl', kielce: 'pl', izmir: 'tr', santiago: 'cl', 'kuala-lumpur': 'my',
+    'santiago-centro': 'cl', talca: 'cl', temuco: 'cl', 'las-condes-el-golf': 'cl',
+    melbourne: 'au', brisbane: 'au', perth: 'au', adelaide: 'au',
+    auckland: 'nz', christchurch: 'nz', 'hamilton-nz': 'nz', tauranga: 'nz',
+    houston: 'us', phoenix: 'us', calgary: 'ca', ottawa: 'ca', edmonton: 'ca',
+    birmingham: 'gb', glasgow: 'gb', leeds: 'gb', manchester: 'gb', sheffield: 'gb',
+    brasilia: 'br', fortaleza: 'br', salvador: 'br', 'belo-horizonte': 'br',
+    bengaluru: 'in', hyderabad: 'in', chennai: 'in', ahmedabad: 'in',
+    japan: 'jp', yokohama: 'jp', osaka: 'jp', nagoya: 'jp', sapporo: 'jp', fukuoka: 'jp',
+    'fukuoka-tenjin': 'jp',
+    seoul: 'kr', warsaw: 'pl', szczecin: 'pl', dhaka: 'bd',
+    jakarta: 'id', 'new-delhi': 'in', guangzhou: 'cn', cairo: 'eg', manila: 'ph',
+    kolkata: 'in', karachi: 'pk', lahore: 'pk', 'sao-paulo': 'br', moscow: 'ru',
+    'north-andover': 'us', melrose: 'us', 'massachusetts-red': 'us', 'massachusetts-maroon': 'us',
+    'dubai-zaabeel': 'ae', 'rio-corner': 'br', 'toronto-legacy': 'ca',
     'san-francisco-chinatown': 'us', 'new-york-chinatown': 'us', 'los-angeles-chinatown': 'us',
     'honolulu-chinatown': 'us', 'vancouver-chinatown': 'ca', 'toronto-koreatown': 'ca',
     'london-chinatown': 'gb', 'london-banglatown': 'gb',
@@ -47,6 +85,7 @@ const countries = {
     stockholm: 'se', helsinki: 'fi', brussels: 'be', dublin: 'ie', edinburgh: 'gb',
     liverpool: 'gb', athens: 'gr', istanbul: 'tr', zurich: 'ch',
     boston: 'us', philadelphia: 'us', 'washington-dc': 'us', seattle: 'us', portland: 'us',
+    bandung: 'id', oakland: 'us', 'redwood-city': 'us',
     'miami-beach': 'us', 'beverly-hills': 'us', 'santa-fe': 'us', savannah: 'us',
     toronto: 'ca', montreal: 'ca', vancouver: 'ca', 'mexico-city': 'mx', havana: 'cu', 'san-juan': 'pr',
     singapore: 'sg', bangkok: 'th', taipei: 'tw', shanghai: 'cn', beijing: 'cn', macau: 'mo',
@@ -125,6 +164,8 @@ function localStyle(place, lat, lon) {
             if (lat >= s && lat <= n && lon >= w && lon <= e) {
                 if (id === 'los-angeles' && place === 'beverly hills')
                     return 'beverly-hills';
+                if (id === 'korea' && byName.get(place) === 'seoul')
+                    return 'seoul';
                 return id;
             }
         }
@@ -137,7 +178,7 @@ export function styleFor({ city, country, lat, lon }) {
     if (!code)
         return id;
     if (['kr', 'kor', 'korea', 'south korea', 'republic of korea', '대한민국'].includes(code)) {
-        return !id || id === 'korea' ? 'korea' : undefined;
+        return !id || countries[id] === 'kr' ? id ?? 'korea' : undefined;
     }
     return id && countries[id] === code ? id : undefined;
 }
@@ -159,8 +200,10 @@ export function abbreviate(style, input) {
     if (style === 'honolulu-chinatown')
         return abbreviate('honolulu', input);
     let name = input.normalize('NFC').trim().replace(/\s+/g, ' ');
+    if (style === 'new-york')
+        name = name.replace(/ \(.*\)$/, '');
     let prefix = '', suffix = '';
-    if (['san-francisco', 'new-york', 'los-angeles', 'los-angeles-historic', 'chicago', 'waikiki', 'honolulu', 'new-orleans', 'beverly-hills', 'boston', 'santa-fe'].includes(style)) {
+    if (['san-francisco', 'new-york', 'los-angeles', 'los-angeles-historic', 'chicago', 'waikiki', 'honolulu', 'new-orleans', 'beverly-hills', 'boston', 'santa-fe', 'philadelphia'].includes(style)) {
         const words = name.split(' ');
         const last = words[words.length - 1].toUpperCase().replace(/\.$/, '');
         const type = Object.entries(endings).find(([, list]) => list.includes(last))?.[0];
@@ -180,7 +223,7 @@ export function abbreviate(style, input) {
             break;
         case 'new-york':
         case 'chicago': {
-            name = name.toUpperCase().replace(/^(NORTH|SOUTH|EAST|WEST)(?= )/, d => directions[d]);
+            name = name.toUpperCase().replace(/^(NORTH|SOUTH|EAST|WEST)(?= )/, d => style === 'new-york' && /^(?:North|South|East|West) (?:End|Side)\b/i.test(name) ? d : directions[d]);
             if (style === 'new-york') {
                 name = name.replace(/\b(\d+)(ST|ND|RD|TH)\b/g, '$1');
                 if (suffix === 'AVE')
@@ -211,6 +254,9 @@ export function abbreviate(style, input) {
                 suffix = 'TL';
             }
             name = name.toUpperCase();
+            break;
+        case 'philadelphia':
+            name = name.toUpperCase().replace(/^(NORTH|SOUTH|EAST|WEST)(?= )/, d => directions[d]);
             break;
         case 'beverly-hills':
         case 'boston':

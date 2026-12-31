@@ -15,7 +15,7 @@
     "https://geoservices.ign.fr/bdortho",
     "https://www.metropole-rouen-normandie.fr/sites/default/files/publication/2018/Brochure-habiter-la-seine.pdf#page=6"
   ],
-  "notes": "Two plain sloping roof planes approximate the two opposing measured gradients. Middle lows around 18–19 m, high ends around 31 and 35 m. No individual cladding or glazing pattern. Plain sections from the OpenStreetMap plan and IGN LiDAR HD roof profiles. Colours and openings estimated. No signs or individual facade details.",
+  "notes": "Two plain sloping roof planes approximate the two opposing measured gradients. Middle lows around 18–19 m, high ends around 31 and 35 m. No individual cladding or glazing pattern. Plain sections from the OpenStreetMap plan and IGN LiDAR HD roof profiles. Colours and openings estimated. No signs or individual facade details. A recent design, so it stays this plain: see \"A building can be protected by its architect's copyright\" in BUILDING.md.",
   "sections": [
     {
       "outline": [[49.4415419,1.071424], [49.4417961,1.0703768], [49.441817,1.0702908], [49.4417176,1.0702342], [49.441591,1.0701623], [49.4414456,1.0707489], [49.4413171,1.0712968], [49.4414068,1.0713464], [49.4414159,1.0713126], [49.4414377,1.0713221], [49.4414301,1.0713589], [49.4414811,1.0713886]],

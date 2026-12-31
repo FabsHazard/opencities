@@ -21,3 +21,7 @@ The tile has no building IDs. In the first primitive of the linked tile 38, thes
 The old sections would cover the new models. Keep the inn hollow so a tap in the courtyard can find the mosque. Check the downhill doors from the north when fitting the base to the map's terrain.
 
 Yeşil Türbe is in the first primitive of tile 43. With the same numbering as above, keep 96677–105483, 119253–120145 and 124851–125073 together. The last range includes the door and glazing. Align the entrance to the path on the north side. The lowest vertices belong to the buried foundation.
+
+Emir Sultan Camii and its adjoining courtyard and tomb use separate map IDs. Keeping the old solid courtyard block would hide the north gallery. Keep the tomb model hollow for picking and leave paths through both side gates and around the fountain. The hillside falls toward the tomb. Recheck the paving against the terrain after a rebuild.
+
+Muradiye's entrance is at the wide end of the T. Look along the roof from the side to check both main domes, the lower side domes, and the two different minaret caps. The five porch bays face the approach from the north.

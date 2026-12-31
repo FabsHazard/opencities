@@ -1,13 +1,13 @@
 // Finds the change that broke main, and takes it back only when nothing speaks against it.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { REPO } from "../scripts/pull-request.mjs";
 import { touch } from "../scripts/check-neighbors.mjs";
-import { after, alike, apartOf, changed, follow, full, fullFor, kind, lose, taken, landed, marks, next, pathOf, probes, read, refuse, same, undo } from "../scripts/take-back.mjs";
+import { after, alike, apartOf, changed, follow, full, fullFor, kind, logOf, lose, taken, landed, marks, next, pathOf, probes, read, refuse, same, undo } from "../scripts/take-back.mjs";
 
 const pass = (sha, more) => ({ sha, passed: true, attempt: 1, at: 1, ...more }), fail = (sha, more) => ({ sha, failed: true, attempt: 2, again: ["tests: npm test"], at: 10, url: "u", ...more }), asked = (sha) => pass(sha, { asked: true, at: 20 });
 
@@ -39,14 +39,19 @@ test("only a real failure of our own steps counts, and it has to be the same one
   for (const how of ["cancelled", "timed_out", "skipped"]) assert.deepEqual(same([job("tests", "Run npm test")], [job("tests", "Run npm test", how)]), []);
 });
 test("only the same failures in both logs blame a version", () => {
-  const log = (...l) => l.flat().map((x) => `2026-12-28T08:00:00.1234567Z ${x}`).join("\n"), job = (id, name = "tests", step = "Run npm test", conclusion = "failure") => ({ id, name, conclusion, steps: [{ name: step, conclusion }] });
+  const done = "##[error]Process completed with exit code 1.", log = (...l) => [...l.flat(), done].map((x) => `2026-12-28T08:00:00.1234567Z ${x}`).join("\n"), job = (id, name = "tests", step = "Run npm test", conclusion = "failure") => ({ id, name, conclusion, steps: [{ name: step, conclusion }] });
   // What node --test prints for a failed test, as on GitHub.
   const tap = (n, name, more = ["  error: |-", "    Expected values to be strictly equal:", "    1 !== 2", "  code: 'ERR_ASSERTION'", "  name: 'AssertionError'"], pad = "") => [`${pad}not ok ${n} - ${name}`, `${pad}  ---`, `${pad}  duration_ms: 1.01`, `${pad}  type: 'test'`, `${pad}  location: '/home/runner/work/opencities/opencities/site/tests/x.test.mjs:2:1'`, ...(more[0]?.includes("failureType") ? [] : [`${pad}  failureType: 'testCodeFailure'`]), ...more.map((l) => pad + l), `${pad}    TestContext.<anonymous> (file:///home/runner/work/opencities/opencities/site/tests/x.test.mjs:2:30)`, `${pad}  ...`];
-  const adds = tap(2, "adds up"), done = "##[error]Process completed with exit code 1.";
+  const adds = tap(2, "adds up");
   assert.deepEqual(marks(log("ok 1 - fine", adds, tap(1, "inner", undefined, "    "), tap(3, "outer", ["  failureType: 'subtestsFailed'", "  error: '1 subtest failed'", "  code: 'ERR_TEST_FAILURE'"]), tap(4, "reads", ["  error: \"Cannot read properties of undefined (reading 'x')\"", "  code: 'ERR_TEST_FAILURE'", "  name: 'TypeError'"]), "##[error]places/us/boston: too tall", "✗ places/us/boston", "✗ us/boston and us/cambridge: ground 3.1 m apart", done, "x.ts(1,2): error TS2322: no")),
     ["adds up", "inner", "places/us/boston", "places/us/boston: too tall", "reads", "us/boston and us/cambridge: ground 3.1 m apart", "x.ts(1,2): error TS2322: no"]);
   assert.deepEqual(alike([job(1)], [job(2)], { 1: log(adds, done), 2: log(tap(5, "adds up"), done) }), ["tests: npm test"]);
   assert.deepEqual(alike([job(1)], [job(2)], { 1: log(adds), 2: log(tap(2, "other")) }), []);
+  const two = (id) => ({ ...job(id), steps: [...job(id).steps, { name: "Post cleanup", conclusion: "failure" }] });
+  assert.deepEqual(alike([two(1)], [two(2)], { 1: log(adds), 2: log(adds) }), []);
+  const unused = { id: 3, name: "unused", conclusion: "skipped" };
+  assert.deepEqual(alike([job(1), unused], [job(2), unused], { 1: log(adds), 2: log(adds) }), ["tests: npm test"]);
+  assert.deepEqual(alike([{ id: 1, name: "tests", conclusion: "failure" }], [job(2)], {}), []);
   assert.deepEqual(alike([job(1)], [job(2)], { 1: log("npm error network"), 2: log("npm error network") }), []);
   assert.deepEqual(alike([job(1, "build", "Run npm run build")], [job(2, "build", "Run npm run build")], { 1: log("Build failed"), 2: log("Build failed"), }), []);
   // Only positive signs that the code failed count. A failed test without its details, an error the network threw, a test file whose process was ended, a time limit or an unknown error names nobody.
@@ -63,6 +68,27 @@ test("only the same failures in both logs blame a version", () => {
   for (const how of ["timed_out", "cancelled", "action_required", null]) assert.deepEqual(alike([job(1), job(3, "build", "Run npm run build", how)], [job(2), job(4, "build", "Run npm run build")], { 1: log(adds), 2: log(adds) }), [], how);
   assert.deepEqual(alike([job(1), job(3, "build", "Run npm run build", "skipped")], [job(2), job(4, "build", "Run npm run build", "success")], { 1: log(adds), 2: log(adds) }), ["tests: npm test"]);
 });
+test("a log with colors is read by a newer and an older gh, and one that can't be read is an error", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "gh-")), path = process.env.PATH, option = "--allow-escape-sequences";
+  const log = ["\x1b[36;1mnpm test\x1b[0m", "not ok 2 - adds up", "  ---", "  failureType: 'testCodeFailure'", "  code: 'ERR_ASSERTION'", "  name: 'AssertionError'", "  ...", "✗ us/boston: too tall", "##[error]Process completed with exit code 1."].map((l) => `2026-12-28T08:00:00.1234567Z ${l}`).join("\n");
+  // Job 1 has the log, and nothing else can be read.
+  const gh = (first) => { writeFileSync(join(dir, "gh"), `#!${process.execPath}\nconst a = process.argv.slice(2), told = a.includes("${option}"), stop = (s) => { console.error(s); process.exit(1); };\n${first}\nif (a[1] !== "repos/${REPO}/actions/jobs/1/logs") stop("gh: Not Found (HTTP 404)");\nconsole.log(${JSON.stringify(log)});\n`); chmodSync(join(dir, "gh"), 0o755); };
+  process.env.PATH = `${dir}:${path}`;
+  try {
+    for (const first of [`if (!told) stop("the response contains terminal escape sequences; pass ${option}");`, `if (told) stop("unknown flag: ${option}\\n\\nUsage:  gh api <endpoint> [flags]");`]) {
+      gh(first);
+      const read = await logOf(1);
+      assert.deepEqual(marks(read), ["adds up", "us/boston: too tall"]);
+      await assert.rejects(logOf(2), /HTTP 404/);
+    }
+    // A log that was cut off, and one that says something else without its codes, name nothing.
+    const cut = log.slice(0, log.lastIndexOf("\n")), end = log.slice(cut.length);
+    assert.deepEqual(marks(cut), []);
+    for (const l of ["SIGKILL\x1b[5CCleanup", "\x1b[31mSIGKILL\x1b[0m", "SIG\x1b[1mKILL", "SIG\x1b[1mKILL\x1b[5CCleanup", "\x1b[2K✗ stale"]) assert.deepEqual(marks(`${cut}\n${l}${end}`), [], l);
+    for (const l of ["  error: EACCES\x1b[5Creading file", "  \x1b[31m...\x1b[0m\n  exitCode: 1", "  \x1b[31mexitCode: 1\x1b[0m"]) assert.deepEqual(marks(log.replace("  ...", `${l}\n  ...`)), [], l);
+    assert.deepEqual(marks(log.replace("not ok", "\x1b[31mnot ok")), []);
+  } finally { process.env.PATH = path; rmSync(dir, { recursive: true, force: true }); }
+});
 test("only checks that this script asked for in this search count", () => {
   const A = "a".repeat(40), F = "f".repeat(40), me = { login: "github-actions[bot]" }, first = { sha: F, id: 42, attempt: 2, at: Date.parse("2026-12-28T10:00:00Z") };
   const run = (more) => ({ id: 1, path: ".github/workflows/probe.yml", event: "workflow_dispatch", head_branch: "main", actor: me, triggering_actor: me, status: "completed", conclusion: "success", run_attempt: 1, created_at: "2026-12-28T11:00:00Z", display_title: `Check one version ${A} after ${F} run 42 attempt 2`, ...more });
@@ -78,6 +104,10 @@ test("the checks of one version run apart from the checks that let pull requests
   assert.doesNotMatch(probe, /secrets\.|cache:|: write/);
   assert.match(probe, /^permissions:\n  contents: read\n/m);
   assert.deepEqual(runs(probe), runs(check));
+  // With less time than on main, a slow machine would stop the check of a good version, and nobody would learn which merge broke it.
+  const limits = (y) => [...y.matchAll(/^    timeout-minutes: (\d+)/gm)].map((m) => m[1]);
+  assert.equal(limits(check).length, runs(check).filter((r) => r === "npm ci").length);
+  assert.deepEqual(limits(probe), limits(check));
 });
 test("a stopped check says nothing, and one still running is waited for", () => {
   assert.deepEqual(next(["a", "b"], [{ sha: "b", attempt: 1 }]), {});

@@ -150,6 +150,12 @@
       "license": "CC-BY-4.0",
       "url": "https://github.com/UrbanVoxel/opencities/blob/1764920c7b2f7f207fdeeaaafd5efc84ebd3de14/edges/models/43.glb",
       "used": "Yeşil Türbe mesh and vertex colors"
+    },
+    {
+      "name": "UrbanVoxel",
+      "license": "CC-BY-4.0",
+      "url": "https://github.com/UrbanVoxel/opencities",
+      "used": "Original models of Emir Sultan Camii, its courtyard and tomb, and Muradiye Camii"
     }
   ]
 }
