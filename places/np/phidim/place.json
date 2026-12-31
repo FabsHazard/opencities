@@ -3,23 +3,6 @@
   "name": "Phidim",
   "region": "Koshi Province",
   "country": "Nepal",
-  "names": {
-    "ja": {
-      "name": "パンチタル",
-      "region": "コシ州"
-    },
-    "hi": {
-      "name": "पाँचथर जिल्ला",
-      "region": "कोशी प्रदेश"
-    },
-    "pl": {
-      "name": "Panchthar"
-    },
-    "ne": {
-      "name": "पाँचथर जिल्ला",
-      "region": "कोशी प्रदेश"
-    }
-  },
   "kind": "city",
   "center": [
     27.14413,
