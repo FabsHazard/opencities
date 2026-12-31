@@ -18,6 +18,8 @@ export const PRICES = {
 };
 /** One reading: dollars and questions to Claude at most. One a run and one run an hour, so a day costs about 24 times `MOST` at the very most. */
 export const MOST = 0.6, TURNS = 30;
+/** How much of a pull request goes into the question, about 35,000 tokens. It opens the rest in the container: the first reading got 288,000 letters at once, which took $0.45 of its $0.60, so it could run one command. */
+export const SHOWN = 100_000;
 /** How many of each kind the deep reader would read for good. The trial reads `DEEP_READER_SHARE` of that, a tenth unless it says otherwise. */
 export const SHARES = { shared: 1, script: 0.25, data: 0.05 };
 
@@ -31,7 +33,7 @@ export function groupOf(paths) {
 /** What a person decides whatever a reader says: rights, keys, privacy, licenses, costs and the scripts that merge. */
 const PERSON = [
   [/^\.github\//, "workflows"], [/(^|\/)package(-lock)?\.json$/, "dependencies"], [/^(LICENSE|SECURITY\.md|ATTRIBUTION\.md)$|(^|\/)SOURCES\.md$/, "licenses and credits"],
-  [/^site\/scripts\/(auto-merge|by-rule|clearing|claude-review|decided|deep-reader(-test)?|finish|kinds|place-lane|pull-request|sandbox|take-back|train)\.mjs$/, "what merges"],
+  [/^site\/scripts\/(auto-merge|by-rule|clearing|claude-review|decided|deep-reader(-test)?|finish|kinds|place-words|pull-request|sandbox|take-back|train)\.mjs$/, "what merges"],
   [/^live\/|^site\/src\/(lib\/(analytics|decide|live|mcp-count|sign-in)|app\/api\/)/, "privacy and sign-in"],
 ];
 export const personFor = (paths) => PERSON.filter(([r]) => paths.some((f) => r.test(f))).map(([, why]) => why);
@@ -170,7 +172,7 @@ export async function readIn(folder) {
   const page = (f) => readFileSync(join(fileURLToPath(import.meta.url), "../../../.github", f), "utf8"), task = page("deep-reader.md").split(/^## The task$/m)[1];
   if (!task?.trim()) throw new Error("The task in .github/deep-reader.md is missing");
   const { default: Anthropic } = await import(process.env.ANTHROPIC_SDK ? pathToFileURL(process.env.ANTHROPIC_SDK).href : "@anthropic-ai/sdk");
-  const claude = new Anthropic(), { text, unread } = textOf(pull), modules = resolve("node_modules"), folders = [];
+  const claude = new Anthropic(), { text, unread } = textOf(pull, SHOWN), modules = resolve("node_modules"), folders = [];
   for (const name of ["new", "old"]) {
     const at = resolve(folder, name);
     // The place for our packages has to be a folder of ours, never a link from the pull request.
@@ -183,7 +185,7 @@ export async function readIn(folder) {
   try {
     answer = await readDeep({
       model, run: box.run, ask: (q) => claude.messages.stream(q).finalMessage(), system: `${rulesFor(pull.kind, page("claude-review.md"))}\n\n## Your task\n\n${task.trim()}`,
-      text: `<pull_request>\n${text}\n</pull_request>\n\n${unread.length ? "Some files were too large to show, so open those in /work/new.\n\n" : ""}Review the pull request above in depth.`,
+      text: `<pull_request>\n${text}\n</pull_request>\n\n${unread.length ? "Some files are only named above. Open those that matter in /work/new, and compare them with /work/old.\n\n" : ""}Review the pull request above in depth.`,
     });
   } catch (e) {
     // Only the kind of error: its words could hold a part of the question.

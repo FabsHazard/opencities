@@ -30,9 +30,11 @@ To test it on a mistake that we know, start the workflow by hand with the number
 
 Before anybody pays for a key of its own, the reader shows what it can do on 20 old pull requests: ten at a commit with a mistake that a review found later, and ten of the same kind and size without a known one. A maintainer starts the workflow "Deep reader, one test on old pull requests" by hand, first with `first`, which reads one of them, and then with `rest`.
 
+**What the first one showed** (December 31, 2026): #1049 went into the question whole, 288,000 letters, and took $0.45 of the $0.60 that a reading may cost. So Claude could run one command and wasn't sure. Now at most 100,000 letters go into the question, code first, and Claude opens the rest in the container. #1049 is read again at the end of `rest`, within the same $12.
+
 - **It uses `ANTHROPIC_API_KEY`,** the key of Claude's review, only for this test. The list is fixed in `site/scripts/deep-reader-test.mjs`, so nobody can hand it other code. The variable `DEEP_READER` stays off
 - **Old code never meets the key.** `readIn` in `site/scripts/deep-reader.mjs` only copies the text of a pull request into the question. Every command goes through `run` in `site/scripts/sandbox.mjs`, into a container with `--network none` that gets none of our settings. The Docker command itself starts with only `PATH` and `HOME`, so the key can't slip along, and a pull request that brings its own `node_modules` is refused
-- **It costs $12 at most.** Each part runs once, and it stops when what is left may not cover another reading
+- **It costs $12 at most.** Each part runs once. It stops when the first three readings ran two commands or fewer each, and when what is left may not cover another reading
 - **It sees no descriptions,** because one could give a mistake away
 - **It is good enough when** it names at least 6 of the 10 mistakes and stops at most 1 of the others. A person compares its findings with the mistake, because a stop for another reason doesn't count
 - **The log has each report as Base64,** because GitHub obeys some lines in a log

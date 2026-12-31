@@ -13,10 +13,11 @@ import { readGitHub } from "./claude-review.mjs";
 export const TOTAL = 12, ONE = 0.9;
 /** The first ten pairs of the test before this one: a pull request at the commit with a mistake, and one of the same kind and size without a known one. */
 export const CASES = PAIRS.slice(0, 10).flatMap((p) => [{ number: p.fault[0], sha: p.fault[1], mistake: true }, { number: p.sound[0], sha: p.sound[1], mistake: false }]);
-/** The first one shows that everything works before the others cost anything. */
-export const PARTS = { first: CASES.slice(0, 1), rest: CASES.slice(1) };
-/** What a part may spend. Together it is never more than the total. */
-export const budgetOf = (part) => (part === "first" ? ONE : TOTAL - ONE);
+/** The first one shows that everything works before the others cost anything. It ran on December 31, 2026, and had room for a single command, so it is read once more at the end. */
+export const PARTS = { first: CASES.slice(0, 1), rest: [...CASES.slice(1), CASES[0]] };
+/** What a part may spend. Together it is never more than the total: the first one cost $0.45, rounded. */
+export const FIRST = 0.46;
+export const budgetOf = (part) => (part === "first" ? ONE : TOTAL - FIRST);
 export const artifactOf = (part) => `deep-reader-test-${part}`;
 
 /** Each part runs once. Only our own runs on main count, as in `pick`. */
@@ -24,11 +25,13 @@ export async function once(part, read) {
   const { artifacts } = await read(`actions/artifacts?name=${artifactOf(part)}&per_page=100`);
   if (artifacts.some(({ workflow_run: r }) => r?.head_branch === "main" && r.head_repository_id === r.repository_id)) throw new Error(`The part "${part}" has already run, and it runs only once`);
 }
-/** Reads the cases while there is money left for a whole reading. One that broke off may have cost something that nobody counted, so it counts in full. */
+/** Reads the cases while there is money left for a whole reading, and stops when the first three hardly ran anything, because then something is wrong with the reader. One that broke off may have cost something that nobody counted, so it counts in full. */
 export async function readAll(cases, budget, one, save = () => {}) {
   const answers = [];
   let spent = 0;
   for (const c of cases) {
+    const idle = answers.length >= 3 && answers.slice(0, 3).every((a) => !(a.commands > 2));
+    if (idle) { answers.push({ ...c, verdict: null, summary: "Stopped, because the first three hardly ran anything", findings: [], cost: 0 }); continue; }
     if (spent + ONE > budget + 1e-9) { answers.push({ ...c, verdict: null, summary: "No money left for it", findings: [], cost: 0 }); continue; }
     const a = await one(c).catch((e) => ({ verdict: null, summary: `It couldn't be read: ${e?.name ?? "an error"}`, findings: [], cost: 0 }));
     spent += a.verdict === null && !a.cost ? ONE : a.cost;
