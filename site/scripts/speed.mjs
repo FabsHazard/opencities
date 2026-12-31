@@ -18,7 +18,7 @@ const site = process.env.SITE ?? "http://localhost:3517", desktop = Boolean(proc
 let chip = "unknown";
 /** The page loads the engine that `prepare-data` built. After switching versions it is still the old one, and "before" and "after" would measure the same code. */
 const source = new URL("../../packages/opencities/src/", import.meta.url), built = new URL("../public/opencities.js", import.meta.url);
-if (/\/\/(localhost|127\.0\.0\.1)\b/.test(site) && existsSync(built)) {
+if (/\/\/(localhost|127\.0\.0\.1)\b/.test(site) && existsSync(built) && existsSync(source)) {
   const newest = Math.max(...readdirSync(source, { recursive: true }).map((f) => statSync(new URL(f, source)).mtimeMs));
   if (newest > statSync(built).mtimeMs) console.warn("⚠ The built engine is older than the source, so this measures the old one. Run `npm run prepare-data -w site` first.");
 }
