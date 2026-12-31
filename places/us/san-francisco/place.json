@@ -363,7 +363,7 @@
       "used": "Where wild grass grows on the hills"
     },
     {
-      "name": "3D drawing of the Painted Ladies, from the USGS 3D Elevation Program, OpenStreetMap and photos on Wikimedia Commons",
+      "name": "3D drawings from the USGS 3D Elevation Program, OpenStreetMap and photos on Wikimedia Commons",
       "license": "MIT",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/painted-ladies.mjs",
       "used": "Shape of Painted Ladies"
@@ -381,25 +381,25 @@
       "used": "Shapes of 12 landmarks, listed in SOURCES.md"
     },
     {
-      "name": "3D drawing of Four Seasons Houses, from the USGS 3D Elevation Program, OpenStreetMap and photos on Wikimedia Commons",
+      "name": "3D drawings from the USGS 3D Elevation Program, OpenStreetMap and photos on Wikimedia Commons",
       "license": "MIT",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/four-seasons-houses.mjs",
       "used": "Shape of Four Seasons Houses"
     },
     {
-      "name": "3D drawing of Transamerica Pyramid, from the USGS 3D Elevation Program, OpenStreetMap and photos on Wikimedia Commons",
+      "name": "3D drawings from the USGS 3D Elevation Program, OpenStreetMap and photos on Wikimedia Commons",
       "license": "MIT",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/transamerica-pyramid.mjs",
       "used": "Shape of Transamerica Pyramid"
     },
     {
-      "name": "3D drawing of Castro Theatre, from the USGS 3D Elevation Program, OpenStreetMap and photos on Wikimedia Commons",
+      "name": "3D drawings from the USGS 3D Elevation Program, OpenStreetMap and photos on Wikimedia Commons",
       "license": "MIT",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/castro-theatre.mjs",
       "used": "Shape of Castro Theatre"
     },
     {
-      "name": "3D drawing of Sutro Tower, from the USGS 3D Elevation Program, OpenStreetMap and photos on Wikimedia Commons",
+      "name": "3D drawings from the USGS 3D Elevation Program, OpenStreetMap and photos on Wikimedia Commons",
       "license": "MIT",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/sutro-tower.mjs",
       "used": "Shape of Sutro Tower"
