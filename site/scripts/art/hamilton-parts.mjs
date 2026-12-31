@@ -7,6 +7,11 @@ export const WHITE = "paint #efece4", CAP = "paint #f6f4ee", PAVE = "concrete #c
 export const TURF = ["lawn #4f7038", "lawn #54753b"], DRY = ["lawn #65733f", "lawn #6b7743"], BOX = ["planting #5d7a3c", "planting #668344", "planting #557239"], DEEP = ["planting #2f4a29", "planting #37532e", "planting #2a4326"], LIME = ["planting #86a84a", "planting #7ea045", "planting #8fb053"], PLUM = ["planting #4a2b35", "planting #55313c", "planting #41252e"], MAUVE = ["planting #8f6684", "planting #a0708f", "planting #7b5873", "planting #ab7d98"], GRAY = ["planting #8b8078", "planting #7d766b"], PALE = ["planting #9aa267", "planting #8c965c", "planting #a6ab74"], BRONZE = ["planting #96723a", "planting #a37f42", "planting #7f6535"], HYDRA = ["planting #55713e", "planting #7d7798", "planting #8d84a8", "planting #4b6738"], ROSE = ["planting #c2395c", "planting #d65a78", "planting #b02f4d", "planting #e58aa0"], WARM = ["planting #d2622e", "planting #c9405a", "planting #e08a3a", "planting #d9d0bd", "planting #b93a4c"], FLAME = ["planting #cf5a2a", "planting #d9743a", "planting #bf4527"];
 export const pick = (list, v) => list[floor(v * 0.9999 * list.length)], val = (z, u, v) => (typeof z === "function" ? z(u, v) : z);
 
+/** The two flights at the north end of the Italian garden. They rise away from the fountain, each to a landing beside the terrace. `from` is the foot and `land` the far edge of the landing, in meters along the garden, on the west and the east side. `b` is how far north they begin and end. The steps and what people walk on both come from here. */
+export const NORTH = { low: 20.6, top: 22.9, run: 0.29, steps: 12, from: [-3.3, 3.7], land: [-8, 9], b: [17.7, 19.7] };
+/** How high the middle of a tread is there, as one slope through all of them. */
+export const northAt = (a) => { const { low, top, run, steps, from } = NORTH, far = a < 0 ? from[0] - a : a - from[1]; return low + (top - low) * max(0, min(1, (far / run + 0.5) / steps)); };
+
 /** The pieces, for one garden. `k` is the kit, `L` turns a spot in the garden's own directions into [east, north], `Z` is how high the model's zero lies, `high` gives the ground at a spot and `bare` the measured land. */
 export function garden({ k, L, Z, high, bare = high }) {
   const P = (u, v, z) => [...L(u, v), z - Z];

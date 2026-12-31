@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -41,4 +41,15 @@ test("each survey has an address of its own, and roofs and trees share one credi
   assert.equal(new Set([GROUND, SURFACE, HAMILTON_PHOTO.source].map((s) => s.url)).size, 3);
   assert.deepEqual(hamilton.source, hamilton.trees.source);
   assert.equal(hamilton.trees.positionsOnly, true, "species come from OpenStreetMap");
+});
+
+test("people stand on the steps as they are drawn, in the Italian garden and before the temple", async () => {
+  const { groundOf } = await import("../src/engine/hills.ts"), { pavedOn } = await import("../src/engine/explore/collide.ts"), { NORTH, northAt } = await import("../../../site/scripts/art/hamilton-parts.mjs"), { L, SEA, SPOT, walkZ } = await import("../../../site/scripts/art/hamilton-temple-plan.mjs");
+  const read = (f) => JSON.parse(readFileSync(new URL(`../../../places/nz/hamilton/${f}`, import.meta.url), "utf8")), { hills, floors } = read("scene.json"), { center: [lat0, lon0] } = read("place.json"), on = pavedOn(groundOf(hills), floors), wide = 111320 * Math.cos((lat0 * Math.PI) / 180);
+  const at = ([lat, lon], [x, y]) => on((lon - lon0) * wide + x, -((lat - lat0) * 111320 + y)) + (hills.low ?? 0), turn = (5.3 * Math.PI) / 180;
+  for (const [i, way] of [-1, 1].entries()) for (let far = 0; far <= NORTH.run * NORTH.steps + 1; far += 0.29) for (const b of [18, 18.7, 19.4]) {
+    const a = NORTH.from[i] + way * far, up = at([-37.807086, 175.302759], [a * Math.cos(turn) + b * Math.sin(turn), b * Math.cos(turn) - a * Math.sin(turn)]);
+    assert.ok(Math.abs(up - northAt(a)) < 0.25, `the garden's steps at ${a.toFixed(1)}, ${b}: ${up.toFixed(2)} instead of ${northAt(a).toFixed(2)}`);
+  }
+  for (const u of [-8.58, 8.4]) for (let v = 35.8; v < 88; v += 0.4) { const up = at(SPOT, L(u, v)) - SEA; assert.ok(Math.abs(up - walkZ(v)) < 0.3, `the temple's walk at ${u}, ${v.toFixed(1)}: ${up.toFixed(2)} instead of ${walkZ(v).toFixed(2)}`); }
 });

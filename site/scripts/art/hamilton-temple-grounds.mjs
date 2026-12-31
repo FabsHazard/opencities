@@ -63,7 +63,7 @@ function front() {
 
 function court() {
   // ---- The upper court, on a bed of stone that closes the joints around it ----
-  floorOf(KERB, -26.8, 25.7, 24.9, 39.3, 1.42, { up: 0, by: 9 }); floorOf(KERB, -26.8, -19.4, -142.4, 24.9, (u, v) => max(bare(u, v), 1.12), { up: 0, by: 3 }); floorOf(KERB, 17.9, 25.7, -62.4, 24.9, bare, { up: 0, by: 2.6 });
+  for (const [a, b, c, d] of [[-26.8, 25.7, 24.9, 35.7], [-26.8, -9.7, 35.7, 39.3], [-7.65, 7.3, 35.7, 37.95], [9.4, 25.7, 35.7, 38.7]]) floorOf(KERB, a, b, c, d, 1.42, { up: 0, by: 9 }); floorOf(MULCH, -7.6, 7.4, 37.95, 39.2, (_, v) => lawnZ(v)); floorOf(KERB, -26.8, -19.4, -142.4, 24.9, (u, v) => max(bare(u, v), 1.12), { up: 0, by: 3 }); floorOf(KERB, 17.9, 25.7, -62.4, 24.9, bare, { up: 0, by: 2.6 });
   floorOf(PAVE, -22.5, 21.6, 24.95, 35.4, COURT); for (const [a, b] of [[-7.7, -3.45], [-3.25, 2.35], [2.55, 6.95]]) for (const [c, d] of [[25.2, 29.9], [30.1, 35.1]]) floorOf(PEBBLE, a, b, c, d, COURT, { up: 0.062 });
   for (const u of [-22.4, -7.8, -3.35, 2.45, 7.05, 21.5]) strip(BAND, u - 0.1, u + 0.1, 24.95, 35.4, COURT, 0.075); for (const [a, b, v] of [[-22.5, 21.6, 25.05], [-22.5, 21.6, 35.3], [-7.8, 7.05, 30]]) strip(BAND, a, b, v - 0.1, v + 0.1, COURT, 0.075); for (const u of [-18.8, -15.1, -11.4, 10.7, 14.3, 17.9]) strip(BAND, u - 0.02, u + 0.02, 25, 35.3, COURT, 0.058); for (const v of [28.4, 31.9]) for (const [a, b] of [[-22.3, -7.9], [7.2, 21.4]]) strip(BAND, a, b, v - 0.02, v + 0.02, COURT, 0.058);
   // The planting between the court and the lawn: a band of flowers, a gray hedge and, below the wall, a green one.
