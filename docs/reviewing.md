@@ -18,6 +18,8 @@ Every pull request is merged under the newest rules. Main moves quickly, so if t
 
 **When it doesn't meet a requirement, ask the contributor to fix it,** such as a logo or a source without an open license. Say in one comment what to change and why, and let them handle it. Bringing it up to date with `main` stays your job.
 
+**The exception is a small privacy issue in a city or a building: fix it yourself, then merge** (William, December 31, 2026). It means a home that says who lives there, or a phone number or an email address that a mapper typed into the open data. Don't send the work back for it. [Fix a small privacy issue](#fix-a-small-privacy-issue) has the steps.
+
 ## Our six principles
 
 **Have a question? Try these first,** whether you are a person or an AI agent. If a rule on this page or one of these principles answers it, go ahead without asking. Ask William only when it is still unclear, and say which principles you tried and what you suggest. What "Always ask William" lists below still goes to him. [CONTRIBUTING.md](../CONTRIBUTING.md#our-six-principles) has them for contributors.
@@ -238,7 +240,7 @@ Review several places from one contributor together, and put them live at once. 
 
 Commands by hand on this page use `upstream` for the main repository, `https://github.com/william-wei-zhu/opencities`, because `origin` can be your fork. `git remote -v` shows its name. If it has none, add it once: `git remote add upstream https://github.com/william-wei-zhu/opencities.git`.
 
-1. **Read every one first:** its description, comments, code, licenses, and anything private. If one has a problem, leave it out, ask the contributor, and go on with the rest
+1. **Read every one first:** its description, comments, code, licenses, and anything private. If one has a problem, leave it out, ask the contributor, and go on with the rest. [A small privacy issue](#fix-a-small-privacy-issue) you fix yourself
 2. **Make one worktree from the newest `main`.** Merge the newest commit of each pull request into it, one merge each, as in the fast lane below: `git merge --no-ff COMMIT -m "Merge pull request #56 from USERNAME/BRANCH" -m "TITLE"`
 3. **Check them all at once:** `npm ci`, `npm run check -- places/us/portland` for each place, then `npm run neighbors`, `npm test` and `npm run typecheck -w site` once. Look for phone numbers and email addresses, because only `npm run review` finds them by itself. Start the site, look at each place's landmarks, and fly its tour
 4. **If one fails,** make the group again without it
@@ -454,7 +456,20 @@ While the repository variable `SECOND_READ` is `on`, a stronger Claude, Sonnet, 
 
 ### The names of homes
 
-Claude doesn't look for private homes, because it can't tell a family's name from a shop's or a building's. "Keep private homes out" in [AGENTS.md](../AGENTS.md#keep-private-homes-out) stays the rule: authors read the new names that `npm run ready` lists, and a reviewer who sees a home that says who lives there asks for it to come out.
+Claude doesn't look for private homes, because it can't tell a family's name from a shop's or a building's. "Keep private homes out" in [AGENTS.md](../AGENTS.md#keep-private-homes-out) stays the rule: authors read the new names that `npm run ready` lists, and a reviewer who sees a home that says who lives there takes it out, as below.
+
+### Fix a small privacy issue
+
+You may do this in every city or building that you may merge. If the contributor doesn't allow maintainers to edit the branch, or you aren't sure whether something is private, ask the contributor instead.
+
+1. **See whether the contributor has already fixed it,** and start from the newest version.
+2. **Take it out of the files.** For a home, follow "Keep private homes out" in [AGENTS.md](../AGENTS.md#keep-private-homes-out), its map id under `private` included. For a phone number or an email address, take out only that and keep the rest of the address.
+3. **Look at the older commits of the branch too.** If one of them holds it, a merge would keep it in the project for good. Then make the branch one new commit on the newest `main`, with the contributor as its author. Compare it with the version before: only your fix and what is new on `main` may differ. Keep the old commit on your own computer until the merge, and push with `--force-with-lease`, never with `--force`.
+4. **Never write the name, number or address** in a commit message or a comment. Use the map id.
+5. **Tell the contributor in a kind comment** what you changed, and that they should fetch the branch again before they go on working on it.
+6. **Wait for the checks on the new version,** then merge it if the rest is good.
+
+This is only for private details. A license, a copyright doubt or data that we turned down still goes back to the contributor.
 
 ## The fast lane for buildings
 
@@ -541,7 +556,7 @@ Don't repeat what the command already did:
 | The pictures in the report | Look once at the sheet, and at a single picture only when something on it looks odd. The command flies the tour, so open Chrome only if it fails, or the change touches the tour or the viewer |
 | Speed | Only for a change to something shared, never for a building or a city. `npm run review` measures once, and skips it when nothing shared changes. The speed test is two runs before and two after, and one of each two is a first visit, as "Speed" above says |
 | Checks before the push | Skip them if they passed on a `main` from the last hour and the newest `main` merges without conflicts. GitHub runs them again on `main` after a push by hand |
-| Names of private people | Act on one you notice: take out the name and address, and list the home's map id under `"private"` in `place.json`, so a rebuild keeps them out. Don't search the files for them. The command finds phone numbers and email addresses |
+| Names of private people | Act on one you notice, and [fix it yourself](#fix-a-small-privacy-issue). Don't search the files for them. The command finds phone numbers and email addresses |
 
 Never skip these: reading code before it runs, the automatic checks, and one look at the pictures.
 
