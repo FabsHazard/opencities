@@ -25,8 +25,7 @@
   },
   "w749105911": {
     "name": "sandip shop",
-    "height": 4,
-    "architect": "simple"
+    "height": 4
   },
   "w994962866": {
     "name": "Khandbari Municipality Office",
@@ -35,11 +34,13 @@
   "w1353370226": {
     "name": "mahendra higher secondary school",
     "height": 7.4,
-    "architect": "concert",
     "use": "school"
   },
   "n13444491101": {
     "name": "Citizens Bank",
     "use": "bank"
+  },
+  "w867652168": {
+    "name": "Tundikhel"
   }
 }

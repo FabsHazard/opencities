@@ -12,7 +12,7 @@
   "population": 35565,
   "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/sankhuwasabha/0905__khandbari/",
   "qualifies": "Khandbari has about 35,565 people.",
-  "osm": "relation/4589469",
+  "osm": "relation/10420684",
   "style": "city",
   "maintainers": [
     "meravi"
@@ -65,8 +65,25 @@
       "name": "LingLing ,School"
     },
     {
-      "id": "w606935454",
-      "name": "LingLing, School"
+      "id": "w867652168",
+      "name": "Tundikhel",
+      "shape": [
+        {
+          "ends": [
+            [
+              27.37536,
+              87.20845
+            ],
+            [
+              27.3755,
+              87.20845
+            ]
+          ],
+          "width": 20,
+          "low": 774,
+          "high": 786
+        }
+      ]
     },
     {
       "id": "w749105911",
