@@ -20,7 +20,7 @@ test("each kind gets its own rules", () => {
   assert.throws(() => rulesFor("app", "## Everyone\nx"), /missing/);
 });
 test("files that Claude can't read are named, never left out quietly", () => {
-  const { text, unread } = textOf({ title: "T", body: null, files: [{ filename: "places/a/b/scene.json", status: "added", changes: 9 }, { filename: "a.mjs", status: "added", changes: 9 }, { filename: "b.mjs", status: "added", changes: 1, patch: "+x" }, { filename: "c.mjs", status: "added", changes: 1, patch: "y".repeat(700_000) }] });
+  const { text, unread } = textOf({ title: "T", body: null, files: [{ filename: "places/a/b/scene.json", status: "added", changes: 9 }, { filename: "a.mjs", status: "added", changes: 9 }, { filename: "b.mjs", status: "added", changes: 1, patch: "+x" }, { filename: "c.mjs", status: "added", changes: 1, patch: "y".repeat(1_600_000) }] });
   assert.deepEqual(unread, ["a.mjs", "c.mjs"]);
   assert.match(text, /\+x[\s\S]*scene\.json[\s\S]*too large\n\| "a\.mjs"\n\| "c\.mjs"/);
 });
@@ -55,6 +55,11 @@ test("a doubt always comes with one question and what it hangs on, and nothing e
   for (const card of [{ ...CARD, draft: "" }, { ...CARD, recommend: "No", draft: "" }]) assert.equal(cardFrom({ findings: fixes, card }).draft, "", "only Not yet needs one");
   const long = cardFrom({ card: { ...CARD, question: "word ".repeat(60), fact: "word ".repeat(60) } });
   assert.ok(long.questions[0].length <= 140 && long.fact.length <= 160);
+});
+test("a new data file is read without its long lists of numbers, and one that GitHub cut off as it is", () => {
+  const read = (patch, status = "added") => textOf({ title: "T", files: [{ filename: "places/a/b/buildings/w1.json", status, changes: 3, patch }] }).text, whole = '@@ -0,0 +1,2 @@\n+{"name":"Inn",\n+"outline":[[1,2],[3,4],[5,6]]}\n\\ No newline at end of file';
+  assert.match(read(whole), /\| \{"name":"Inn","outline":"⟦6 numbers⟧"\}/);
+  for (const text of [read(whole.replace("[5,6]]}", "[5,")), read(whole, "modified"), read(whole.replace("Inn", "⟦6 numbers⟧"))]) assert.match(text, /\[3,4\]/);
 });
 test("a long pull request is read in parts, with every line in one of them", () => {
   const short = textOf({ title: "T", files: [{ filename: "a.mjs", status: "added", changes: 1, patch: "+x" }] }).text;
@@ -122,7 +127,7 @@ test("nothing in a pull request can pass for a heading or a note of the script",
   assert.deepEqual(unread, [`${trick}.txt`]);
   // All that is left without the mark is ours, whichever line breaks one counts.
   const ours = text.split(/[\n\r\v\f\u0085\u2028\u2029]/).filter((l) => l && !l.startsWith("| "));
-  assert.deepEqual(ours.map((l) => l.split(/[:,]/)[0]), ["=== Title and description", "=== A file", "=== A file", "(GitHub doesn't show what changed", "=== A file", "(GitHub doesn't show what changed", "=== Not shown", "=== Not shown"]);
+  assert.deepEqual(ours.map((l) => l.split(/[:,]/)[0]), ["=== Title and description", "=== A file", "=== A file", "(GitHub doesn't show what changed", "=== A file", "(GitHub doesn't show what changed", "=== A note from our own script", "=== A note from our own script"]);
   assert.doesNotMatch(text, /<\W*pull_request/i);
   // A data file with our own marks, also written as a code, isn't shown at all.
   for (const whole of ['{"notes":"⟦6 numbers⟧"}', '{"notes":["\\u27e66 numbers"]}', '{"⟦each⟧":1}']) assert.deepEqual(textOf({ title: "T", files: [file(`${at}w2.json`, { whole })] }).unread, [`${at}w2.json`]);

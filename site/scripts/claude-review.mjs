@@ -31,8 +31,8 @@ export const NAMES = { all: { model: "claude-haiku-5-5", effort: "medium" }, dou
 const CONTEXT = "claude-review", MARK = "<!-- claude-review -->";
 export const SECOND_CONTEXT = "claude-second-read";
 const SECOND_MARK = "<!-- claude-second-read -->";
-/** About 200,000 tokens. What doesn't fit is named, and then a person has to look. */
-const MOST = 600_000;
+/** About 500,000 tokens, in up to seven parts. What doesn't fit is named, and then a person has to look. */
+const MOST = 1_500_000;
 /** Letters of names in one question, about 70,000 tokens, for the same reason as `PART`. */
 const NAMES_PART = 150_000;
 /** One reading by the first Claude, about 85,000 tokens. Above 100,000 every token of a question costs five times as much (Haiku 5.5, December 2026), so a longer pull request is read in parts. */
@@ -126,7 +126,11 @@ const leftOut = ({ patch, changes, status, sha }) => patch === undefined && sha 
 /** What Claude reads of a file, after a note of ours where it needs one. GitHub leaves out the changes of a large one, and then `whole` is the new version of all of it. Undefined when there is nothing to read. */
 function shown(file) {
   const { filename, patch, whole } = file;
-  if (!leftOut(file)) return theirs(patch ?? "");
+  if (!leftOut(file)) {
+    // A new data file is all there, so its outlines can stay out too. Where GitHub cut it off, it can't be read as data and is shown as it is.
+    if (file.status === "added" && filename.endsWith(".json") && patch) try { return `(A new file, with long lists of numbers left out. Only our notes are in ⟦ ⟧)\n${theirs(shorter(patch.split("\n").filter((l) => l.startsWith("+")).map((l) => l.slice(1)).join("\n")))}`; } catch { /* Shown as it is */ }
+    return theirs(patch ?? "");
+  }
   if (whole === undefined) return undefined;
   if (!filename.endsWith(".json")) return `(GitHub doesn't show what changed, so this is the whole new file)\n${theirs(whole)}`;
   try { return `(GitHub doesn't show what changed, so this is the whole new file, with long lists of numbers left out. Only our notes are in ⟦ ⟧)\n${theirs(shorter(whole))}`; } catch { return undefined; }
@@ -143,8 +147,8 @@ export function textOf({ title, body, files }, most = MOST) {
     if (words === undefined || part.length > room) { unread.push(f.filename); continue; }
     text += part; room -= part.length;
   }
-  if (made.length) text += `\n\n=== Not shown, because a command made them from open map data or they aren't text. signs.json holds street names, never businesses. Other steps test the map data and scan it for private data, so a file in this list is no reason to be unsure\n${names(made.map((f) => f.filename))}`;
-  if (unread.length) text += `\n\n=== Not shown, because they are too large\n${names(unread)}`;
+  if (made.length) text += `\n\n=== A note from our own script, not from the pull request: these files aren't shown, because a command made them from open map data or they aren't text. signs.json holds street names, never businesses. Our other steps test the map data and scan it for private data\n${names(made.map((f) => f.filename))}`;
+  if (unread.length) text += `\n\n=== A note from our own script, not from the pull request: these files aren't shown, because they are too large\n${names(unread)}`;
   return { text, unread };
 }
 /**
