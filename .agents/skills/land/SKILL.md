@@ -45,6 +45,8 @@ cd ../opencities-land && git status --short                   # must print nothi
 3. Check three things there: the person is in the table, the table lets them merge this kind, and it isn't their own, unless the table allows that. For a train, a row that starts with "Cities and parks" clears only pull requests that change nothing but places, with the build script, its data and the drawing scripts of a place that they change.
 4. Check that it isn't assigned to somebody else. Assign it to this person if nobody has it.
 
+Point 4 stops an app-level pull request. A city or a building that is assigned to somebody else may be cleared by anybody whose row allows it, unless that person commented "keeping this". Tell the maintainer whom it is assigned to first.
+
 The commands below find the main repository by its address, also when `origin` is a fork. If they say that git doesn't know it, add it as they say.
 
 If the person may not merge it, stop and say so plainly: "You can't land #31, because it changes the whole site. William or Andy can." Don't look for a way around it.

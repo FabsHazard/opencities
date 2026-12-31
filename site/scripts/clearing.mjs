@@ -81,3 +81,8 @@ export function objection({ author, comments, reviews }, cleared) {
   const no = [...last].find(([who, state]) => state === "CHANGES_REQUESTED" && !same(who, cleared.login));
   return no ? `${no[0]} asked for changes` : null;
 }
+/** The reviewers who said "keeping this" in a comment, in small letters. @param {({ body: string, authorAssociation: string, author: { login: string } | null } | null)[]} comments */
+export const keepersOf = (comments) => [...new Set(comments.flatMap((c) => (c?.author && MAINTAINER.test(c.authorAssociation) && /^\W*keeping this\b/i.test(c.body) ? [c.author.login.toLowerCase()] : [])))];
+/** Whose assignment stops a Go by `me`: none when it is theirs too. For cities and buildings, which are `places`, only somebody who is keeping it.
+ *  @param {string[]} owners @param {string | null | undefined} me @param {boolean} places @param {string[]} keepers @returns {string[]} */
+export const heldBy = (owners, me, places, keepers) => (owners.some((o) => same(o, me)) ? [] : places ? owners.filter((o) => keepers.includes(o.toLowerCase())) : owners);

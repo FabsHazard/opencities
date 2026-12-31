@@ -420,6 +420,9 @@ test("a Go on the board clears a commit that was read, and only by somebody who 
   assert.equal(await decided({ assigned: ["Bo"] }), "clear");
   for (const me of ["eve", "ann", "github-actions[bot]"]) assert.match(await decided({ me }), /^leave: .* can't clear it/, me);
   assert.match(await decided({ assigned: ["ann"] }), /^leave: it is assigned to ann/);
+  const joins = [{ path: "places/pl/krakow/LESSONS.md", mode: "100644" }];
+  assert.equal(await decided({ assigned: ["ann"], joins }), "clear", "a city or a building that is assigned to somebody else");
+  assert.match(await decided({ assigned: ["ann"], joins, said: [cardOf(18), word("ann", "keeping this", 17)] }), /^leave: it is assigned to ann/, "unless they are keeping it");
   assert.match(await decided({ reviewed: { why: "nobody read it" } }), /^read: .*npm run review -- 7 --train$/);
   let asked = 0;
   assert.match(await decided({ since: async () => (asked++ ? "main has changed site/x.mjs since someone read it" : null) }), /^read: main has changed site\/x\.mjs/);
