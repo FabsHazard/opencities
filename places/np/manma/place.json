@@ -1,0 +1,95 @@
+{
+  "id": "np/manma",
+  "name": "Manma",
+  "region": "Karnali Province",
+  "country": "Nepal",
+  "names": {
+    "ja": {
+      "name": "カリコート",
+      "region": "カルナリ州"
+    },
+    "hi": {
+      "name": "कालीकोट",
+      "region": "कर्णाली प्रदेश"
+    },
+    "ne": {
+      "name": "कालीकोट",
+      "region": "कर्णाली प्रदेश"
+    }
+  },
+  "kind": "city",
+  "center": [
+    29.1495,
+    81.6135
+  ],
+  "reach": 6000,
+  "population": 145292,
+  "populationSource": "https://www.wikidata.org/wiki/Q28102",
+  "qualifies": "Manma has about 145,292 people.",
+  "osm": "relation/4586361",
+  "wikidata": "Q28102",
+  "style": "city",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 8640,
+    "drawn": 8640,
+    "recorded": 0,
+    "floors": 1,
+    "guessed": 8639,
+    "sections": 4,
+    "bridges": 2,
+    "trees": 49323,
+    "mappedTrees": 7
+  },
+  "relief": 2069,
+  "built": "2026-12-31",
+  "added": "2026-12-31",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "view": {
+    "at": [
+      29.1495,
+      81.6135
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w860707181",
+      "name": "Shuba Kalika Gaunpalika Office"
+    },
+    {
+      "id": "w879772177",
+      "name": "Khandachakra Municipal Office"
+    },
+    {
+      "id": "w1006705103",
+      "name": "Basic Health Centre"
+    },
+    {
+      "id": "w875393650",
+      "name": "Janajoti secondary schools"
+    },
+    {
+      "id": "w858389489",
+      "name": "Mini Covered Hall"
+    }
+  ]
+}
