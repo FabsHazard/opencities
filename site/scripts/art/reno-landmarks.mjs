@@ -5,13 +5,13 @@ import { strokes } from "./deco-letters.mjs";
 import { lift } from "./reno.mjs";
 import { gon, kit, rect } from "./temple-kit.mjs";
 
-const [what, out] = process.argv.slice(2), { abs, atan2, cos, hypot, max, min, PI, sin, sqrt } = Math, TAU = 2 * PI, k = kit(), bar = k.bar;
+const [what, out] = process.argv.slice(2), { abs, atan2, cos, hypot, max, PI, sin } = Math, TAU = 2 * PI, k = kit(), bar = k.bar;
 if (!out) throw new Error("Say which one, and where to save it.");
 k.bar = (m, a, b, w, h = w) => bar(m, a, b, -w, h);
 
 /** The Reno Arch. `u` runs along it to the east, `v` through it to the north. */
 function arch() {
-  const A = (15.1 * PI) / 180, P = (u, v, z) => [u * cos(A) - v * sin(A), u * sin(A) + v * cos(A), z], BLUE = "paint #223a8c", DEEP = "paint #1b2d6e", SILVER = "metal #c9ced3", DARK = "metal #55595e", STONE = "stone #26272a", TUBE = "neon #c4c7cc", WORD = "neon #cfd2d6", BULB = "lamp #ffeecb";
+  const A = (15.1 * PI) / 180, P = (u, v, z) => [u * cos(A) - v * sin(A), u * sin(A) + v * cos(A), z], BLUE = "paint #223a8c", SILVER = "metal #c9ced3", DARK = "metal #55595e", STONE = "stone #26272a", WORD = "neon #cfd2d6";
   /** A flat shape with thickness, from an outline of [u, up], counterclockwise as seen from the south. */
   const plate = (m, ring, v0, v1, edge = m) => { for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; k.quad(edge, P(b[0], v0, b[1]), P(a[0], v0, a[1]), P(a[0], v1, a[1]), P(b[0], v1, b[1])); } };
   const strip = (m, low, high, v0, v1, edge = m) => { for (let i = 0; i + 1 < low.length; i++) { const [a, b, c, d] = [low[i], low[i + 1], high[i + 1], high[i]]; k.quad(m, P(a[0], v0, a[1]), P(b[0], v0, b[1]), P(c[0], v0, c[1]), P(d[0], v0, d[1])); k.quad(m, P(b[0], v1, b[1]), P(a[0], v1, a[1]), P(d[0], v1, d[1]), P(c[0], v1, c[1])); } plate(edge, [...low, ...[...high].reverse()], v0, v1, edge); };
@@ -20,7 +20,6 @@ function arch() {
     for (const [v0, v1] of [[-0.98, -0.6], [0.6, 0.98]]) {
       const n = 12, inner = [], outer = []; outer.push([6.2, 0.9], [6.2, 12.9]); inner.push([6.78, 0.9], [6.78, 12.05]); for (let i = 1; i <= n; i++) { const a = PI / 2 - (i / n) * (PI / 2); outer.push([6.2 + 2.3 * cos(a), 10.4 + 2.5 * sin(a)]); inner.push([6.78 + 1.14 * cos(a), 10.4 + 1.65 * sin(a)]); } outer.push([8.5, 0.9]); inner.push([7.92, 0.9]);
       const f = (l) => l.map(([u, z]) => [s * u, z]); s > 0 ? strip(SILVER, f(inner), f(outer), v0, v1, "metal #aeb4ba") : strip(SILVER, f(outer), f(inner), v0, v1, "metal #aeb4ba");
-      for (let i = 0; i < 26; i++) for (const u of [6.24, 8.46]) { const z = 1.4 + i * 0.36; if (u > 8 && z > 10.2) continue; if (z > 4 && z < 7.4 && u < 7) continue; const c = P(s * u, v0 < 0 ? v0 - 0.02 : v1 + 0.02, z); k.skin(BULB, [[gon(c[0], c[1], 0.035, 5), z - 0.035], [gon(c[0], c[1], 0.045, 5), z], [gon(c[0], c[1], 0.02, 5), z + 0.04]]); }
     }
     k.prism(DARK, rect(...P(s * 7.35, 0, 0).slice(0, 2), 0.42, 0.5, 15.1), 0.8, 11.4); const c = P(s * 7.35, 0, 0);
     for (const [w, d, z0, z1] of [[3, 2.9, -0.3, 0.34], [2.8, 2.65, 0.34, 0.6], [2.55, 2.35, 0.6, 0.92]]) k.prism(STONE, rect(c[0], c[1], w, d, 15.1), z0, z1);
@@ -28,26 +27,12 @@ function arch() {
   // The board across the street, with its slogan on both sides.
   const N = 40, top = (u) => 7.1 - 1.42 * (u / 8.3) ** 2, us = Array.from({ length: N + 1 }, (_, i) => -8.3 + (16.6 * i) / N), low = (u) => { const t = max(0, abs(u) - 7.3); return top(u) - 1.62 + t * 1.45; }, at = (f) => us.map((u) => [u, f(u)]), cut = (f) => (u) => max(low(u), f(u));
   strip(BLUE, at((u) => low(u) + 0.2 * (abs(u) < 7.6)), at((u) => max(low(u) + 0.2 * (abs(u) < 7.6), top(u) - 0.24)), -1.16, 1.16); strip(SILVER, at(cut((u) => top(u) - 0.24)), at(top), -1.24, 1.24); strip(SILVER, at(low), at((u) => low(u) + 0.2 * (abs(u) < 7.6) + 0.02), -1.22, 1.22);
-  for (let i = 0; i <= 62; i++) { const u = -7.9 + (15.8 * i) / 62; for (const v of [-0.9, -0.3, 0.3, 0.9]) { const z = low(u) - 0.02, c = P(u, v, 0); k.skin(BULB, [[gon(c[0], c[1], 0.02, 5), z - 0.06], [gon(c[0], c[1], 0.045, 5), z - 0.025], [gon(c[0], c[1], 0.03, 5), z + 0.02]], { base: true }); } for (const v of [-1.25, 1.25]) { const z = top(u) - 0.12, c = P(u, v, 0); k.skin(BULB, [[gon(c[0], c[1], 0.02, 5), z - 0.045], [gon(c[0], c[1], 0.045, 5), z], [gon(c[0], c[1], 0.02, 5), z + 0.045]]); } }
   for (const s of [-1, 1]) strokes(k, WORD, "THE BIGGEST LITTLE CITY IN THE WORLD", 0.72, (a, b) => { const u = a * 0.985, slope = atan2(-2 * 1.42 * u, 8.3 ** 2), w = u - sin(slope) * b, z = top(u) - 1.2 + b * cos(slope); return s < 0 ? P(w, -1.175, z) : P(-w, 1.175, z); }, { gap: 0.2, thick: 0.16, deep: 0.05 });
-  // The blue panel over it: long low wings, a round step on each side, and a round top over each letter.
-  const outline = [[-6.15, 6.05], [6.15, 6.05], [6.15, 7.1], [4.55, 7.3], [4.5, 8.45]], round = (c, r, z, a0, a1, n = 10) => Array.from({ length: n + 1 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / n) * PI) / 180; return [c + r * cos(a), z + r * sin(a)]; });
-  const side = [...round(3.95, 0.55, 8.45, 0, 82, 6)], crown = [2.7, 0.9, -0.9, -2.7].flatMap((c) => round(c, 0.92, 10.2, c === 2.7 ? 0 : 14, c === -2.7 ? 180 : 166)), shape = [...outline, ...side, [3.62, 9.1], ...crown, [-3.62, 9.1], ...[...side].reverse().map(([u, z]) => [-u, z]), [-4.5, 8.45], [-4.55, 7.3], [-6.15, 7.1]];
-  const upper = (u) => { let z = 0; for (let i = 0; i < shape.length; i++) { const [a, b] = [shape[i], shape[(i + 1) % shape.length]], [lo, hi] = a[0] < b[0] ? [a, b] : [b, a]; if (u >= lo[0] && u <= hi[0] && hi[0] - lo[0] > 1e-6) z = max(z, lo[1] + ((hi[1] - lo[1]) * (u - lo[0])) / (hi[0] - lo[0])); } return z; }, cuts = [...new Set([...shape.map((p) => p[0]), 0])].sort((a, b) => a - b).filter((u, i, l) => !i || u - l[i - 1] > 1e-3);
-  const both = cuts.flatMap((u) => [u - 1e-3, u + 1e-3]).slice(1, -1); strip(BLUE, both.map((u) => [u, 6.05]), both.map((u) => [u, upper(u)]), -0.62, 0.62, DEEP);
-  for (let u = -3.5; u <= 3.51; u += 0.25) for (const v of [-0.64, 0.64]) k.bar(DEEP, P(u, v, 7.12), P(u, v, 7.7), 0.05);
-  // RENO, each letter in five lines of white tubes.
-  const Z0 = 7.85, Z1 = 10.72, R = 0.42, arcs = (c, z, r, a0, a1, n = 10) => round(c, r, z, a0, a1, n), LET = {
-    R: [[[-0.42, 0], [-0.42, Z1 - Z0 - 0.84], ...arcs(0, Z1 - Z0 - 0.84, R, 170, 0), [0.42, 1.65], [0.12, 1.28], [0.42, 0.9], [0.42, 0]]],
-    E: [[...arcs(0, Z1 - Z0 - 0.84, R, 5, 180), [-0.42, 0.84], ...arcs(0, 0.84, R, 180, 355)], [[-0.1, 1.45], [0.5, 1.45]]],
-    N: [[[-0.42, 0], [-0.42, Z1 - Z0 - 0.84], ...arcs(0, Z1 - Z0 - 0.84, R, 170, 0), [0.42, 0]]],
-    O: [[...arcs(0, Z1 - Z0 - 0.84, R, 0, 180), ...arcs(0, 0.84, R, 180, 360), [0.42, Z1 - Z0 - 0.84]]],
-  };
-  const beside = (l, d) => l.map((p, i) => { const a = l[max(0, i - 1)], b = l[min(l.length - 1, i + 1)], L = hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] - ((b[1] - a[1]) / L) * d, p[1] + ((b[0] - a[0]) / L) * d]; });
-  for (const s of [-1, 1]) [..."RENO"].forEach((c, i) => { const mid = -2.7 + i * 1.8; for (const line of LET[c]) for (const d of line.length === 2 ? [-0.1, 0, 0.1] : [-0.26, -0.13, 0, 0.13, 0.26]) { const l = beside(line, d); for (let j = 0; j + 1 < l.length; j++) { const f = ([u, z]) => (s < 0 ? P(mid + u, -0.68, Z0 + z + 0.05) : P(-(mid + u), 0.68, Z0 + z + 0.05)); k.bar(TUBE, f(l[j]), f(l[j + 1]), 0.06); } } });
-  // The star on its pole.
-  const S = P(0, 0, 13.1); k.bar(SILVER, P(0, 0, 10.9), S, 0.11); k.skin(DARK, [[gon(S[0], S[1], 0.05, 8), S[2] - 0.2], [gon(S[0], S[1], 0.2, 8), S[2]], [gon(S[0], S[1], 0.05, 8), S[2] + 0.2]]);
-  for (let i = 0; i < 38; i++) { const z = 1 - (2 * (i + 0.5)) / 38, a = i * 2.39996, r = sqrt(1 - z * z), l = i % 3 ? 1.35 : 1.75, d = [r * cos(a), r * sin(a), z], e = (t, w) => { const o = S.map((v, j) => v + d[j] * t), x = abs(d[2]) > 0.9 ? [1, 0, 0] : [-d[1], d[0], 0], h = hypot(...x), p = x.map((v) => v / h), q = [d[1] * p[2] - d[2] * p[1], d[2] * p[0] - d[0] * p[2], d[0] * p[1] - d[1] * p[0]]; return [0, 1, 2].map((j) => { const b = (j / 3) * TAU; return o.map((v, m) => v + (p[m] * cos(b) + q[m] * sin(b)) * w); }); }, [A0, A1, A2] = [e(0.1, 0.035), e(l * 0.4, 0.06), e(l, 0.006)]; for (const [f, g] of [[A0, A1], [A1, A2]]) for (let j = 0; j < 3; j++) k.quad("metal #8b9098", f[j], f[(j + 1) % 3], g[(j + 1) % 3], g[j]); }
+  // The panel over it in three plain steps, the city's name, and a plain ball on a pole.
+  for (const [w, z0, z1, d] of [[6.15, 6.05, 7.2, 0.6], [4.5, 7.2, 9, 0.61], [3.62, 9, 11.1, 0.62]]) k.prism(BLUE, rect(0, 0, 2 * w, 2 * d, 15.1), z0, z1, { base: true });
+  for (const s of [-1, 1]) strokes(k, WORD, "RENO", 2.5, (a, b) => (s < 0 ? P(a, -0.66, 7.95 + b) : P(-a, 0.66, 7.95 + b)), { gap: 0.26, thick: 0.17, deep: 0.08 });
+  const n = 10, R = 0.85, Z = 13.1; k.bar(SILVER, P(0, 0, 11), P(0, 0, Z), 0.12);
+  k.skin(SILVER, Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * PI - PI / 2; return [gon(0, 0, max(0.01, R * cos(a)), 16), Z + R * sin(a)]; }));
 }
 
 /** The Pioneer Center: a shallow dome of folded golden panels on five points, with walls of dark glass under it and the stage house behind. */

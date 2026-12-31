@@ -14,12 +14,14 @@ Every model here was made for this map by a script in `site/scripts/art/`, under
 
 | Model | Height | Where it comes from |
 | --- | --- | --- |
-| Reno Arch | Towers 12.9 m, letters 11.1 m. The star reaches 14.8 m | USGS laser scan. The star's rays are estimated from the photos below |
+| Reno Arch | Towers 12.9 m, panel 11.1 m. The ball reaches 14 m | USGS laser scan. The ball stands for the star, and its size is estimated |
 | Reno Nevada Temple | Walls 6.3 and 7.2 m, stone of the tower 18.5 m. The model ends at 19.3 m | USGS laser scan. The plain cap is estimated |
 | Reno Nevada Temple grounds and name stone | The land. The name stone is 1.5 m | USGS laser scan. Fence, lanterns, stairs and plants are estimated from the photos below |
 | Pioneer Center | Dome 11.5 m, stage house 16.2 m | USGS laser scan |
 | Fleischmann Planetarium | From 5 to 14.5 m along the edge of the roof | USGS laser scan |
 | Whitney Peak Hotel | 55 m | USGS laser scan |
+
+The arch is a simple shape, because its design of 1987 is by [Charles Barnard of Ad-Art](https://triverwatershed.wixsite.com/reno/reno-arch), who died in 2017, and may still be protected.
 
 ## Photos on Wikimedia Commons that the models follow
 
