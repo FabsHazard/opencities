@@ -132,54 +132,11 @@
     "rise": -0.14
   },
   "landmarks": [
-    {
-      "id": "w307091508",
-      "name": "Acueducto de Querétaro",
-      "wikidata": "Q5657059",
-      "names": {
-        "es": "Acueducto de Querétaro",
-        "de": "Queretaro-Aquädukt",
-        "tr": "Querétaro Su Kemeri"
-      }
-    },
-    {
-      "id": "w315814400",
-      "name": "Templo de Santa Rosa de Viterbo",
-      "wikidata": "Q56354202",
-      "names": {
-        "es": "Templo de Santa Rosa de Viterbo",
-        "pt": "Templo de Santa Rosa de Viterbo"
-      }
-    },
-    {
-      "id": "w304920474",
-      "name": "Teatro de la República",
-      "wikidata": "Q6139978",
-      "names": {
-        "es": "Teatro de la República"
-      }
-    },
-    {
-      "id": "w1497716071",
-      "name": "Templo de la Santa Cruz",
-      "wikidata": "Q5146830",
-      "names": {
-        "es": "Templo y exconvento de la Cruz",
-        "fr": "Collège Santa Cruz de Querétaro",
-        "hi": "सांता क्रूज़ दे केरेतारो महाविद्यालय"
-      }
-    },
-    {
-      "id": "r4147401",
-      "name": "Museo Regional de Querétaro",
-      "wikidata": "Q24511205",
-      "also": [
-        "r4147402"
-      ],
-      "names": {
-        "es": "Museo Regional de Querétaro"
-      }
-    }
+    {"id":"w307091508","name":"Acueducto de Querétaro","wikidata":"Q5657059","names":{"es":"Acueducto de Querétaro","de":"Queretaro-Aquädukt","tr":"Querétaro Su Kemeri"}},
+    {"id":"w315814400","name":"Templo de Santa Rosa de Viterbo","wikidata":"Q56354202","names":{"es":"Templo de Santa Rosa de Viterbo","pt":"Templo de Santa Rosa de Viterbo"}},
+    {"id":"w304920474","name":"Teatro de la República","wikidata":"Q6139978","names":{"es":"Teatro de la República"}},
+    {"id":"w1497716071","name":"Templo de la Santa Cruz","wikidata":"Q5146830","names":{"es":"Templo y exconvento de la Cruz","fr":"Collège Santa Cruz de Querétaro","hi":"सांता क्रूज़ दे केरेतारो महाविद्यालय"}},
+    {"id":"r4147401","name":"Museo Regional de Querétaro","wikidata":"Q24511205","also":["r4147402"],"names":{"es":"Museo Regional de Querétaro"}}
   ],
   "sources": [
     {
