@@ -7,7 +7,7 @@ import { project } from "../src/builder/geo.mjs";
 import { measuredPaths } from "../src/builder/records.mjs";
 import { layOut } from "../src/builder/roads.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
-import { bridgesIn, decksAt, isWhole, opened, placeRoofs, readHeights, roofOf, touches, volumesIn } from "../src/builder/veneto.mjs";
+import { bridgesIn, decksAt, dropTwins, isWhole, opened, placeRoofs, readHeights, roofOf, touches, volumesIn } from "../src/builder/veneto.mjs";
 
 const CENTER = [45.4385, 12.3375], p = project(CENTER), at = (x, y) => p.from([x * 2, y * 2]), lonlat = ([x, y]) => { const { lat, lon } = at(x, y); return [lon, lat]; };
 const square = (x, y, w, h = w) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
@@ -123,6 +123,51 @@ test("the path over the Rialto Bridge is left to its model, and drawn as usual w
   const V = [{ x: 0, y: 0, g: 0 }, { x: 30, y: 0, g: 0 }], line = { path: [0, 1], kind: "pedestrian", surfaceKind: "model", bridge: true, width: 4.6, segs: [], layer: 1 };
   const kinds = (held) => layOut({ V, h: [6, 6], lines: [line], flat: [] }, { wet: () => false, h: 1000, clip: (l) => [l], simplify: (l) => l, held }).deckPaths;
   assert.deepEqual([kinds(() => ({})), kinds(() => false)], [{ 0: "model" }, { 0: "walk" }]);
+});
+
+/** The same house as a group, as the map often draws it a second time. */
+const group = (id, corners, tags = { building: "yes" }) => ({ type: "relation", id, tags, members: [{ type: "way", role: "outer", geometry: way(id, corners).geometry }] });
+const drawnFrom = (buildings, parts) => { const { scene } = buildScene({ center: CENTER, reach: 1000, kind: "city", map: { buildings, parts, ground: [] } }); return { plain: scene.buildings.map((q) => [q[0], q[1] / 2]), parts: scene.parts.map((q) => [q[9], q[0] / 2]).sort((p, q) => p[1] - q[1] || (p[0] < q[0] ? -1 : 1)) }; };
+
+test("a house that the map draws twice is drawn once, as the copy with a name", () => {
+  const list = [way(1, square(0, 0, 20, 10), { building: "yes", name: "Ca' Uno" }), group(2, square(0, 0, 20, 10)), way(3, square(50, 0, 20, 10)), group(4, square(50, 0, 20, 10), { building: "yes", wikidata: "Q1" })];
+  const volumes = [0, 50].flatMap((x) => [volume(square(x, 0, 10), 9, 11), volume(square(x + 10, 0, 10), 12, 14)]), { sections } = placeRoofs(list, volumes, { center: CENTER });
+  assert.deepEqual(list.map((b) => b.id), [1, 4]);
+  assert.deepEqual(drawnFrom(list, sections), { plain: [], parts: [["r4", 11], ["w1", 11], ["r4", 14], ["w1", 14]] });
+});
+
+test("a volume that the survey has twice counts once, and a chapel without a volume of its own stands clear of the roof around it", () => {
+  const [shapes, table] = layer([1, 2].map(() => ({ rings: [ringOf(square(0, 0, 10))], kind: "01", foot: 1, gutter: 10, top: 12 })), FIELDS);
+  assert.equal(volumesIn(opened(shapes, table), BOX).length, 1);
+  const list = [way(1, square(0, 0, 40, 10)), way(2, square(4, 2, 6), { building: "yes", name: "Oratorio" })];
+  placeRoofs(list, [volume(square(0, 0, 40, 10), 12, 12)], { center: CENTER });
+  assert.deepEqual(list.map((b) => [b.id, b.tags.height]), [[2, "12.5"], [1, "12"]]);
+});
+
+test("one outline around several houses gives way to them, and a church inside a block keeps its own roof", () => {
+  const row = [group(1, square(0, 0, 30, 10)), way(2, square(0, 0, 10)), way(3, square(10, 0, 10)), way(4, square(20, 0, 10))];
+  dropTwins(row);
+  assert.deepEqual(row.map((b) => b.id), [2, 3, 4]);
+  const block = [way(5, square(0, 0, 40, 10), { building: "yes" }), way(6, square(0, 0, 10), { building: "yes", name: "Oratorio" }), way(7, square(30, 0, 10))];
+  const { sections } = placeRoofs(block, [volume(square(0, 0, 10), 20, 23), volume(square(10, 0, 15, 10), 9, 11), volume(square(25, 0, 15, 10), 12, 14)], { center: CENTER });
+  assert.deepEqual(block.map((b) => b.id), [6, 5]);
+  assert.deepEqual(drawnFrom(block, sections).parts.filter(([id]) => id === "w5"), [["w5", 11], ["w5", 14]]);
+});
+
+test("a boat stop, a pier and a hut without a height stay low between palaces, as estimates", () => {
+  const palaces = Array.from({ length: 30 }, (_, i) => way(100 + i, square((i % 6) * 14, Math.floor(i / 6) * 14, 12), { building: "yes", height: "20" }));
+  const low = [way(1, square(-14, 0, 12), { building: "transportation", public_transport: "platform" }), way(2, square(-14, 14, 12), { building: "yes", man_made: "pier" }), way(3, square(-14, 28, 8), { building: "hut" })], list = [...palaces, ...low];
+  placeRoofs(list, [], { center: CENTER });
+  const { scene, counts } = buildScene({ center: CENTER, reach: 1000, kind: "city", map: { buildings: list, parts: [], ground: [] } });
+  for (const id of ["w1", "w2", "w3"]) { const [, up] = scene.buildings.find((q) => q[0] === id); assert.ok(up / 2 >= 2.5 && up / 2 <= 4.5, `${id} is ${up / 2} m high`); }
+  assert.equal(counts.guessed, 3);
+});
+
+test("the survey corrects a section that the map draws too high, and adds a church's missing lantern", () => {
+  const church = way(1, square(0, 0, 30), { building: "church" }), list = [church], part = (id, x, y, w, tags) => ({ ...way(id, square(x, y, w)), tags: { "building:part": "yes", ...tags } });
+  const drawn = [part(11, 0, 0, 30, { height: "20" }), part(12, 2, 2, 6, { height: "71", min_height: "18", "roof:shape": "pyramidal", "roof:height": "14" })];
+  const { sections } = placeRoofs(list, [volume(square(0, 0, 30), 18, 20), volume(square(2, 2, 6), 57, 65.1), volume(square(20, 20, 4), 26, 29)], { center: CENTER, drawn, measured: { 12: [18, 65.1, 8.1] } });
+  assert.deepEqual(drawnFrom(list, [...drawn, ...sections]).parts, [["w1", 20], ["w1", 29], ["w1", 65]]);
 });
 
 test("sections that somebody drew on the map win over the survey's", () => {

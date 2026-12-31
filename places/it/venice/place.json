@@ -99,12 +99,12 @@
   ],
   "photos": null,
   "counts": {
-    "mapped": 8191,
-    "drawn": 8191,
-    "recorded": 7767,
+    "mapped": 8169,
+    "drawn": 8169,
+    "recorded": 7747,
     "floors": 48,
-    "guessed": 376,
-    "sections": 34866,
+    "guessed": 374,
+    "sections": 34709,
     "bridges": 824,
     "trees": 7635,
     "mappedTrees": 3371

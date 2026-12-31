@@ -32,6 +32,10 @@ const within = ([s, w, n, e]) => ([lon, lat]) => lat > s && lat < n && lon > w &
 export const touches = ([s, w, n, e]) => ([x0, y0], [x1, y1]) => y1 > s && y0 < n && x1 > w && x0 < e;
 const open = (r) => r.slice(0, -1).map(([x, y]) => [x, y]);
 
+/** What stands low or open on the map, and gets no roof from the survey. */
+const FLAT_ONES = /^(roof|ship|boat|houseboat|bridge|portal|column|carport|greenhouse)$/;
+/** The biggest lantern or spire that a church can miss, in square meters. */
+const SMALL = 60;
 /** Above this many meters the viewer gives some houses long bands of windows. */
 const TALL = 18;
 /** What a volume stands on. Anything else hangs over an alley, a portico or a loggia, so its foot is not the ground. */
@@ -52,7 +56,12 @@ export function volumesIn({ shapes, field }, box) {
     for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) for (const [u, v, foot] of feet.get(key([x, y], a, b)) ?? []) near.push([Math.hypot((u - x) * 0.7, v - y), foot]);
     return near.length ? near.sort((a, b) => a[0] - b[0])[0][1] : q.foot;
   };
+  const once = new Set();
   return all.flatMap((q) => {
+    // The survey has a few volumes twice.
+    const same = [q.gutter, q.top, ...q.ring.map(String).sort()].join();
+    if (once.has(same)) return [];
+    once.add(same);
     const ground = under(q), m = q.gutter - ground, top = q.top - ground;
     return top >= 2 && top <= 120 ? [{ m: tenth(Math.max(m, 0.5)), top: tenth(top), kind: q.kind, ring: q.ring, holes: q.holes }] : [];
   });
@@ -61,6 +70,9 @@ const tenth = (v) => Math.round(v * 10) / 10;
 
 /** Everything the region's map says about the volumes of buildings in a box of [south, west, north, east]. */
 export const venetoVolumes = async (lot, box, say = () => {}) => volumesIn(await layer(lot, "UN_VOL", say), box);
+
+/** What a boat stop, a pier or a hut usually measures here, for those that the survey doesn't have: the middle value of the 3 stops and the 299 huts that it does have. A big hall that the map calls a hut is none. */
+const usualFor = (t, size) => (t.man_made === "pier" || t.public_transport === "platform" || t.ferry === "yes" ? 3.5 : t.building === "hut" && size < 300 ? 3.3 : undefined);
 
 /** Below this rise, in meters, a roof counts as flat. A roof without a simple shape gets a low rim of tiles this high. */
 const FLAT = 0.7, LOW = 1.3;
@@ -115,38 +127,81 @@ const NEAR = 4;
  * Keeps the map's own bell towers. One without a height gets the survey's. One that stands outside every building becomes a building, because the builder draws a section only inside its house.
  * The builder also leaves out a section with too many corners outside its house, even by a few centimeters. Such corners move onto the wall.
  */
-function standing(buildings, drawn, under, center) {
+function standing(buildings, drawn, under, center, measured) {
   const { to, from } = project(center), houses = buildings.flatMap((b) => linesOf(b, "outer").map((r) => { const ring = r.map(([lon, lat]) => to({ lat, lon })); return { ring, box: boxOf(ring) }; }));
   for (const e of drawn) {
     const line = linesOf(e, "outer")[0], t = e.tags ?? {}, tower = t.man_made === "tower" || Boolean(t["tower:type"]);
     if (!line || e.type !== "way") continue;
     const ring = line.map(([lon, lat]) => to({ lat, lon })), [x, y] = middle(ring), home = houses.find(({ ring: r, box }) => x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3] && inside([x, y], r));
+    const levels = measured[e.id];
+    if (levels) { const [foot, top, roof] = levels; t.height = String(top); if (foot) t.min_height = String(foot); if (roof) t["roof:height"] = String(roof); }
     if (tower && !(parseFloat(t.height) > 0)) { const top = half(under(line, []).found, (q) => q.top); if (top) t.height = String(top); }
     if (home) { const moved = ring.map((q) => { const w = onto(home.ring, q); return Math.hypot(w[0] - q[0], w[1] - q[1]) <= NEAR ? w : q; }); if (moved.some((q, i) => q !== ring[i])) e.geometry = [...moved, moved[0]].map(from); }
     else if (tower && parseFloat(t.height) > 0) buildings.push({ ...e, tags: { ...t, building: "tower" } });
   }
 }
+/** A building with a name, a Wikidata entry or a tower of its own. */
+const known = (t) => Boolean(t.name || t.wikidata || t.man_made === "tower" || t["tower:type"]);
+/**
+ * Takes out buildings that the map draws twice, once as a line and once as a group, or that others fill completely. Otherwise the same roofs would stand in each other.
+ * Of two copies, the known one stays. A known house inside a bigger one stays too, and is returned with that one, so each gets its own roofs.
+ */
+export function dropTwins(buildings) {
+  const N = 16, all = buildings.flatMap((b) => {
+    const t = b.tags ?? {}, ring = linesOf(b, "outer").sort((p, q) => formOf(q).size - formOf(p).size)[0];
+    if (!ring || isUndrawn(t) || FLAT_ONES.test(t.building)) return [];
+    const holes = linesOf(b, "inner"), box = boxOf(ring), spots = [];
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const q = [box[0] + ((i + 0.5) / N) * (box[2] - box[0]), box[1] + ((j + 0.5) / N) * (box[3] - box[1])]; if (inside(q, ring) && !holes.some((h) => inside(q, h))) spots.push(q); }
+    return [{ b, t, ring, holes, box, spots, size: formOf(ring).size, holds: (q) => q[0] >= box[0] && q[0] <= box[2] && q[1] >= box[1] && q[1] <= box[3] && inside(q, ring) && !holes.some((h) => inside(q, h)) }];
+  }).sort((p, q) => q.size - p.size), gone = new Set(), within = new Map();
+  const share = (spots, others) => (spots.length ? spots.filter((q) => others.some((o) => o.holds(q))).length / spots.length : 0);
+  all.forEach((big, n) => {
+    if (gone.has(big.b)) return;
+    const small = all.slice(n + 1).filter((q) => !gone.has(q.b) && q.box[0] < big.box[2] && q.box[2] > big.box[0] && q.box[1] < big.box[3] && q.box[3] > big.box[1] && share(q.spots, [big]) > 0.85);
+    if (!small.length) return;
+    // Its own parts or a known copy say more than one plain outline around them all.
+    if (!known(big.t) && share(big.spots, small) > 0.8 && (small.length > 1 || known(small[0].t))) { gone.add(big.b); return; }
+    for (const q of small) if (!known(q.t)) gone.add(q.b);
+    const kept = small.filter((q) => known(q.t));
+    if (kept.length) within.set(big.b, kept);
+  });
+  // The builder gives a section to the first building around it, so the inner ones come first.
+  const inner = new Set([...within.values()].flat().map((q) => q.b).filter((b) => !gone.has(b))), rest = buildings.filter((b) => !gone.has(b) && !inner.has(b));
+  buildings.splice(0, buildings.length, ...inner, ...rest);
+  return within;
+}
 const roll = (n) => { const x = Math.sin((n % 100003) * 12.9898) * 43758.5453; return x - Math.floor(x); };
 
 /**
  * Gives every building its measured roof, for `roofs` in a city's file. The map often draws a row of houses as one building, and the survey cuts it into volumes, so a building whose volumes differ in height is drawn as those, each with its own roof.
+ * `measured` corrects the map's own sections by id, each as [foot, top, height of the roof], where the survey says otherwise.
  * `walls` are typical colors for the houses in such a row, and `tiles` those of old roofs, which the map gives no colors for.
  */
-export function placeRoofs(buildings, volumes, { center, drawn = [], walls = [], tiles = [] } = {}) {
-  const under = volumesUnder(volumes), { to, from } = project(center), sections = [], differ = [];
-  standing(buildings, drawn, under, center);
+export function placeRoofs(buildings, volumes, { center, drawn = [], walls = [], tiles = [], measured = {} } = {}) {
+  const under = volumesUnder(volumes), { to, from } = project(center), sections = [], differ = [], lanterns = [];
+  const nested = dropTwins(buildings), inmost = new Set([...nested.values()].flat().map((q) => q.b));
+  standing(buildings, drawn, under, center, measured);
   const shown = drawn.filter((e) => parseFloat(e.tags?.height) > 0 || parseFloat(e.tags?.["building:levels"]) > 0).flatMap((e) => linesOf(e, "outer").slice(0, 1).map((r) => ({ e, at: middle(r) })));
   let added = 0;
   for (const b of buildings) {
     const t = (b.tags ??= {}), ring = linesOf(b, "outer").sort((p, q) => formOf(q).size - formOf(p).size)[0];
-    if (!ring || isUndrawn(t) || /^(roof|ship|boat|houseboat|bridge|portal|column|carport|greenhouse)$/.test(t.building)) continue;
+    if (!ring || isUndrawn(t) || FLAT_ONES.test(t.building)) continue;
     const holes = linesOf(b, "inner"), { share, found, within } = under(ring, holes);
-    if (share < 0.5) continue;
+    // Without a height, the builder would guess from the palaces beside it.
+    if (share < 0.5) { b.usual = usualFor(t, formOf(ring).size); continue; }
     const m = half(found, (q) => q.m), top = half(found, (q) => q.top), said = parseFloat(t.height), church = solemn(t), own = shown.filter(({ at }) => inside(at, ring)), old = !church && !/^(industrial|parking|garages?|office|tower)$/.test(t.building);
     // Sections from the map get the windows of an old house too.
     if (old) for (const { e } of own) if (e.tags.man_made !== "tower") e.separate = true;
     if (said > 0) { if (Math.abs(said - top) > Math.max(6, top * 0.35)) differ.push([Math.abs(said - top), `${b.type[0]}${b.id} ${t.name ?? ""} (map ${said} m, survey ${top} m)`]); }
-    const pieces = within.filter((q) => formOf(q.ring).size >= 4), tops = pieces.map((q) => q.m), covers = pieces.reduce((s, q) => s + formOf(q.ring).size - q.holes.reduce((n, h) => n + formOf(h).size, 0), 0) / (formOf(ring).size - holes.reduce((n, h) => n + formOf(h).size, 0));
+    const inner = nested.get(b) ?? [], pieces = within.filter((q) => formOf(q.ring).size >= 4 && !inner.some((o) => o.holds(q.at))), tops = pieces.map((q) => q.m), covers = pieces.reduce((s, q) => s + formOf(q.ring).size - q.holes.reduce((n, h) => n + formOf(h).size, 0), 0) / (formOf(ring).size - inner.reduce((n, o) => n + o.size, 0) - holes.reduce((n, h) => n + formOf(h).size, 0));
+    // Somebody drew this church in sections, but left out its lantern or spire.
+    if (church) for (const q of own.length ? pieces : []) {
+      const size = formOf(q.ring).size, below = Math.max(0, ...own.filter(({ e }) => inside(q.at, linesOf(e, "outer")[0])).map(({ e }) => parseFloat(e.tags.height)));
+      if (size > SMALL || !below || q.top < below + 4) continue;
+      const roof = roofOf(q);
+      sections.push({ type: "relation", id: 9e14 + sections.length, tags: { "building:part": "yes", min_height: String(tenth(Math.min(below, q.m) - 1)), height: String(q.top), ...(roof.rise && { "roof:shape": roof.shape, "roof:height": String(roof.rise), "roof:material": below > 15 || roof.shape === "dome" ? "metal" : "roof_tiles" }) }, members: [{ type: "way", role: "outer", geometry: [...q.ring, q.ring[0]].map(([lon, lat]) => ({ lat, lon })) }] });
+      lanterns.push(`${b.type[0]}${b.id} ${t.name ?? ""} ${below} to ${q.top} m, ${Math.round(size)} m²`);
+    }
     if (!own.length && pieces.length > 1 && share > 0.85 && covers > 0.8 && (church || pieces.length > 2 || Math.max(...tops) - Math.min(...tops) > 1)) {
       let k = 0;
       const outline = ring.map(([lon, lat]) => to({ lat, lon }));
@@ -159,13 +214,14 @@ export function placeRoofs(buildings, volumes, { center, drawn = [], walls = [],
       }
       if (k > 1) { if (!(said > 0)) { t.height = String(Math.max(...pieces.map((q) => q.top))); added++; } continue; }
     }
-    const roof = roofOf({ m, top: Math.max(m, top), ring, holes });
+    // A known house that the survey doesn't tell from the bigger one around it is drawn a little higher, so the two roofs don't flicker.
+    const lift = inmost.has(b) && !pieces.length ? 0.5 : 0, roof = roofOf({ m: m + lift, top: Math.max(m, top) + lift, ring, holes });
     if (!(said > 0)) { t.height = String(roof.top); added++; }
     if (roof.rise && !own.length) b.official = { eaves: tenth(roof.top - roof.rise), rise: roof.rise, shape: SHAPES[roof.shape], across: 0, color: roof.shape !== "dome" && tiles.length ? tiles[Math.floor(roll(b.id) * tiles.length)] : "", church, lowered: true };
     // Left to the viewer, a tall house with a flat roof may look like an office, so it becomes a section too.
     else if (old && !own.length && roof.top > TALL && !(said > 0)) sections.push({ type: "relation", id: 9e14 + sections.length, tags: { "building:part": "yes", height: String(roof.top), ...(t["building:colour"] && { "building:colour": t["building:colour"] }) }, separate: true, members: [...linesOf(b, "outer").map((r) => ["outer", r]), ...holes.map((r) => ["inner", r])].map(([role, r]) => ({ type: "way", role, geometry: [...r, r[0]].map(([lon, lat]) => ({ lat, lon })) })) });
   }
-  return { added, sections, differ: differ.sort((a, b) => b[0] - a[0]).map(([, d]) => d) };
+  return { added, sections, lanterns, differ: differ.sort((a, b) => b[0] - a[0]).map(([, d]) => d) };
 }
 /** The same, with the region's volumes for the box of a city. */
 export const venetoRoofs = (lot, options = {}) => async (buildings, box, { center, drawn, say } = {}) => placeRoofs(buildings, await venetoVolumes(lot, box, say), { center, drawn, ...options });
