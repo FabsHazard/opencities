@@ -3,10 +3,10 @@ import { batchOf, submit, undo, undoOf, type Answer, type Tools } from "@/lib/de
 import { github, graph } from "@/lib/github";
 import { appOf, fresh, keep, ownPage, sessionOf } from "@/lib/sign-in";
 
-// Submit on /dev/queue: writes somebody's decisions on GitHub in their own name. See lib/decide.ts.
+// Submit on /dev/approvals-queue: writes somebody's decisions on GitHub in their own name. See lib/decide.ts.
 // Only our own pages may ask, and only for somebody who is signed in and in "Who can merge". Each answer is one line of JSON, sent as soon as it is known.
 export const dynamic = "force-dynamic";
-export const maxDuration = 120;
+export const maxDuration = 300;
 const QUIET = { "Cache-Control": "no-store" }, no = (status: number) => new Response(null, { status, headers: QUIET });
 const REPO = "https://api.github.com/repos/william-wei-zhu/opencities";
 /** Ten decisions with the longest notes stay far under this. */
