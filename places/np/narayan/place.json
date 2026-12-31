@@ -4,16 +4,8 @@
   "region": "Karnali Province",
   "country": "Nepal",
   "names": {
-    "ja": {
-      "name": "ダイレク",
-      "region": "カルナリ州"
-    },
-    "hi": {
-      "name": "दैलेख",
-      "region": "कर्णाली प्रदेश"
-    },
     "ne": {
-      "name": "दैलेख",
+      "name": "नारायण",
       "region": "कर्णाली प्रदेश"
     }
   },
@@ -23,11 +15,10 @@
     81.7162
   ],
   "reach": 6000,
-  "population": 252313,
-  "populationSource": "https://www.wikidata.org/wiki/Q28443",
-  "qualifies": "Narayan has about 252,313 people.",
-  "osm": "relation/12228031",
-  "wikidata": "Q28443",
+  "population": 26111,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/dailekh/6009__narayan/",
+  "qualifies": "Narayan has about 26,111 people.",
+  "osm": "relation/5884302",
   "style": "city",
   "maintainers": [
     "meravi"
@@ -92,8 +83,8 @@
       "name": "district post office"
     },
     {
-      "id": "w1059347636",
-      "name": "School office room"
+      "id": "w766015366",
+      "name": "Distric Court, Office Dailekh"
     }
   ]
 }
