@@ -1,4 +1,4 @@
-import Rules from "../../../../dev/queue/rules/page";
+import Rules from "../../../../dev/approvals-queue/rules/page";
 import { type InLanguage, languageOf, languages, metaIn } from "@/lib/dev-page";
 
 export const dynamic = "force-dynamic";
