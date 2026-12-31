@@ -4,7 +4,7 @@ Checked on December 31, 2026.
 
 - **Ground, roofs and shapes:** IGN, LiDAR HD, bare ground ([MNT](https://www.data.gouv.fr/datasets/mnt-lidar-hd)) and surface ([MNS](https://www.data.gouv.fr/datasets/mns-lidar-hd)), Licence Ouverte 2.0.
 - **Heights of ordinary buildings:** [IGN, BD TOPO](https://geoservices.ign.fr/bdtopo), Licence Ouverte 2.0.
-- **Lines of the ramparts of Charlemont and Fort Condé:** [IGN, BD TOPO](https://geoservices.ign.fr/bdtopo), "Mur de soutènement", Licence Ouverte 2.0. We moved them onto the steepest spot of the laser scan. The heights on both sides are from the scan. The parapet and the colors are estimated.
+- **Lines of the ramparts of Charlemont and Fort Condé:** [IGN, BD TOPO](https://geoservices.ign.fr/bdtopo), "Mur de soutènement", Licence Ouverte 2.0. We moved them onto the steepest spot of the laser scan. The heights on both sides are from the scan. The parapet and the colors are estimated. The 3D models are shared under CC BY 4.0, with credit to IGN.
 - **Aerial photos:** [IGN, BD ORTHO](https://geoservices.ign.fr/bdortho), Licence Ouverte 2.0.
 - **Outlines and names:** [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
 

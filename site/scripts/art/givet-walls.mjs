@@ -56,7 +56,7 @@ function local([lat, lon]) {
 
 const earth = ([lat, lon], [e, n]) => [lat + n / METERS, lon + e / (METERS * Math.cos((lat * Math.PI) / 180))], walls = lines.map(wall);
 
-const scene = json(join(PLACE, "scene.json")), ground = groundFrom(scene.hills), NOTE = "The lines are IGN's own, and the heights of both sides were measured in its laser scan. The parapet and the colors are estimated from photos. Where the ground hardly drops, a wall is left out.";
+const scene = json(join(PLACE, "scene.json")), ground = groundFrom(scene.hills), NOTE = "The lines are from IGN's BD TOPO, moved onto the steepest spot of its laser scan, LiDAR HD, which also gives the heights of both sides. Both are under Licence Ouverte 2.0, which allows sharing this model under CC BY 4.0 with credit to IGN. Nothing is from OpenStreetMap. The parapet and the colors are estimated from photos. Where the ground hardly drops, a wall is left out.";
 /** A spot in the scene's half meters. */
 const spotOf = ([lat, lon]) => map.exact({ lat, lon });
 const WEST = 4.8066, EAST = 4.8135, CONDE = 50.1378;
@@ -89,6 +89,6 @@ for (const part of [
   drops.sort((a, b) => a - b); console.log(`${part.id}: ${round(long)} m of walls, usually ${drops[drops.length >> 1].toFixed(1)} m high, at most ${min(MOST, drops.at(-1)).toFixed(1)} m.`);
   const file = join(tmpdir(), `givet-${part.id}.glb`); writeFileSync(file, glb(s));
   if (process.argv.includes("--draft")) continue;
-  const m = await addLandmark(PLACE, file, { id: part.id, name: part.name ?? "Fort de Charlemont", building: part.building ?? "r11502184", by: "HackTechDev", at: part.at, source: "https://geoservices.ign.fr/bdtopo", license: "ODbL-1.0", credit: "IGN, BD TOPO", partly: true, hollow: true, land: true, terrainFit: true, notes: NOTE }, console.log);
+  const m = await addLandmark(PLACE, file, { id: part.id, name: part.name ?? "Fort de Charlemont", building: part.building ?? "r11502184", by: "HackTechDev", at: part.at, source: "https://geoservices.ign.fr/bdtopo", license: "CC-BY-4.0", credit: "IGN, BD TOPO", partly: true, hollow: true, land: true, terrainFit: true, notes: NOTE }, console.log);
   if (part.id === "charlemont-west") { const f = join(PLACE, "models", `${m.id}.json`); writeFileSync(f, readFileSync(f, "utf8").replace('  "corners"', `  "fences": ${JSON.stringify(fences)},\n  "corners"`)); }
 }
