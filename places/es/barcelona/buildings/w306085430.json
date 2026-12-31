@@ -25,7 +25,7 @@
   "https://commons.wikimedia.org/wiki/File:GareBarceloneFranca2016_04.jpg",
   "https://commons.wikimedia.org/wiki/File:04_Estaci%C3%B3_de_Fran%C3%A7a,_fa%C3%A7ana_sud.JPG"
  ],
- "notes": "The 36.27 m overall height (32.27 m above the platforms) is from the Vía Libre account. Mapped parts give the wings, the head hall and four roof sections of the iron-and-glass shed; their heights are 15–18 m, the shed 36.27 m. The west façade with its raised pavilion and three arched windows is reconstructed from open photos. Colours, arch glazing and roof pitch are estimated. Checked 2026-12-30.",
+ "notes": "The 36.27 m overall height (32.27 m above the platforms) is from the Vía Libre account. Mapped parts give the wings, the head hall and four roof sections of the iron-and-glass shed; their heights are 15–18 m, the shed 36.27 m. The west façade with its raised pavilion and three arched windows is reconstructed from open photos. The shed roof rises from 15 m, on the side wings and on slim columns between the tracks; that height and the columns are estimated. Colours, arch glazing and roof pitch are estimated. Checked 2026-12-30.",
  "sections": [
   {
    "outline": [
@@ -203,10 +203,10 @@
     [41.3839644, 2.1866248],
     [41.3843179, 2.1855414]
    ],
-   "base": 27.0,
+   "base": 15.0,
    "top": 36.27,
    "roof": "dome",
-   "roofHeight": 9.26,
+   "roofHeight": 21.27,
    "wall": "#6d6f69",
    "roofColor": "#76766f",
    "windows": "glass"
@@ -225,10 +225,10 @@
     [41.3839644, 2.1866248],
     [41.3843179, 2.1855414]
    ],
-   "base": 27.0,
+   "base": 15.0,
    "top": 36.24,
    "roof": "dome",
-   "roofHeight": 9.23,
+   "roofHeight": 21.24,
    "wall": "#6d6f69",
    "roofColor": "#76766f",
    "windows": "glass"
@@ -258,10 +258,10 @@
     [41.3839068, 2.1877219],
     [41.3838699, 2.1877059]
    ],
-   "base": 27.0,
+   "base": 15.0,
    "top": 36.21,
    "roof": "dome",
-   "roofHeight": 9.2,
+   "roofHeight": 21.21,
    "wall": "#6d6f69",
    "roofColor": "#76766f",
    "windows": "glass"
@@ -290,10 +290,10 @@
     [41.3839448, 2.1866999],
     [41.3839644, 2.1866248]
    ],
-   "base": 27.0,
+   "base": 15.0,
    "top": 36.18,
    "roof": "dome",
-   "roofHeight": 9.17,
+   "roofHeight": 21.18,
    "wall": "#6d6f69",
    "roofColor": "#76766f",
    "windows": "glass"
@@ -862,6 +862,282 @@
    "base": 14.87,
    "top": 15.2,
    "wall": "#3d484e",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3839907, 2.1865291],
+    [41.3839871, 2.1865401],
+    [41.3839954, 2.1865449],
+    [41.383999, 2.1865338]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.384048, 2.1863534],
+    [41.3840444, 2.1863644],
+    [41.3840527, 2.1863692],
+    [41.3840563, 2.1863582]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3841054, 2.1861777],
+    [41.3841018, 2.1861887],
+    [41.38411, 2.1861935],
+    [41.3841136, 2.1861825]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3841627, 2.186002],
+    [41.3841591, 2.186013],
+    [41.3841674, 2.1860178],
+    [41.384171, 2.1860068]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.38422, 2.1858263],
+    [41.3842164, 2.1858374],
+    [41.3842247, 2.1858422],
+    [41.3842283, 2.1858311]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3842773, 2.1856507],
+    [41.3842737, 2.1856617],
+    [41.384282, 2.1856665],
+    [41.3842856, 2.1856555]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3839441, 2.186723],
+    [41.3839468, 2.1867115],
+    [41.3839382, 2.1867079],
+    [41.3839355, 2.1867194]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3839045, 2.1869066],
+    [41.3839066, 2.1868949],
+    [41.3838978, 2.1868921],
+    [41.3838957, 2.1869037]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3838742, 2.1870936],
+    [41.3838759, 2.1870818],
+    [41.3838671, 2.1870794],
+    [41.3838653, 2.1870912]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3838526, 2.1872824],
+    [41.3838537, 2.1872705],
+    [41.3838448, 2.187269],
+    [41.3838436, 2.1872809]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3838419, 2.1874729],
+    [41.3838424, 2.1874609],
+    [41.3838334, 2.1874603],
+    [41.3838329, 2.1874723]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3838399, 2.1876641],
+    [41.3838398, 2.1876521],
+    [41.3838308, 2.1876521],
+    [41.3838308, 2.1876641]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3843171, 2.186952],
+    [41.3843206, 2.1869409],
+    [41.3843122, 2.1869364],
+    [41.3843088, 2.1869475]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3842656, 2.1871292],
+    [41.3842685, 2.1871178],
+    [41.3842599, 2.1871139],
+    [41.384257, 2.1871253]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3842242, 2.1873068],
+    [41.3842263, 2.1872951],
+    [41.3842175, 2.1872923],
+    [41.3842154, 2.187304]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3841947, 2.1874826],
+    [41.3841963, 2.1874707],
+    [41.3841874, 2.1874687],
+    [41.3841859, 2.1874805]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3841759, 2.1876666],
+    [41.3841768, 2.1876546],
+    [41.3841678, 2.1876534],
+    [41.3841669, 2.1876653]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3835619, 2.1865105],
+    [41.3835638, 2.1864987],
+    [41.383555, 2.1864962],
+    [41.383553, 2.1865079]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.383533, 2.1866969],
+    [41.3835349, 2.1866852],
+    [41.3835261, 2.1866827],
+    [41.3835242, 2.1866944]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3835129, 2.1868836],
+    [41.3835141, 2.1868717],
+    [41.3835052, 2.1868701],
+    [41.383504, 2.1868821]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3835049, 2.1870692],
+    [41.3835053, 2.1870571],
+    [41.3834963, 2.1870566],
+    [41.3834959, 2.1870686]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3835053, 2.1872513],
+    [41.3835052, 2.1872393],
+    [41.3834962, 2.1872394],
+    [41.3834963, 2.1872515]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [41.3835114, 2.1874351],
+    [41.3835107, 2.1874231],
+    [41.3835017, 2.1874241],
+    [41.3835024, 2.187436]
+   ],
+   "top": 16.0,
+   "wall": "#6d6f69",
+   "roofColor": "#76766f",
    "windows": "none"
   }
  ]
