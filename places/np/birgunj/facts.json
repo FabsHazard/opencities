@@ -20,10 +20,6 @@
     "name": "Hotel Makalu",
     "use": "hotel"
   },
-  "w358317424": {
-    "name": "Dipu Gupta(GD Gupta) Resident",
-    "height": 4
-  },
   "w358318252": {
     "name": "Shiv Parbati Mandir, Nautan",
     "use": "place_of_worship"
@@ -85,10 +81,6 @@
   "w846001520": {
     "name": "Graphity Digital Media Pvt. Ltd.",
     "use": "commercial"
-  },
-  "w847911906": {
-    "name": "Sarwadev Pandit",
-    "height": 9
   },
   "w848260345": {
     "name": "punam auto parts and reparing center"
