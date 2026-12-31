@@ -75,7 +75,7 @@ export function Scene({ place, live, falls, clouds, hour, day, special, life, to
         {special && <Badge key={special.kind} {...special} />}
       </button>
       {open && (
-        <div role="group" aria-label={t("scene")} className="glass grid content-start gap-4 overflow-y-auto overscroll-contain p-4 text-[15px] [scrollbar-width:thin] max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-50 max-lg:max-h-[72dvh] max-lg:gap-3.5 max-lg:rounded-t-2xl max-lg:pt-2 max-lg:pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-lg:mx-auto sm:max-lg:max-w-lg landscape:short:max-h-[calc(100dvh-4.5rem)] lg:absolute lg:top-[calc(100%+.5rem)] lg:right-0 lg:max-h-[calc(100dvh-9.5rem)] lg:w-108 lg:rounded-xl">
+        <div role="group" aria-label={t("scene")} className="glass grid content-start gap-4 overflow-y-auto overscroll-contain p-4 text-[15px] [scrollbar-width:thin] max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-50 max-lg:max-h-[78dvh] max-lg:gap-3.5 max-lg:rounded-t-2xl max-lg:pt-2 max-lg:pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-lg:mx-auto sm:max-lg:max-w-lg landscape:short:max-h-[calc(100dvh-4.5rem)] lg:absolute lg:top-[calc(100%+.5rem)] lg:right-0 lg:max-h-[calc(100dvh-9.5rem)] lg:w-108 lg:rounded-xl">
           <button onClick={close} aria-label={t("walk.close")} className="-mb-2 grid h-5 place-items-center lg:hidden"><span className="h-1 w-11 rounded-full bg-black/40" /></button>
           <Switch on={live} onChange={onLive} name={t("sky.live")} note={t("scene.live.note")} icon={<Icon d={LIVE} />} />
           <section className="border-t border-line pt-4 max-lg:pt-3.5"><Title>{t("time")}</Title>
