@@ -1,0 +1,93 @@
+{
+  "id": "w369928515",
+  "name": "Palacio de Gobierno de Magallanes",
+  "by": "FabsHazard",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/369928515",
+    "https://commons.wikimedia.org/wiki/File:Edificio_de_la_Gobernacion_Regional_de_Magallanes.JPG"
+  ],
+  "notes": "The long east facade faces the plaza. Rear wings are simplified around the courtyard. Simple volumes based on the mapped outline. Heights, colors and roof profiles are estimates. Visual reference by Chilewin (CC BY-SA 3.0). No image textures. Checked 2026-12-31.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -53.1622369,
+          -70.9091448
+        ],
+        [
+          -53.1623187,
+          -70.9089299
+        ],
+        [
+          -53.1619396,
+          -70.9085284
+        ],
+        [
+          -53.1618578,
+          -70.9087433
+        ]
+      ],
+      "base": 0,
+      "top": 10.8,
+      "wall": "#8c7460",
+      "windows": "separate",
+      "roof": "gable",
+      "roofHeight": 2.2,
+      "roofColor": "#97493f"
+    },
+    {
+      "outline": [
+        [
+          -53.1618586,
+          -70.9089926
+        ],
+        [
+          -53.161926,
+          -70.9088156
+        ],
+        [
+          -53.1618578,
+          -70.9087433
+        ],
+        [
+          -53.1617904,
+          -70.9089203
+        ]
+      ],
+      "base": 0,
+      "top": 9.2,
+      "wall": "#8c7460",
+      "windows": "separate",
+      "roof": "gable",
+      "roofHeight": 1.8,
+      "roofColor": "#97493f"
+    },
+    {
+      "outline": [
+        [
+          -53.1620406,
+          -70.9091853
+        ],
+        [
+          -53.162108,
+          -70.9090083
+        ],
+        [
+          -53.1620094,
+          -70.9089039
+        ],
+        [
+          -53.161942,
+          -70.9090809
+        ]
+      ],
+      "base": 0,
+      "top": 9.2,
+      "wall": "#8c7460",
+      "windows": "separate",
+      "roof": "gable",
+      "roofHeight": 1.8,
+      "roofColor": "#97493f"
+    }
+  ]
+}
