@@ -12,7 +12,7 @@ import { PHOTO_BANDS } from "../../packages/opencities/src/engine/scenery-format
 import { prepareScenery } from "./scenery.mjs";
 import { bring, slimOf } from "./bring.mjs";
 import { isLarge, sendMaps } from "./maps.mjs";
-import { fingerprintOf, keeperOf, keptOrMade } from "./kept.mjs";
+import { codeOf, fingerprintOf, keeperOf, keptOrMade } from "./kept.mjs";
 import { joined } from "./joined.mjs";
 import { factsText, wholeSquare, withOther } from "./parts.mjs";
 import { sendCities } from "./cities.mjs";
@@ -79,21 +79,32 @@ for (const [id, folder] of source) {
   // A place that is still being built has no place.json yet.
   if (existsSync(join(folder, "place.json"))) here.push([id, folder]);
 }
+const folderOf = new Map(source), sceneFile = (id) => join(folderOf.get(id), "scene.json");
+/** Where a map is and which part of it is drawn, as the viewer hears it. */
+const areaOf = (id, place) => ({ id, center: place.center, reach: place.reach, ...(isLink(id) ? { link: true, preferred: place.preferred ?? (place.part && wholeSquare(place)) } : existsSync(join(folderOf.get(id), "border.json")) && { border: json(join(folderOf.get(id), "border.json")).rings }) });
+/** What the ground of a map beside another is made from: git's code for its `scene.json`, so a place is made again when the one beside it gets other ground, and what its own files say about its water. */
+const besideOf = ({ id }) => {
+  const folder = folderOf.get(id), place = json(join(folder, "place.json")), models = join(folder, "models"), file = sceneFile(id);
+  const scene = slim?.files[relative(root, file).replaceAll("\\", "/")] ?? (existsSync(file) ? codeOf(readFileSync(file)) : undefined);
+  return { area: areaOf(id, place), scene, center: place.center, hillsInWater: place.hillsInWater, elevation: place.elevation, ships: existsSync(models) ? readdirSync(models).filter((f) => f.endsWith(".json")).map((f) => json(join(models, f))).filter((m) => m.afloat).map((m) => m.id) : [] };
+};
+const besides = new Map(), besideFor = (s) => { if (!besides.has(s.id)) besides.set(s.id, besideOf(s)); return besides.get(s.id); };
 /** Everything that a place is made from besides its own folder. */
 const given = (id) => {
   const own = shaped.find((s) => s.id === id), beside = shaped.filter((s) => s.id !== id && touch(s, own));
-  return { id, preview, ...(shaped.some((s) => s.part && [s.id, s.part].includes(id)) && { shared: true }), touches: beside.length > 0, near: beside.flatMap((s) => s.buildings), spans: spans.filter((s) => s.places.includes(id)) };
+  return { id, preview, ...(shaped.some((s) => s.part && [s.id, s.part].includes(id)) && { shared: true }), touches: beside.length > 0, ...(beside.length && !preview && { area: besideFor(own).area, beside: beside.map(besideFor) }), near: beside.flatMap((s) => s.buildings), spans: spans.filter((s) => s.places.includes(id)) };
 };
 const folders = new Map(here), facts = {};
 const make = (id) => {
   const folder = folders.get(id), forest = join(folder, "trees.bin");
-  return makePlace({ ...given(id), folder, sharp, ...(preview && { makeScenery: () => prepareScenery(join(to, id), existsSync(forest) ? readFileSync(forest) : null, json(join(folder, "place.json")).photos ? PHOTO_BANDS.map((n) => join(folder, `${n}.webp`)) : null) }) });
+  return makePlace({ ...given(id), folder, sharp, sceneOf: (other) => json(sceneFile(other)), ...(preview && { makeScenery: () => prepareScenery(join(to, id), existsSync(forest) ? readFileSync(forest) : null, json(join(folder, "place.json")).photos ? PHOTO_BANDS.map((n) => join(folder, `${n}.webp`)) : null) }) });
 };
 // Small releases of Node keep the same engine, so GitHub's checks can use what Vercel made.
 const machine = [createHash("sha256").update(maker.contents).digest("hex"), process.versions.v8.split(".").slice(0, 2).join("."), process.platform, process.arch, sharp.versions], keeper = preview ? null : keeperOf();
 /** A place's large files that the slim copy of the project leaves out, as { path: code }. */
 const left = (id) => { const at = `${relative(root, folders.get(id)).replaceAll("\\", "/")}/`; return Object.entries(slim?.files ?? {}).filter(([path]) => path.startsWith(at)).map(([path, code]) => [path.slice(at.length), code, path]); };
-const fetchFor = async (ids) => { if (slim) await bring(root, slim.commit, ids.flatMap((id) => left(id).map(([, , path]) => path))); };
+/** Gets the large files of these places, and the ground of the maps beside them. */
+const fetchFor = async (ids) => { if (slim) await bring(root, slim.commit, [...new Set(ids.flatMap((id) => [...left(id).map(([, , path]) => path), ...(given(id).beside ?? []).filter((o) => o.scene).map((o) => relative(root, sceneFile(o.area.id)).replaceAll("\\", "/"))]))]); };
 const places = here.map(([id, folder]) => ({ id, fingerprint: keeper && fingerprintOf(folder, Object.fromEntries(left(id)), machine, given(id)) }));
 // In the slim copy, a place that didn't change needs only the address of its large files on R2. The others get their files from GitHub first, all at once.
 const sent = new Map();
