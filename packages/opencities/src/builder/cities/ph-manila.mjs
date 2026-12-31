@@ -123,7 +123,7 @@ export function joined(homes, over) {
 
 // Manila, on the flat shore of its bay, a few meters above the sea. The world's ground heights hold the tops of its towers, which look like hills.
 export default {
-  box: [14.53, 120.92, 14.64, 121.045], bare: true, flat: true, roofs, towers: true, square: true,
+  box: [14.53, 120.92, 14.64, 121.003], bare: true, flat: true, roofs, towers: true, square: true,
   // Both have a roof, although the map calls them stadiums.
   roofed: ["w22480442", "w22480443"],
   // November 17, 2026, without a cloud over the city.
