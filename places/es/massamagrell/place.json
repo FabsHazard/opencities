@@ -23,9 +23,9 @@
   "counts": {
     "mapped": 8622,
     "drawn": 15973,
-    "recorded": 2275,
-    "floors": 10694,
-    "guessed": 3004,
+    "recorded": 2279,
+    "floors": 10693,
+    "guessed": 3001,
     "sections": 8473,
     "bridges": 86,
     "trees": 60607,
@@ -88,7 +88,7 @@
       "name": "Obra derivada de LiDAR-PNOA-cob3 2022-2025 CC BY 4.0 scne.es",
       "license": "CC BY 4.0",
       "url": "https://centrodedescargas.cnig.es/CentroDescargas/catalogo.do?Serie=LIDA3",
-      "used": "2023 roof heights above local ground and checks of earlier measurements. Local canopy height estimates from 2023 vegetation and ground returns. 2023 vegetation, ground and building checks on mapped fields and orchards"
+      "used": "2023 roof heights above local ground and checks of earlier measurements. Local canopy height estimates from 2023 vegetation and ground returns. 2023 vegetation, ground and building checks on mapped fields and orchards. Local ground corrections beneath industrial roofs"
     },
     {
       "name": "Obra derivada de LiDAR-PNOA-cob2 2015-2021, CC BY 4.0 scne.es",
@@ -100,19 +100,19 @@
       "name": "Obra derivada de PNOA 2015, CC BY 4.0 scne.es",
       "license": "CC BY 4.0",
       "url": "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&REQUEST=GetCapabilities",
-      "used": "Check of a rebuilt industrial hall against the earlier outline. Check of the intermittent bed of the Barranc del Carraixet"
+      "used": "Check of a rebuilt industrial hall against the earlier outline. Check of the intermittent bed of the Barranc del Carraixet Check of pool outlines and a small agricultural roof."
     },
     {
       "name": "Obra derivada de PNOA Máxima Actualidad, CC BY 4.0 scne.es",
       "license": "CC BY 4.0",
       "url": "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetCapabilities",
-      "used": "Check of a rebuilt industrial hall against the earlier outline. Check of vegetation in the Barranc del Carraixet"
+      "used": "Check of a rebuilt industrial hall against the earlier outline. Check of vegetation in the Barranc del Carraixet Outdoor pool rims and check for exposed water."
     },
     {
       "name": "Generalitat Valenciana, Institut Cartogràfic Valencià, Serie ODCV05, 2025",
       "license": "CC BY 4.0",
       "url": "https://terramapas.icv.gva.es/0202_2025PVAL0015?SERVICE=WMS&REQUEST=GetCapabilities",
-      "used": "Check of a rebuilt industrial hall against the earlier outline. Check of vegetation in the Barranc del Carraixet"
+      "used": "Check of a rebuilt industrial hall against the earlier outline. Check of vegetation in the Barranc del Carraixet Check of pool outlines and a small agricultural roof."
     },
     {
       "name": "Ajuntament de València, Arbratge",
@@ -234,6 +234,6 @@
     ],
     "facing": 71
   },
-  "heights": "PNOA laser surveys provide heights for 2270 buildings (2004 from 2023, 266 from 2009). Catastro supplies 27 additional floor counts. Other heights use mapped values, floors or estimates. Older surveys may predate construction.",
+  "heights": "PNOA laser surveys provide heights for 2274 buildings (2008 from 2023, 266 from 2009). Catastro supplies 27 additional floor counts. Other heights use mapped values, floors or estimates. Older surveys may predate construction.",
   "private": ["r10974154","r19870871","r9983193","w1017621931","w1017621938","w1018638998","w1036629435","w1039915114","w1071596432","w1120985502","w1171197254","w1172027684","w1173178723","w1177794099","w1181703060","w1283631324","w1452857552","w1528009887","w1528009889","w155242238","w1597527981","w1597527982","w163036535","w169310444","w169316523","w173019834","w173019836","w182237452","w314277350","w662616497","w662616498","w662616499","w662616500","w662616501","w662618416","w680745699","w699273014","w699273024","w699274889","w699278265","w699475968","w699475969","w699475970","w699475971","w699475972","w699482108","w699482114","w699482125","w699482131","w702230389","w702230394","w702260874","w702260875","w702536612","w702536613","w702536614","w702536615","w702536616","w702536617","w702536618","w702536619","w702536620","w702536621","w704182472","w709885448","w709885450","w709885452","w709885453","w720424465","w724803353","w724803354","w724803355","w724803552","w741106386","w741639715","w741642101","w741651525","w789274287","w789274293","w884907333","w884907336","w886525306","w886650242","w886994470","w886994471","w886994476","w886994480","w886994482","w886994483","w886994487","w886994490","w886994501","w886994502","w887011318","w887011330","w887011334","w887011365","w88760626","w88761586","w887924746","w887996414","w887996423","w887996425","w887996427","w887996428","w887996429","w887996431","w887996435","w887996436","w887996437","w887996439","w887996441","w887996442","w887996443","w887996444","w887996446","w887996451","w887996454","w887996459","w888001592","w888001610","w888001611","w888001619","w888001620","w888001622","w888001625","w888001628","w888004115","w888004127","w888004132","w888004133","w888004135","w888004137","w888004144","w888202819","w888202820","w888202821","w888202822","w888202824","w888202825","w888202836","w888202840","w888202844","w888202854","w888202857","w888202859","w888202867","w888202870","w888202880","w888291407","w888291408","w888291412","w888291416","w888291420","w888347805","w888347807","w888347809","w888347814","w890251833","w890487557","w890487561","w890487594","w890487599","w891040498","w891040499","w891050342","w891374556","w891482494","w891513786","w940481542","w972567827","w972567832","w972837441","w972842837","w972842838","w972842839","w973148794","w973249800","w973249801","w973777069","w983294487","w996455006"]
 }
