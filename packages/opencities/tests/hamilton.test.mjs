@@ -33,7 +33,7 @@ test("only Hamilton uses Hamilton's photos", async () => {
   assert.equal(photoKey("nz", [-37.807, 175.262]), "hamilton");
   assert.match(photosAt("nz", [-37.807, 175.262]).source.url, /hamilton_2025_0\.05m/);
   assert.equal(photoKey("nz", [-44.67, 167.92]), "nz", "Milford Sound");
-  assert.equal(photosAt("nz", [-36.85, 174.76]), null, "Auckland");
+  assert.equal(photoKey("nz", [-36.85, 174.76]), "auckland", "Auckland");
 });
 
 test("each survey has an address of its own, and roofs and trees share one credit", async () => {
