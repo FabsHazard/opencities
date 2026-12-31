@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { insideOf, type Junctions } from "./boxes.ts";
 import type { World } from "./collide.ts";
 import { GREEN, ROUND, YELLOW } from "../traffic.ts";
 import type { Piece, Roads } from "./roads.ts";
@@ -50,12 +51,14 @@ const fragment = /* glsl */ `
 export const paintOf = (uniforms: Record<string, THREE.IUniform>, round: THREE.IUniform<number> = { value: 0 }) => new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms: { ...uniforms, uRound: round } });
 
 /** Where traffic lights stand: before each crossing of two main streets, on the side people drive on. `turn` faces the drivers. */
-export function signalsNear(roads: Roads, x: number, z: number, far: number, left = false) {
+export function signalsNear(roads: Roads, x: number, z: number, far: number, left = false, inside: (x: number, z: number) => boolean = () => false) {
   const pieces = [...roads.near(x, z, far)], met = roads.crossings(pieces), out: { x: number; z: number; turn: number; first: boolean }[] = [];
   for (const p of pieces) for (const c of met.get(p.road) ?? []) for (const way of [-1, 1]) {
     const s = c.at - p.from + way * (c.half + 3);
     if (s < 0 || s > p.long) continue;
     const side = (left ? way : -way) * (p.width / 2 + 0.9), at = s - way * 0.6, px = p.ax + p.dx * at - p.dz * side, pz = p.az + p.dz * at + p.dx * side;
+    // Never in the middle of a junction with a divided road.
+    if (inside(p.ax + p.dx * s, p.az + p.dz * s)) continue;
     // Never in another street, and never two in one spot.
     if (Math.hypot(px - x, pz - z) > far || roads.edge(px, pz) < 0.4 || out.some((o) => Math.hypot(o.x - px, o.z - pz) < 2.5)) continue;
     out.push({ x: px, z: pz, turn: Math.atan2(p.dx * way, p.dz * way), first: c.first });
@@ -70,14 +73,16 @@ export function streetOf(roads: Roads, [x, , z, wide]: LampSpot) {
 }
 
 /** Street lamps with an arm over the road, and traffic lights that change. The shapes are by zhou-boxuan. Lights that would hang over a crossing go out through `dim`. */
-export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms: Record<string, THREE.IUniform>, spots: LampSpot[], dim: (which: Set<number>) => void, left: boolean, stand: (list: Post[]) => void, country = false) {
+export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms: Record<string, THREE.IUniform>, spots: LampSpot[], dim: (which: Set<number>) => void, left: boolean, stand: (list: Post[]) => void, country = false, junctions?: (x: number, z: number) => Junctions, twins = false) {
   const box = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).translate(x, y, z), pole = (h: number, r: number) => new THREE.CylinderGeometry(r * 0.7, r, h + 0.5, 7).translate(0, h / 2 - 0.25, 0);
   const lens = (y: number, c: string, n: number): [THREE.BufferGeometry, string, number] => [new THREE.CylinderGeometry(0.11, 0.11, 0.05, 12).rotateX(Math.PI / 2).translate(0, y, 0.19), c, n];
   const lamp = join([[pole(8.1, 0.09), "#3d4346"], [new THREE.CylinderGeometry(0.17, 0.2, 1.2, 8).translate(0, 0.1, 0), "#33383b"], [box(0.08, 0.08, 1.5, 0, 8.08, 0.7), "#3d4346"], [box(0.28, 0.12, 0.7, 0, 8.06, 1.5), "#4b5256"], [box(0.2, 0.03, 0.55, 0, 7.98, 1.5), "#d9d4c4", 3]]);
+  // On a median, one steel post lights both roadways.
+  const twin = twins ? join([[pole(9, 0.1), "#8d9496"], [new THREE.CylinderGeometry(0.2, 0.24, 0.5, 8).translate(0, 0.2, 0), "#a9a79f"], ...[-1, 1].flatMap((k): [THREE.BufferGeometry, string, number?][] => [[new THREE.BoxGeometry(0.07, 0.07, 1.9).rotateX(-0.32 * k).translate(0, 9.2, 0.9 * k), "#8d9496"], [box(0.26, 0.13, 0.72, 0, 9.52, 2.05 * k), "#7b8285"], [box(0.19, 0.03, 0.56, 0, 9.44, 2.05 * k), "#d9d4c4", 3]])]) : null;
   const signal = join([[pole(4.4, 0.08), "#3a3f42"], [box(0.36, 1.08, 0.28, 0, 3.8, 0.02), "#24282a"], lens(4.14, "#8a2d26", 0), lens(3.8, "#8a6c24", 1), lens(3.46, "#1f7a4c", 2)]);
   const name = join([[pole(3.2, 0.045), "#7d8486"]]);
   const round = { value: 0 }, material = paintOf(uniforms, round);
-  const kinds = [lamp, signal, name].map((g) => {
+  const kinds = [lamp, signal, name, ...(twin ? [twin] : [])].map((g) => {
     const first = new THREE.InstancedBufferAttribute(new Float32Array(MOST), 1), m = new THREE.InstancedMesh(g.setAttribute("aFirst", first), material, MOST);
     m.frustumCulled = false; m.renderOrder = 10; m.count = 0;
     scene.add(m);
@@ -91,8 +96,22 @@ export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms
     seat.position.set(x, world.ground(x, z), z); seat.rotation.y = turn; seat.updateMatrix();
     first.setX(m.count, Number(one)); m.setMatrixAt(m.count++, seat.matrix);
   };
+  /** How wide the strip behind a lamp is, when the other roadway of a divided street lies beyond it, and whether that roadway puts up its lamps itself. */
+  const strip = (p: Piece, x: number, z: number, ox: number, oz: number) => {
+    if (p.width < 9) return null;
+    let gap = 24, other = -1;
+    for (const q of roads.near(x, z, 24, true)) {
+      if (q.road === p.road || Math.abs(p.dx * q.dx + p.dz * q.dz) < 0.97) continue;
+      const along = (x - q.ax) * q.dx + (z - q.az) * q.dz, off = (q.ax + q.dx * along - x) * ox + (q.az + q.dz * along - z) * oz - q.width / 2;
+      if (along >= 0 && along <= q.long && off > 0.7 && off < gap) { gap = off; other = q.road; }
+    }
+    return other < 0 ? null : { gap, theirs: other < p.road };
+  };
+  const lit: LampSpot[] = [];
   return {
     round,
+    /** The lamps that stand nearby and are lit after dark. */
+    lit: lit as readonly LampSpot[],
     keepClear(net: Roads) { paths = net; cx = Infinity; },
     /** Posts with the names of streets, where a city has them. */
     named(near: NonNullable<typeof names>) { names = near; cx = Infinity; },
@@ -102,15 +121,16 @@ export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms
       cx = x; cz = z;
       const out = new Set<number>(), solid: Post[] = [];
       for (const k of kinds) k.m.count = 0;
+      lit.length = 0;
       spots.forEach((s, i) => {
         if (Math.hypot(s[0] - x, s[2] - z) > REACH) return;
         const p = streetOf(roads, s);
         // From the lamp toward the middle of its street.
-        const t = p ? (s[0] - p.ax) * p.dx + (s[2] - p.az) * p.dz : 0, ix = p ? p.ax + p.dx * t - s[0] : 0, iz = p ? p.az + p.dz * t - s[2] : 0, d = Math.hypot(ix, iz) || 1, px = s[0] - (ix / d) * 1.5, pz = s[2] - (iz / d) * 1.5;
-        if (!p || (paths && paths.edge(px, pz) < 0.3) || roads.edge(px, pz, p.road) < 0.3 || indoors(px, pz)) out.add(i);
-        else { put(kinds[0], px, pz, Math.atan2(ix, iz), false); solid.push({ x: px, z: pz, r: 0.18, tall: 8 }); }
+        const t = p ? (s[0] - p.ax) * p.dx + (s[2] - p.az) * p.dz : 0, ix = p ? p.ax + p.dx * t - s[0] : 0, iz = p ? p.az + p.dz * t - s[2] : 0, d = Math.hypot(ix, iz) || 1, middle = twin && p ? strip(p, s[0], s[2], -ix / d, -iz / d) : null, back = middle ? Math.min(middle.gap / 2, 4) : 1.5, px = s[0] - (ix / d) * back, pz = s[2] - (iz / d) * back;
+        if (!p || middle?.theirs || (paths && paths.edge(px, pz) < 0.3) || roads.edge(px, pz, p.road) < 0.3 || indoors(px, pz)) out.add(i);
+        else { put(kinds[middle ? 3 : 0], px, pz, Math.atan2(ix, iz), false); solid.push({ x: px, z: pz, r: 0.18, tall: 8 }); lit.push(s); }
       });
-      for (const s of country ? [] : signalsNear(roads, x, z, REACH, left)) if ((!paths || paths.edge(s.x, s.z) >= 0.3) && !indoors(s.x, s.z)) { put(kinds[1], s.x, s.z, s.turn, s.first); solid.push({ x: s.x, z: s.z, r: 0.1, tall: 4.4 }); }
+      for (const s of country ? [] : signalsNear(roads, x, z, REACH, left, junctions && insideOf(junctions(x, z).boxes))) if ((!paths || paths.edge(s.x, s.z) >= 0.3) && !indoors(s.x, s.z)) { put(kinds[1], s.x, s.z, s.turn, s.first); solid.push({ x: s.x, z: s.z, r: 0.1, tall: 4.4 }); }
       for (const p of names?.(x, z, NAMED) ?? []) { put(kinds[2], p.x, p.z, 0, false); solid.push({ x: p.x, z: p.z, r: 0.06, tall: 3.2 }); }
       for (const { m, first } of kinds) { m.instanceMatrix.needsUpdate = true; first.needsUpdate = true; }
       dim(out);
