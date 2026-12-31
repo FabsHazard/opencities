@@ -25,6 +25,13 @@ test("each house of a row turns its front to the street, and only the ends have 
   assert.deepEqual(marks.map((m) => m[3] & 0b1010), [0b1000, 0, 0, 0, 0, 0, 0, 0b0010]);
 });
 
+test("a corner in the middle of a straight wall doesn't end a row house's front", () => {
+  const long = (y) => ({ buildings: [["w1", 24, 0, 0, 12, y, 43, 0, 43, 24, 0, 24]], parts: [], roads: [[8, -100, -20, 200, -20]] }), sides = (style, y = 0) => marksOf(dress(style, long(y)), style).map((m) => m[2]).sort();
+  assert.deepEqual(sides("brownstone"), [0, 1]);
+  assert.equal(sides("brownstone", -6).length, 1, "a real corner does");
+  assert.equal(sides("machiya").length, 1, "other houses keep one door");
+});
+
 test("the same houses always get the same colors, and all of them come from the style", () => {
   const colors = () => dress("brownstone").whole.map((p) => p[6]);
   assert.deepEqual(colors(), colors());

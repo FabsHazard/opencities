@@ -28,11 +28,13 @@ type HouseStyle = {
   plaster?: true;
   /** The usual width of one house in meters, for a style whose houses stand in rows. A longer outline is several houses in one, with a front on every street. */
   row?: number;
+  /** The front goes on past a corner that the map has in the middle of a straight wall. Only for a style whose houses stand wall to wall, because each part gets a door of its own. */
+  past?: true;
 };
 
 /** The catalog. A new style needs an entry here and its front in fronts/, listed in house-fronts.ts. Every color and proportion is typical of the style, not recorded for one house. */
 export const HOUSES: { [name: string]: HouseStyle } = {
-  brownstone: { walls: ["#80604f", "#77594a", "#8c6c5a", "#94765f", "#7b5e50", "#93594a", "#86513f", "#a8937b"], roofs: ["#5b5753", "#6b6762", "#4f4c4a"], roof: "flat", pitch: 0, most: 0 },
+  brownstone: { walls: ["#80604f", "#77594a", "#8c6c5a", "#94765f", "#7b5e50", "#93594a", "#86513f", "#a8937b"], roofs: ["#5b5753", "#6b6762", "#4f4c4a"], past: true, roof: "flat", pitch: 0, most: 0 },
   "half-timbered": { walls: ["#efe6d2", "#f3ecdd", "#e9d9b8", "#e5cda3", "#ecd9c6", "#dfc3a0", "#e2dcc8", "#d9b48c"], roofs: ["#8d4f38", "#7f4631", "#95583f", "#74452f"], roof: "street", pitch: 1.05, most: 6, around: true, plaster: true },
   shophouse: { walls: ["#e9dfc9", "#a9c8c4", "#e7c9a0", "#d9a9a0", "#b9cda8", "#efe9da", "#c5d3df", "#e3bb7e", "#d7c1d1", "#8fb5b0"], roofs: ["#a5654c", "#9a5a43", "#b0725a", "#8d5540"], roof: "along", pitch: 0.5, most: 2.6, walk: 2.2 },
   "art-deco": { walls: ["#f6ede0", "#f7d9cf", "#d6ebe4", "#f6e7b8", "#d9e6f2", "#f3f1ec", "#f4cfae", "#e3dcf0", "#fbe3d9"], roofs: ["#d9d5cc", "#cbc7bf", "#e2dfd8"], roof: "flat", pitch: 0, most: 0 },
@@ -59,6 +61,8 @@ const PLASTER = 0.76;
 const bright = (color: string) => [1, 3, 5].reduce((sum, i) => sum + parseInt(color.slice(i, i + 2), 16) / 765, 0);
 /** A house stands on a street when one of its walls is at most this far from the roadway, in meters. */
 const BESIDE = 12;
+/** Two parts of a wall that turn by less than 10 degrees are one straight wall. */
+const STRAIGHT = 0.985;
 
 const inside = (x: number, y: number, ring: THREE.Vector2[]) => {
   let on = false;
@@ -124,7 +128,7 @@ export function styleHouses(data: SceneData, center: [number, number], { rules }
     return { name: rule.style, style: { ...style, walls: rule.walls ?? style.walls, roofs: rule.roofs ?? style.roofs } };
   };
   /** The front door's side, the free sides and what is in front of them. */
-  const look = (ring: THREE.Vector2[], eaves: number, group: number, around = false, row = 0) => {
+  const look = (ring: THREE.Vector2[], eaves: number, group: number, around = false, row = 0, past = false) => {
     const facing: { i: number; gap: number; len: number }[] = [];
     let front = -1, free = 0, gap = 0, best = Infinity;
     const n = ring.length;
@@ -159,11 +163,18 @@ export function styleHouses(data: SceneData, center: [number, number], { rules }
       for (const out of [1.5, 3]) { const x = (a.x + b.x) / 2 + nx * out, y = (a.y + b.y) / 2 + ny * out; if (shapes.at(x, y).some((s) => s.group !== group && inside(x, y, s.ring))) gap = Math.min(gap, out - 1.5); }
       return { front, free, gap: Math.max(0, Math.min(250, Math.round(gap * 10))), shop: (shop ? 1 : 0) as 0 | 1, len };
     };
+    // The map often has a corner in the middle of a straight wall. The front goes on past it, or plain windows would stand beside it.
+    const way = (i: number) => ring[(i + 1) % n].clone().sub(ring[i]).normalize();
+    if (past) for (const step of [1, n - 1]) for (let i = (front + step) % n; i !== front; i = (i + step) % n) {
+      const len = ring[i].distanceTo(ring[(i + 1) % n]);
+      if (len < 2.8 || Math.floor(free / 2 ** i) % 2 === 0 || way(i).dot(way(front)) < STRAIGHT) break;
+      if (!facing.some((f) => f.i === i)) facing.push({ i, gap, len });
+    }
     return { ...doorOn(front, gap), more: facing.filter((f) => f.i !== front).map((f) => doorOn(f.i, f.gap)) };
   };
 
   const plain = (id: string | 0, height: number, outline: number[], number: number, own: Shape, group = 100_000 + number, painted = "", tiled = "") => {
-    const { ring } = own, { name, style } = styleFor(id, number, ring, height) ?? {}, seen = style && !(style.plaster && painted && bright(painted) < PLASTER) && look(ring, height, own.group, false, style.row);
+    const { ring } = own, { name, style } = styleFor(id, number, ring, height) ?? {}, seen = style && !(style.plaster && painted && bright(painted) < PLASTER) && look(ring, height, own.group, false, style.row, style.past);
     if (!name || !style || !seen) return;
     const pick = (list: string[], salt: number) => list[Math.floor(rollOf(number, salt) * list.length)], wall = painted || pick(style.walls, 31), tile = tiled || pick(style.roofs, 37), mark = [seen.front, seen.free, seen.gap, seen.shop] as const;
     // A ridge only fits an outline close to a rectangle.
@@ -203,7 +214,7 @@ export function styleHouses(data: SceneData, center: [number, number], { rules }
     // Measured sections keep their shape and roof, and only get the walls and the front.
     const own: Mark[] = [];
     list.forEach((p, nth) => {
-      const s = sections.get(p)!, seen = p[1] < 2 && s.top > 3 && look(s.ring, s.top, group, style.around, style.row);
+      const s = sections.get(p)!, seen = p[1] < 2 && s.top > 3 && look(s.ring, s.top, group, style.around, style.row, style.past);
       if (!p[6] || p[5] !== 4) repaint.set(p, [p[0], p[1], p[2], p[3], p[4], 4, p[6] || style.walls[Math.floor(rollOf(group, 31) * style.walls.length)], ...p.slice(7)] as Part);
       if (seen) for (const m of [seen, ...seen.more]) own.push([group, nth, m.front, m.free, m.gap, m.shop, 0]);
     });
