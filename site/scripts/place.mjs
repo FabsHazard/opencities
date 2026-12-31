@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { piecesOf } from "../../packages/opencities/src/builder/about.mjs";
 import { boatsOf } from "../../packages/opencities/src/builder/boats.mjs";
+import { seamOf } from "../../packages/opencities/src/builder/meet.mjs";
 import { smoothPlace } from "../../packages/opencities/src/builder/smooth.mjs";
 import { addSites } from "../../packages/opencities/src/builder/sites.mjs";
 import { settleWater } from "../../packages/opencities/src/builder/water.mjs";
@@ -35,9 +36,18 @@ import { shareDecks } from "./shared-decks.mjs";
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
 const integrity = (data) => `sha256-${createHash("sha256").update(data).digest("base64")}`;
 
+/** The water of a map lies level before anything is placed by it. `ships` are the models that float, by name. */
+const calmed = (data, place, ships) => { const away = flatten(place.center); return settleWater(data, (name) => ships.includes(name), place.hillsInWater?.map(({ at, radius }) => [...away(at).map((v) => v / 2), radius])); };
+/** The ground of a map beside the one that is made, as that map has it near the line between them, from what its `scene.json` holds. `beside` is what `prepare.mjs` says about it. */
+function groundBeside(data, { center, hillsInWater, elevation, ships }) {
+  calmed(data, { center, hillsInWater }, ships);
+  return { hills: data.hills, zero: zeroOf(data.hills, { elevation }) };
+}
+
 /** The files that a place adds to its own folder, by name, and what the other places and lists need to know about it.
- *  `near` are the contributed buildings of the maps it touches, `spans` the decks it shares, and `touches` says whether another map is close, and `shared` whether its city has two maps. */
-export async function makePlace({ id, folder, shared: whole, near, spans, touches, preview, sharp, makeScenery }) {
+ *  `near` are the contributed buildings of the maps it touches, `spans` the decks it shares, and `touches` says whether another map is close, and `shared` whether its city has two maps.
+ *  `beside` are the maps it touches, with where each one is drawn, and `sceneOf` gives the `scene.json` of one of them. */
+export async function makePlace({ id, folder, shared: whole, near, spans, touches, area, beside = [], sceneOf, preview, sharp, makeScenery }) {
   const files = new Map(), place = withLook(folder, json(join(folder, "place.json")));
   const read = (kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => json(join(folder, kind, f))) : []);
   const edits = { buildings: Object.fromEntries(read("buildings").map((b) => [b.id, b])), businesses: read("businesses") };
@@ -56,14 +66,15 @@ export async function makePlace({ id, folder, shared: whole, near, spans, touche
     files.set("scene.json", raw);
   }
   // The water lies level before anything is placed by it.
-  const ships = new Set(read("models").filter((m) => m.afloat).map((m) => m.id)), away = flatten(place.center), calm = settleWater(data, (name) => ships.has(name), place.hillsInWater?.map(({ at, radius }) => [...away(at).map((v) => v / 2), radius]));
+  const calm = calmed(data, place, read("models").filter((m) => m.afloat).map((m) => m.id));
   // The few freeways with a sidewalk, from what the map says about its streets.
   const said = existsSync(join(folder, "road-facts.json")) ? roadFactsOf(json(join(folder, "road-facts.json")), data) : null, walks = said ? walksOf(data.roads, said.road) : [];
   if (walks.length) data.walks = walks;
   // Draw and drive on the same road in both the squares and the whole-map fallback.
   const shared = shareDecks(id, data, flatten(place.center), spans, zeroOf(data.hills, place));
   // The files keep the heights that were measured or worked out. What people see and drive on has no lumps.
-  const smoothed = smoothPlace(data, place, { groundOf, rails: existsSync(join(folder, "rails.json")) && json(join(folder, "rails.json")), models: read("models"), bridges: read("bridges"), spans });
+  const seam = beside.length && data.hills ? seamOf({ ...area, zero: zeroOf(data.hills, place) }, beside.map((o) => ({ ...o.area, ...(o.scene && groundBeside(sceneOf(o.area.id), o)) }))) : undefined;
+  const smoothed = smoothPlace(data, place, { groundOf, rails: existsSync(join(folder, "rails.json")) && json(join(folder, "rails.json")), models: read("models"), bridges: read("bridges"), spans, seam });
   const sites = addSites(folder, place, data, groundOf);
   const scene = shared || smoothed || sites || calm || walks.length || buried.length || blank.length ? JSON.stringify(data) : raw;
   if (scene !== raw) files.set("scene.json", scene);
