@@ -4,20 +4,8 @@
   "region": "Gandaki Province",
   "country": "Nepal",
   "names": {
-    "zh": {
-      "name": "木斯塘",
-      "region": "甘达基省"
-    },
-    "ja": {
-      "name": "ムスタン",
-      "region": "ガンダキ州"
-    },
-    "hi": {
-      "name": "मुस्ताङ",
-      "region": "गण्डकी प्रदेश"
-    },
     "ne": {
-      "name": "मुस्ताङ",
+      "name": "जोमसोम",
       "region": "गण्डकी प्रदेश"
     }
   },
@@ -27,11 +15,11 @@
     83.7305
   ],
   "reach": 2200,
-  "population": 14452,
-  "populationSource": "https://www.wikidata.org/wiki/Q2239575",
-  "qualifies": "Jomsom has about 14,452 people.",
-  "osm": "relation/4588145",
-  "wikidata": "Q2239575",
+  "population": 3712,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/mustang/4203__gharapjhong/",
+  "qualifies": "Gharapjhong Rural Municipality, with Jomsom, has about 3,712 people.",
+  "osm": "relation/10497175",
+  "wikidata": "Q97176214",
   "style": "city",
   "maintainers": [
     "meravi"
@@ -120,8 +108,8 @@
             ]
           ],
           "width": 16,
-          "low": 42,
-          "high": 65
+          "low": 55,
+          "high": 75
         }
       ]
     },
@@ -141,8 +129,8 @@
             ]
           ],
           "width": 16,
-          "low": 36,
-          "high": 60
+          "low": 48,
+          "high": 66
         }
       ]
     }
