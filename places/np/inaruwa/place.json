@@ -73,8 +73,25 @@
       "name": "survey office inaruwa"
     },
     {
-      "id": "w325648934",
-      "name": "Balram Hardware"
+      "id": "n4574630392",
+      "name": "Ramjanki Mandir",
+      "shape": [
+        {
+          "ends": [
+            [
+              26.60548,
+              87.13953
+            ],
+            [
+              26.60562,
+              87.13953
+            ]
+          ],
+          "width": 20,
+          "low": 0,
+          "high": 12
+        }
+      ]
     },
     {
       "id": "w515930850",
@@ -85,8 +102,25 @@
       "name": "Nitesh Bengali Hotel"
     },
     {
-      "id": "w516852579",
-      "name": "multiple buildings"
+      "id": "n3261546865",
+      "name": "Inaruwa Hospital",
+      "shape": [
+        {
+          "ends": [
+            [
+              26.6006,
+              87.15084
+            ],
+            [
+              26.60074,
+              87.15084
+            ]
+          ],
+          "width": 20,
+          "low": 0,
+          "high": 12
+        }
+      ]
     }
   ]
 }
