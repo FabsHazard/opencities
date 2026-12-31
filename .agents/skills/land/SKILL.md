@@ -111,7 +111,7 @@ To take it back, run `npm run finish -- 31 --not`.
 - Don't push to the pull request or comment on it while it waits. Both mean that it has to be cleared again.
 - Wait in the background if your tool can, or end your turn and say what you wait for. "Ask GitHub sparingly" says how often to look.
 - **It merged:** go to step 5.
-- **It fell out:** the summary of the last "Merge small changes" run on GitHub says why. If the fault is in this pull request, ask the contributor, or fix it, and start again at step 2. If the train failed for another reason, leave it for the next one. After two failures for the same reason, tell the maintainer.
+- **It fell out:** the summary of the last "Fast lane" or "Slow lane" run on GitHub says why. If the fault is in this pull request, ask the contributor, or fix it, and start again at step 2. If the train failed for another reason, leave it for the next one. After two failures for the same reason, tell the maintainer.
 - **A new commit arrived:** it is no longer cleared. Start again at step 2.
 
 ## 5. After the merge

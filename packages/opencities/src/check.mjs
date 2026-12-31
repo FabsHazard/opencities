@@ -33,6 +33,7 @@ import { KINDS as BOXES, postOf } from "./engine/postbox-kinds.mjs";
 import { nameOnly, phoneIn } from "./private.mjs";
 import { checkWithin, placesIn } from "./within.mjs";
 import { CLOSED } from "./sources.mjs";
+import { inOrder } from "./side-by-side.mjs";
 import { adviseOn, allChangedSince, asBefore, baseOf, before, changedSince, checkContribution, citesWiki, OWNERS, placesTouched } from "./changed.mjs";
 
 const MB = 1024 * 1024, HEX = /^#[0-9a-f]{6}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[nwr]\d+$/, NAME = /^[a-z0-9-]+$/;
@@ -1108,8 +1109,28 @@ export function sizeLine({ download, shapes }, old, limits) {
 /** On GitHub, each line also shows on the pull request. */
 const note = (kind, m) => { if (process.env.GITHUB_ACTIONS) console.log(`::${kind}::${m.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A")}`); };
 
+/** Checks one place, and gives what to say about it: lines for the log, whose kind is null, and those that GitHub shows on the pull request. `more` comes from `check`, and a thread can take it too. */
+export async function checkOne(folder, { base, files, touched }) {
+  const { MOST, weightOfPlace } = await import("./weight.mjs"), limits = { download: DOWNLOAD / MB, shapes: MOST / 1e6 }, said = [], say = (kind, m) => said.push([kind, m]);
+  let size;
+  const { bad, edits } = checkPlace(folder), { bad: newer, look, ideas } = base ? checkChanges(folder, base, files, process.env.AUTHOR) : { bad: [], look: [], ideas: [] };
+  if (!bad.length) {
+    const shapes = weightOfPlace(folder) / 1e6;
+    if (shapes > limits.shapes) bad.push(`size: its shapes take ${Math.round(shapes)} MB of graphics memory, over the ${limits.shapes} MB limit. Draw fewer buildings, or simplify the heaviest. See "Speed" in BUILDING.md`);
+    // Only on a pull request, and for a place that it changes itself, so a check of every place stays as quick as it was.
+    const download = (at) => downloadOfPlace(at) / MB;
+    if (touched) try { size = sizeLine({ download: download(folder), shapes }, asBefore(base, folder, (was) => ({ download: download(was), shapes: weightOfPlace(was) / 1e6 })), limits); } catch (e) { size = `How much larger it got can't be said: ${e.message.split("\n")[0]}`; }
+  }
+  bad.push(...newer);
+  say(null, `${bad.length ? "✗" : "✓"} ${folder}${edits ? ` (${edits} contributed)` : ""}`);
+  for (const m of bad) { say(null, `    ${m}`); say("error", `${folder}: ${m}`); }
+  for (const m of look) { say(null, `    ! ${m}`); say("warning", `${folder}: ${m}`); }
+  if (size) { say(null, `    ${size}`); say("notice", `${folder}: ${size}`); }
+  if (ideas.length) say(null, `    An idea for later, never required: give ${ideas.join(", ")} a shape of their own`);
+  return { said, ok: !bad.length };
+}
+
 export async function check(target) {
-  const { MOST, weightOfPlace } = await import("./weight.mjs"), limits = { download: DOWNLOAD / MB, shapes: MOST / 1e6 };
   let ok = true, base = null, files = [];
   try { base = baseOf(); if (base) files = changedSince(base); } catch (e) { if (process.env.BASE) throw e; }
   // On a pull request, places it can't have changed were checked when they reached main.
@@ -1122,24 +1143,10 @@ export async function check(target) {
     for (const m of checkOtherStyles(left.size ? placeFolders() : [], touched, left, Object.keys(STYLES))) { console.log(`${strict ? "✗" : "!"} ${m}`); note(strict ? "error" : "warning", m); if (strict) ok = false; }
   }
   for (const m of checkPlants()) { console.log(`✗ ${m}`); note("error", m); ok = false; }
-  for (const folder of folders) {
-    let size;
-    const { bad, edits } = checkPlace(folder), { bad: newer, look, ideas } = base ? checkChanges(folder, base, files, process.env.AUTHOR) : { bad: [], look: [], ideas: [] };
-    if (!bad.length) {
-      const shapes = weightOfPlace(folder) / 1e6;
-      if (shapes > limits.shapes) bad.push(`size: its shapes take ${Math.round(shapes)} MB of graphics memory, over the ${limits.shapes} MB limit. Draw fewer buildings, or simplify the heaviest. See "Speed" in BUILDING.md`);
-      // Only on a pull request, and for a place that it changes itself, so a check of every place stays as quick as it was.
-      const download = (at) => downloadOfPlace(at) / MB;
-      if (touched) try { size = sizeLine({ download: download(folder), shapes }, asBefore(base, folder, (was) => ({ download: download(was), shapes: weightOfPlace(was) / 1e6 })), limits); } catch (e) { size = `How much larger it got can't be said: ${e.message.split("\n")[0]}`; }
-    }
-    bad.push(...newer);
-    console.log(`${bad.length ? "✗" : "✓"} ${folder}${edits ? ` (${edits} contributed)` : ""}`);
-    for (const m of bad) { console.log(`    ${m}`); note("error", `${folder}: ${m}`); }
-    for (const m of look) { console.log(`    ! ${m}`); note("warning", `${folder}: ${m}`); }
-    if (size) { console.log(`    ${size}`); note("notice", `${folder}: ${size}`); }
-    if (ideas.length) console.log(`    An idea for later, never required: give ${ideas.join(", ")} a shape of their own`);
-    if (bad.length) ok = false;
-  }
+  await inOrder(folders, { base, files, touched: !!touched }, checkOne, ({ said, ok: fine }) => {
+    for (const [kind, m] of said) if (kind) note(kind, m); else console.log(m);
+    if (!fine) ok = false;
+  });
   console.log(ok ? "\nEverything passes. Next, look at it on the running site and run npm test." : "\nFix the lines above, then run it again.");
   return ok;
 }
