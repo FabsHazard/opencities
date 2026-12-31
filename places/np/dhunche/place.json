@@ -4,20 +4,8 @@
   "region": "Bagmati Province",
   "country": "Nepal",
   "names": {
-    "ja": {
-      "name": "ラスワ",
-      "region": "バグマティ州"
-    },
-    "de": {
-      "name": "Rasuwa",
-      "region": "Provinz Bagmati"
-    },
-    "hi": {
-      "name": "रसुवा जिल्ला",
-      "region": "बागमती प्रदेश"
-    },
     "ne": {
-      "name": "रसुवा जिल्ला",
+      "name": "धुन्चे",
       "region": "बागमती प्रदेश"
     }
   },
@@ -27,11 +15,11 @@
     85.29606
   ],
   "reach": 3900,
-  "population": 45454,
-  "populationSource": "https://www.wikidata.org/wiki/Q28605",
-  "qualifies": "Dhunche has about 45,454 people.",
-  "osm": "relation/4583252",
-  "wikidata": "Q28605",
+  "population": 7788,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/rasuwa/2901__gosaikunda/",
+  "qualifies": "Gosaikunda Rural Municipality, with Dhunche, has about 7,788 people.",
+  "osm": "relation/10529084",
+  "wikidata": "Q65068016",
   "style": "city",
   "maintainers": [
     "meravi"
@@ -97,8 +85,8 @@
       "name": "Ghatta Khola"
     },
     {
-      "id": "w854123787",
-      "name": "Guard room"
+      "id": "w246173478",
+      "name": "Himalayan Natural Spring Water"
     }
   ]
 }
