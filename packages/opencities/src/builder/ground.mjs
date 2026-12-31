@@ -27,6 +27,7 @@ import { NRW_PHOTO, nrwPaths } from "./nrw.mjs";
 import { DUTCH_PHOTO } from "./netherlands.mjs";
 import { PRAGUE_PHOTO } from "./prague.mjs";
 import { VIENNA_PHOTO } from "./austria.mjs";
+import { saxonPhotos } from "./saxony.mjs";
 import { PHOTO as SWISS_PHOTO, swissPhotos } from "./switzerland.mjs";
 import { HESSEN_PHOTO } from "./hessen.mjs";
 import { FRANKFURT_PHOTO } from "./frankfurt.mjs";
@@ -281,6 +282,8 @@ export const PHOTOS = {
   munich: MUNICH_PHOTO,
   // Only around Berlin, whose own photos were taken in summer.
   berlin: BERLIN_PHOTO,
+  // Only around Dresden so far. Saxony shares its photos for the whole state, and the newest ones here have leaves on the trees.
+  dresden: saxonPhotos([51.0, 13.66, 51.1, 13.85], "May 2026"),
   // Only Vienna's own.
   at: VIENNA_PHOTO,
   // Only around Zurich so far. The survey shares its photos for the whole country, but each region was flown in another month, and the ones of May 2022 have leaves here. May 30, 2025 had no clouds over the hills around it.
