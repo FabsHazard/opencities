@@ -34,6 +34,10 @@ const JOIN = 7;
 const MOST_LONG = 40;
 /** A terrace on ground that rises more than `STEEP` isn't really level, one that streets run over is left to them, and people can't step up a wall higher than `WALL`. Stairs more than `GRAND` wide have no rails, because the map doesn't say where they stand. */
 const STEEP = 7, WALL = 0.9, GRAND = 4;
+/** The low wall around a terrace: how far it stands over the floor, and how thick it is. */
+const PARAPET = 0.85, THICK = 0.35;
+/** One straight piece of that wall. `a` and `b` are the ends of its outer face, and `out` points away from the terrace. */
+type Wall = { a: Spot; b: Spot; out: Spot };
 const rgb = (c: string) => new THREE.Color().setStyle(c, THREE.LinearSRGBColorSpace).toArray() as Rgb;
 const STONE = rgb("#a8a59c"), EDGE = rgb("#c4c1b7"), SIDE = rgb("#8d8a82"), EARTH = rgb("#8a7759"), WOOD = rgb("#6d5136"), RAIL = rgb("#4b5052");
 /** Tiled stairs: worn concrete with a warm edge to each step, and pale metal rails. */
@@ -319,6 +323,15 @@ export function plantedOn(s: Stretch, bank: Bank, ground: Ground): Plant[] {
 }
 
 type Sheet = { position: number[]; normal: number[]; color: number[]; tile: number[] };
+/** Moves someone out of a low wall. Whoever is `on` the terrace goes back in, also when the wall around the corner has just pushed them over this one. */
+function aside(p: { x: number; z: number }, { a, b, out }: Wall, radius: number, on: boolean) {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ex = (b[0] - a[0]) / l, ez = (b[1] - a[1]) / l, x = p.x - a[0], z = p.z - a[1], along = x * ex + z * ez, deep = -(x * out[0] + z * out[1]);
+  const da = along - Math.max(0, Math.min(l, along)), dd = deep - Math.max(0, Math.min(THICK, deep)), off = Math.hypot(da, dd);
+  if (off >= radius) return false;
+  const [u, v] = on && !da ? [0, THICK + radius - deep] : off > 1e-6 ? [(da / off) * (radius - off), (dd / off) * (radius - off)] : [0, THICK + radius - deep];
+  p.x += ex * u - out[0] * v; p.z += ez * u - out[1] * v;
+  return true;
+}
 /** Two colors in two numbers. */
 const packed = (c: Rgb) => c.reduce((n, v) => n * 256 + Math.round(Math.max(0, Math.min(1, v)) * 255), 0);
 /** Draws one stretch into lists of corners. `tint` gives the background and the ribbon of a tiled riser from how high up it is, 0 to 1, and `garden` the planted slopes beside it. */
@@ -393,29 +406,36 @@ export function drawStretch(sheet: Sheet, s: Stretch, kind: Kind, ground: Ground
   }
 }
 
-/** Draws a terrace: a level floor, walls down to the ground, and a low stone wall along the edge where it stands high. That one is left open where stairs meet it. */
-export function drawTerrace(sheet: Sheet, t: Terrace, y: number, ground: Ground, [ox, oy, oz]: [number, number, number], open: (x: number, z: number) => boolean) {
+/** Draws a terrace: a level floor, walls down to the ground, and a low stone wall along the edge where it stands high. That one is left open where stairs, a path or another terrace go on. Returns the low walls. */
+export function drawTerrace(sheet: Sheet, t: Terrace, y: number, ground: Ground, [ox, oy, oz]: [number, number, number], open: (x: number, z: number, out: Spot) => boolean): Wall[] {
+  const walls: Wall[] = [];
   type P = [number, number, number];
   const face = (list: P[], n: P, color: Rgb) => { for (const p of list) { sheet.position.push(p[0] - ox, p[1] - oy, p[2] - oz); sheet.normal.push(...n); sheet.color.push(...color); sheet.tile.push(0, 0, n[1] ? 0 : 2); } }, quad = (a: P, b: P, c: P, d: P, n: P, color: Rgb) => face([a, b, c, a, c, d], n, color);
   const flat = t.ring.map(([x, z]) => new THREE.Vector2(x, z)), ring = THREE.ShapeUtils.isClockWise(flat) ? t.ring : [...t.ring].reverse();
   for (const f of THREE.ShapeUtils.triangulateShape(flat, [])) face(f.map((i) => [t.ring[i][0], y, t.ring[i][1]]), [0, 1, 0], STONE);
   for (let i = 0; i < ring.length; i++) {
-    const a = ring[i], b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / 1.2));
+    const a = ring[i], b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (l < 0.01) continue;
     let out: P = [-(b[1] - a[1]) / l, 0, (b[0] - a[0]) / l];
     if (within([(a[0] + b[0]) / 2 + out[0] * 0.05, (a[1] + b[1]) / 2 + out[2] * 0.05], ring)) out = [-out[0], 0, -out[2]];
-    const back: P = [-out[0], 0, -out[2]], on = (k: number, h: number, inward = 0): P => [a[0] + ((b[0] - a[0]) * k) / n - out[0] * inward, h, a[1] + ((b[1] - a[1]) * k) / n - out[2] * inward];
-    for (let k = 0; k < n; k++) {
-      const p = on(k, 0), q = on(k + 1, 0), mid: Spot = [(p[0] + q[0]) / 2, (p[2] + q[2]) / 2], high = y - ground(mid[0] + out[0], mid[1] + out[2]) > WALL && !open(...mid), top = high ? y + 0.85 : y;
+    // Short pieces, cut where an opening begins and ends, so no wall reaches into one.
+    const cells = Math.max(1, Math.ceil(l / 0.3)), free = Array.from({ length: 2 * cells + 1 }, (_, j) => open(a[0] + ((b[0] - a[0]) * j) / (2 * cells), a[1] + ((b[1] - a[1]) * j) / (2 * cells), [out[0], out[2]])), gap = (j: number) => free[2 * j] || free[2 * j + 1] || free[2 * j + 2], cuts = [0];
+    for (let j = 1; j <= cells; j++) if (j === cells || gap(j) !== gap(j - 1) || (j - cuts[cuts.length - 1]) * (l / cells) > 0.95) cuts.push(j);
+    const back: P = [-out[0], 0, -out[2]], on = (k: number, h: number, inward = 0): P => [a[0] + ((b[0] - a[0]) * cuts[k]) / cells - out[0] * inward, h, a[1] + ((b[1] - a[1]) * cuts[k]) / cells - out[2] * inward];
+    let last: Wall | null = null;
+    for (let k = 0; k < cuts.length - 1; k++) {
+      const p = on(k, 0), q = on(k + 1, 0), mid: Spot = [(p[0] + q[0]) / 2, (p[2] + q[2]) / 2], high = y - Math.min(ground(mid[0] + out[0], mid[1] + out[2]), ground(mid[0] + out[0] * 0.3, mid[1] + out[2] * 0.3)) > WALL && !gap(cuts[k]), top = high ? y + PARAPET : y;
       quad(on(k, Math.min(y, ground(p[0], p[2]) - 0.3)), on(k + 1, Math.min(y, ground(q[0], q[2]) - 0.3)), on(k + 1, top), on(k, top), out, SIDE);
-      if (!high) continue;
-      quad(on(k, top), on(k + 1, top), on(k + 1, top, 0.35), on(k, top, 0.35), [0, 1, 0], EDGE);
-      quad(on(k, y, 0.35), on(k + 1, y, 0.35), on(k + 1, top, 0.35), on(k, top, 0.35), back, SIDE);
+      if (!high) { last = null; continue; }
+      if (last) { last.b = [q[0], q[2]]; } else walls.push(last = { a: [p[0], p[2]], b: [q[0], q[2]], out: [out[0], out[2]] });
+      quad(on(k, top), on(k + 1, top), on(k + 1, top, THICK), on(k, top, THICK), [0, 1, 0], EDGE);
+      quad(on(k, y, THICK), on(k + 1, y, THICK), on(k + 1, top, THICK), on(k, top, THICK), back, SIDE);
       const side: P = [(b[0] - a[0]) / l, 0, (b[1] - a[1]) / l];
-      quad(on(k, y), on(k, y, 0.35), on(k, top, 0.35), on(k, top), [-side[0], 0, -side[2]], SIDE);
-      quad(on(k + 1, y), on(k + 1, y, 0.35), on(k + 1, top, 0.35), on(k + 1, top), side, SIDE);
+      quad(on(k, y), on(k, y, THICK), on(k, top, THICK), on(k, top), [-side[0], 0, -side[2]], SIDE);
+      quad(on(k + 1, y), on(k + 1, y, THICK), on(k + 1, top, THICK), on(k + 1, top), side, SIDE);
     }
   }
+  return walls;
 }
 
 const vertex = /* glsl */ `
@@ -477,10 +497,10 @@ const fragment = /* glsl */ `
 export function stairsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms: Record<string, THREE.IUniform>, file: StairFile, spot: (at: [number, number]) => readonly [x: number, z: number], small: boolean, mosaics: Mosaic[] = [], laid?: (x: number, z: number) => boolean) {
   const flights = flightsOf(file, spot), limits = small ? PHONE : DESKTOP, material = new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, side: THREE.DoubleSide });
   type Drawn = { mesh: THREE.Mesh | null; stretches: Stretch[]; walls: unknown; is: string };
-  let near: Flight[] = [], todo: Flight[] = [], cx = Infinity, cz = Infinity, walls: unknown = null, room: Room = () => 0;
+  let near: Flight[] = [], todo: Flight[] = [], again: Terrace[] = [], cx = Infinity, cz = Infinity, walls: unknown = null, room: Room = () => 0;
   const look = (): Room => { const free = roomOf(roads, world); return laid ? (x, z) => (laid(x, z) ? 0 : free(x, z)) : free; };
   const free = (d?: { mesh: THREE.Mesh | null }) => { if (d?.mesh) { d.mesh.removeFromParent(); d.mesh.geometry.dispose(); } };
-  const terraces = terracesOf(file, spot), floors = new Map<Terrace, { mesh: THREE.Mesh; y: number }>(), drawn = new Map<Flight, Drawn>(), tiled = new Map<Flight, { colors: Rgb[]; ribbons: Rgb[]; banks?: [Stretch, Bank][]; low: number; high: number }>(), planted: Plant[] = [];
+  const terraces = terracesOf(file, spot), floors = new Map<Terrace, { mesh: THREE.Mesh; y: number; walls: Wall[] }>(), drawn = new Map<Flight, Drawn>(), tiled = new Map<Flight, { colors: Rgb[]; ribbons: Rgb[]; banks?: [Stretch, Bank][]; low: number; high: number }>(), planted: Plant[] = [];
   // The colors run over all flights of a mosaic together, and over the landings between them.
   for (const m of mosaics) {
     const own = new Set(m.flights), all = flights.filter((f) => own.has(f.id) || f.joins.some((g) => g && f.kind === "landing" && own.has(g.id))), h = all.flatMap((f) => [f.line[0], f.line[f.line.length - 1]].map((p) => world.ground(...p)));
@@ -516,14 +536,24 @@ export function stairsOf(scene: THREE.Scene, roads: Roads, world: World, uniform
     mesh.position.set(...from); mesh.renderOrder = 10; scene.add(mesh);
     return mesh;
   };
-  const lay = (t: Terrace) => {
+  /** A terrace gets its floor at once, and its low walls when the steps around it are known. */
+  const lay = (t: Terrace, done = false) => {
     const y = terraceLevel(t, world.ground, roads);
     if (y === null || laid?.((t.box[0] + t.box[2]) / 2, (t.box[1] + t.box[3]) / 2)) return;
     const sheet: Sheet = { position: [], normal: [], color: [], tile: [] }, from: [number, number, number] = [t.ring[0][0], y, t.ring[0][1]];
-    // Where a flight begins or ends, across its whole width.
-    const gaps = flights.filter((f) => f.on?.includes(t)).flatMap((f) => [0, 1].filter((i) => f.on![i] === t).map((i) => { const at = f.line[i ? f.line.length - 1 : 0], to = f.line[i ? f.line.length - 2 : 1], l = Math.hypot(to[0] - at[0], to[1] - at[1]) || 1; return { at, dx: (to[0] - at[0]) / l, dz: (to[1] - at[1]) / l, half: (f.wides?.[i ? f.wides.length - 1 : 0] ?? f.wide) / 2 }; }));
-    drawTerrace(sheet, t, y, world.ground, from, (x, z) => gaps.some((g) => Math.abs((x - g.at[0]) * g.dz - (z - g.at[1]) * g.dx) < g.half + 0.1 && Math.abs((x - g.at[0]) * g.dx + (z - g.at[1]) * g.dz) < 1.5 + g.half * 0.4));
-    floors.set(t, { mesh: put(sheet, from), y });
+    // The low wall is open only where someone finds a step right behind it.
+    const [x0, z0, x1, z1] = t.box, steps = near.filter(({ box: [a, b, c, d] }) => a < x1 && c > x0 && b < z1 && d > z0).flatMap((f) => (drawn.get(f)?.stretches ?? []).map((v) => ({ v, box: f.box })));
+    const over = ([a, b, c, d]: Box, px: number, pz: number) => px >= a && px <= c && pz >= b && pz <= d;
+    // Where another terrace goes on at about this height, or higher.
+    const beyond = terraces.filter((o) => o !== t && o.box[0] < t.box[2] + 1 && o.box[2] > t.box[0] - 1 && o.box[1] < t.box[3] + 1 && o.box[3] > t.box[1] - 1 && (terraceLevel(o, world.ground, roads) ?? -Infinity) > y - WALL);
+    const walls = drawTerrace(sheet, t, y, world.ground, from, (x, z, out) => {
+      if (!done) return true;
+      const px = x + out[0] * 0.5, pz = z + out[1] * 0.5;
+      return world.ground(px, pz) > y - WALL || beyond.some((o) => over(o.box, px, pz) && within([px, pz], o.ring)) || steps.some(({ v, box }) => over(box, px, pz) && treadAt(v, px, pz) > y - WALL);
+    });
+    const old = floors.get(t);
+    if (old && JSON.stringify(old.walls) === JSON.stringify(walls)) return;
+    free(old); floors.set(t, { mesh: put(sheet, from), y, walls });
   };
   const make = (f: Flight) => {
     const stretches = stretchesOf(f, world.ground, room, roads); stretches.push(...ontoOf(f, stretches, world.ground, roads));
@@ -546,12 +576,14 @@ export function stairsOf(scene: THREE.Scene, roads: Roads, world: World, uniform
         cx = x; cz = z; walls = contact; room = look();
         near = flights.map((f) => [awayFrom(f, x, z), f] as const).filter(([d]) => d < limits.reach).sort((a, b) => a[0] - b[0]).slice(0, limits.most).map((v) => v[1]);
         for (const t of terraces) { const here = awayFrom(t, x, z) < limits.reach, d = floors.get(t); if (here && !d) lay(t); else if (!here && d) { free(d); floors.delete(t); } }
+        again = [...floors.keys()];
         const keep = new Set(near);
         for (const [f, d] of drawn) if (!keep.has(f)) { free(d); drawn.delete(f); }
         todo = near.filter((f) => !drawn.has(f) || drawn.get(f)!.walls !== walls);
       }
       const end = performance.now() + 1;
       while (todo.length && performance.now() < end) make(todo.shift()!);
+      if (!todo.length && again.length && performance.now() < end) lay(again.pop()!, true);
     },
     /** What someone at height `y` stands on: a step, where one is higher than `base`. Steps are solid down to the map's ground, so whoever is over that ground stands on top of them, however high they are. In a tunnel below they aren't lifted. */
     floor(x: number, y: number, z: number, base: number) {
@@ -564,11 +596,16 @@ export function stairsOf(scene: THREE.Scene, roads: Roads, world: World, uniform
       }
       return up;
     },
-    /** The wall of a terrace stops whoever stands below it. */
+    /** The wall of a terrace stops whoever stands below it, and its low wall whoever stands on it and doesn't jump over. */
     push(p: { x: number; y: number; z: number }, radius: number) {
       let touched = false;
       for (const [t, d] of floors) {
-        if (p.y > d.y - WALL || p.x < t.box[0] - radius || p.x > t.box[2] + radius || p.z < t.box[1] - radius || p.z > t.box[3] + radius) continue;
+        if (p.x < t.box[0] - radius || p.x > t.box[2] + radius || p.z < t.box[1] - radius || p.z > t.box[3] + radius) continue;
+        if (p.y > d.y - WALL) {
+          // Twice, because two walls meet in a corner.
+          if (p.y < d.y + PARAPET) { const on = within([p.x, p.z], t.ring); for (let i = 0; i < 2; i++) for (const w of d.walls) touched = aside(p, w, radius, on) || touched; }
+          continue;
+        }
         const { off, at } = edgeOf([p.x, p.z], t.ring), low = within([p.x, p.z], t.ring), by = low ? -(off + radius) : radius - off;
         // Under the terrace, or on stairs that go up to it.
         if (off < 1e-6 || by < -radius - 0.5 || (!low && by <= 0) || d.y - world.ground(...at) < WALL) continue;

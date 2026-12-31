@@ -189,9 +189,34 @@ test("a wide staircase and its terrace are kept, drawn and climbed", () => {
   // Its side wall stops whoever stands below it, and nobody is lifted over it.
   const p = { x: 8.1, y: ground(0, -14), z: -14 };
   assert.ok(s.push(p, 0.35) && p.x > 8.3, String(p.x));
-  assert.equal(s.push({ x: 8.1, y, z: -14 }, 0.35), false);
+  // The low wall keeps people on the terrace, walking or running at its closed sides, unless they jump over it.
+  const walk = (x, z, dx, dz, high = 0, steps = 60) => { const me = { x, y: y + high, z }; for (let i = 0; i < steps; i++) { me.x += dx; me.z += dz; s.push(me, 0.35); } return me; };
+  for (const pace of [0.03, 0.15, 0.3]) {
+    for (const z of [-12.8, -13.4, -14]) for (const side of [1, -1]) { const me = walk(0, z, side * pace, 0, 0, 12 / pace); assert.ok(Math.abs(me.x) < 7.4 && Math.abs(me.x) > 7.2, `${pace}: ${me.x}`); }
+  }
+  assert.ok(walk(6, -14, 0.1, 0, 1).x > 11);
+  // The stairs on both sides of it stay open, across their width.
+  for (const x of [-7, -3, 0, 4, 7]) assert.ok(Math.abs(walk(x, -14, 0, 0.1).z - -8) < 0.01, String(x));
+  for (const x of [-0.6, 0, 0.6]) assert.ok(walk(x, -15, 0, -0.1).z < -20, String(x));
+  // Whoever stands beside it at the same height isn't pulled in.
+  const out = { x: 8.1, y, z: -14 };
+  s.push(out, 0.35);
+  assert.ok(out.x < 7.4 || out.x >= 8.3, String(out.x));
   s.dispose();
   assert.equal(scene.children.length, 0);
+});
+test("no low wall stands between two terraces that lie side by side", () => {
+  // Two terraces side by side, both 3 m over the ground around them.
+  const file = { flights: [], terraces: [["w1", stairsFrom([...three, on], place, [land(foot), land(terrace)]).terraces[0][1]], ["w2", stairsFrom([...three, on], place, [land(foot), land(terrace)]).terraces[0][1]]] };
+  const [a, b] = terracesOf(file, spot), open = { near: () => [], away: () => 99 };
+  for (const p of b.ring) p[0] += 16.2;
+  b.box[0] += 16.2; b.box[2] += 16.2;
+  const ground = (x, z) => (x > -8.2 && x < 24.4 && z < -11.8 && z > -17.2 ? 3 : 0), s = stairsOf(new THREE.Scene(), open, { ground, near: () => [], decksBy: () => [], push: () => false }, {}, file, spot, false);
+  s.follow(0, -14);
+  const me = { x: 0, y: terraceLevel(a, ground, open), z: -14.5 };
+  for (let i = 0; i < 400; i++) { me.x += 0.1; s.push(me, 0.35); }
+  assert.ok(me.x > 23 && me.x < 24.2, String(me.x));
+  s.dispose();
 });
 test("a terrace that a street runs over, or on a steep hill, isn't raised", () => {
   const file = { flights: [], terraces: [["w91", stairsFrom([...three, on], place, [land(foot), land(terrace)]).terraces[0][1]]] }, [t] = terracesOf(file, spot), open = { near: () => [], away: () => 99 };
