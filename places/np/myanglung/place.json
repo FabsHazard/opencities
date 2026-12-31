@@ -3,34 +3,16 @@
   "name": "Myanglung",
   "region": "Koshi Province",
   "country": "Nepal",
-  "names": {
-    "ja": {
-      "name": "テラトゥム",
-      "region": "コシ州"
-    },
-    "hi": {
-      "name": "तेह्रथुम जिल्ला",
-      "region": "कोशी प्रदेश"
-    },
-    "pl": {
-      "name": "Tehrathum"
-    },
-    "ne": {
-      "name": "तेह्रथुम",
-      "region": "कोशी प्रदेश"
-    }
-  },
   "kind": "city",
   "center": [
     27.14132,
     87.51701
   ],
   "reach": 5400,
-  "population": 88731,
-  "populationSource": "https://www.wikidata.org/wiki/Q28585",
-  "qualifies": "Myanglung has about 88,731 people.",
-  "osm": "relation/4589465",
-  "wikidata": "Q28585",
+  "population": 18750,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/08__tehrathum/",
+  "qualifies": "Myanglung has about 18,750 people.",
+  "osm": "relation/12378776",
   "style": "city",
   "maintainers": [
     "meravi"
@@ -91,8 +73,25 @@
       "name": "Kalika School"
     },
     {
-      "id": "w747484060",
-      "name": "Kalika School East Building"
+      "id": "n4607340590",
+      "name": "Terhathum District Hospital",
+      "shape": [
+        {
+          "ends": [
+            [
+              27.12902,
+              87.5347
+            ],
+            [
+              27.12916,
+              87.5347
+            ]
+          ],
+          "width": 20,
+          "low": 1116,
+          "high": 1128
+        }
+      ]
     }
   ]
 }
