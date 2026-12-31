@@ -31,7 +31,7 @@ export function groupOf(paths) {
 /** What a person decides whatever a reader says: rights, keys, privacy, licenses, costs and the scripts that merge. */
 const PERSON = [
   [/^\.github\//, "workflows"], [/(^|\/)package(-lock)?\.json$/, "dependencies"], [/^(LICENSE|SECURITY\.md|ATTRIBUTION\.md)$|(^|\/)SOURCES\.md$/, "licenses and credits"],
-  [/^site\/scripts\/(auto-merge|by-rule|clearing|claude-review|decided|deep-reader|finish|kinds|place-lane|pull-request|sandbox|take-back|train)\.mjs$/, "what merges"],
+  [/^site\/scripts\/(auto-merge|by-rule|clearing|claude-review|decided|deep-reader(-test)?|finish|kinds|place-lane|pull-request|sandbox|take-back|train)\.mjs$/, "what merges"],
   [/^live\/|^site\/src\/(lib\/(analytics|decide|live|mcp-count|sign-in)|app\/api\/)/, "privacy and sign-in"],
 ];
 export const personFor = (paths) => PERSON.filter(([r]) => paths.some((f) => r.test(f))).map(([, why]) => why);
@@ -163,7 +163,8 @@ export function report(a) {
   ].join("\n");
 }
 
-async function readIn(folder) {
+/** Reads what `trees` put into the folder, and gives back the answer that it saves there. */
+export async function readIn(folder) {
   const model = process.env.DEEP_READER_MODEL || "claude-sonnet-5-6", pull = JSON.parse(readFileSync(join(folder, "pull.json"), "utf8"));
   if (!PRICES[model]) throw new Error(`There is no price for ${model}`);
   const page = (f) => readFileSync(join(fileURLToPath(import.meta.url), "../../../.github", f), "utf8"), task = page("deep-reader.md").split(/^## The task$/m)[1];
@@ -193,6 +194,7 @@ async function readIn(folder) {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, report(all));
   // No words from Claude or the pull request in the log, because GitHub obeys some lines there.
   console.log(`#${number} ${all.verdict ?? "no answer"}, would merge: ${all.would}, ${all.commands} commands, $${all.cost.toFixed(2)}`);
+  return all;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
