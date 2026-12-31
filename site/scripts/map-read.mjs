@@ -4,9 +4,6 @@ import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
-import { getJson } from "../../packages/opencities/src/builder/net.mjs";
-import { isDistrict } from "../../packages/opencities/src/builder/places.mjs";
-
 const CHECK = fileURLToPath(new URL("scene-check.mjs", import.meta.url));
 /** The settings that git and gh need, also behind a proxy. */
 const NEEDS = /^(PATH|HOME|GH_TOKEN|GIT_SSL_CAINFO|SSL_CERT_(FILE|DIR)|(HTTPS?|NO)_PROXY)$/i;
@@ -31,24 +28,15 @@ export function inTurn(look) {
 }
 const lookInTurn = inTurn(lookAt);
 
-/** The entries on the map that new cities say they are, by id. */
-const entriesOf = async (ids) => new Map((await getJson(`https://nominatim.openstreetmap.org/lookup?${new URLSearchParams({ osm_ids: ids.map((o) => o[0].toUpperCase() + o.split("/")[1]).join(","), format: "jsonv2", extratags: "1", addressdetails: "1", "accept-language": "en" })}`, { tries: 2, timeout: 20_000 })).map((r) => [`${r.osm_type}/${r.osm_id}`, r]));
-
-/** Which of these new cities are a whole district on the map, so that the site would show the district's people and names. When the map can't be asked, that says nothing against anyone. */
-export async function districtsIn(places, ask = entriesOf) {
-  const cities = places.filter((p) => p.osm), found = cities.length ? await ask([...new Set(cities.map((p) => p.osm))].slice(0, 50)).catch((e) => { console.log(`No look at the districts: ${e.message}`); return new Map(); }) : new Map();
-  return cities.filter((p) => found.has(p.osm) && isDistrict(found.get(p.osm))).map(({ place, osm }) => ({ file: `${place}/place.json`, problem: `\`osm\` is https://www.openstreetmap.org/${osm}, which is a whole district on the map and not the town. So the population, the names in other languages and the Wikidata entry are the district's.`, change: "Run `npm run new` again with the entry of the town or municipality itself, such as \"Siraha Municipality\". If the town and the district are one and the same, say so here, and a person decides." }));
-}
-
 /** What the check says about the new places of a pull request: `faults` for the author, and `notes` for the reviewer. */
-export async function mapRead(number, sha, files, all, look = lookInTurn, districts = districtsIn) {
+export async function mapRead(number, sha, files, all, look = lookInTurn) {
   if (!mayAddPlace(files, all)) return { faults: [], notes: [] };
   let places;
   try { places = (await look(number, sha)).places.filter((p) => p.new); } catch (e) {
     console.log(`No look at the map: ${e.killed ? "it took too long" : e.message}`);
     return { faults: [], notes: ["The map check couldn't run, so please look for buildings in the air, in the ground and in water yourself."] };
   }
-  const told = (f) => `${f.name ?? f.id ?? "a building"}${f.at ? ` at ${f.at.join(", ")}` : ""} ${f.text}`, faults = await districts(places), notes = [];
+  const told = (f) => `${f.name ?? f.id ?? "a building"}${f.at ? ` at ${f.at.join(", ")}` : ""} ${f.text}`, faults = [], notes = [];
   for (const { place, findings, problem } of places) {
     if (problem) { notes.push(`The map check couldn't read ${place}: ${problem}.`); continue; }
     const of = (severity) => { const l = findings.filter((f) => f.severity === severity), more = l.length - SHOWN; return l.length ? `${l.slice(0, SHOWN).map(told).join("; ")}${more > 0 ? `; and ${more} more` : ""}` : null; }, wrong = of("error"), odd = of("warning");

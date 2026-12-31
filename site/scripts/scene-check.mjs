@@ -5,7 +5,7 @@
 //   node site/scripts/scene-check.mjs 996 --json out.json  the same, and everything it found as JSON. "-" prints only the JSON
 //   node site/scripts/scene-check.mjs --head <commit> --main <commit> [--place in/kovalam]
 //
-// It reads files from git as data. It never runs or checks out anything from the pull request, and it changes nothing on GitHub or in your files.
+// It reads files from git as data. It never runs or checks out anything from the pull request, and it changes nothing on GitHub or in your files. Only for a new city does it also ask OpenStreetMap, once, what its entry there is.
 // A shallow copy gets only the commits it asks for, without what came before them, so run `git fetch --unshallow` there before you merge main.
 // An `error` is most likely a fault and a `warning` is worth a look. `info` is as common in places that were merged, so it says little by itself.
 // What it finds is advice for a reviewer, so it ends well however much there is. It only fails when it couldn't look.
@@ -15,6 +15,8 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { area, boxOf, inside, project } from "../../packages/opencities/src/builder/geo.mjs";
+import { getJson } from "../../packages/opencities/src/builder/net.mjs";
+import { isDistrict } from "../../packages/opencities/src/builder/places.mjs";
 import { cornersOf } from "../../packages/opencities/src/builder/models.mjs";
 import { onRoads, within } from "../../packages/opencities/src/builder/standing.mjs";
 
@@ -368,7 +370,7 @@ function besideIn({ now, version }) {
   });
 }
 
-const ORDER = ["error", "warning", "info"], KINDS = ["missing-model", "disappeared", "landmark", "bridge", "floating", "buried", "under-model", "twice", "height", "in-water", "on-road"];
+const ORDER = ["error", "warning", "info"], KINDS = ["district", "missing-model", "disappeared", "landmark", "bridge", "floating", "buried", "under-model", "twice", "height", "in-water", "on-road"];
 
 /**
  * Everything worth a look in a place. `head` and `main` are the place as `versionAt` reads it, and `main` is null for a new one.
@@ -433,6 +435,17 @@ async function leftAt(main, head) {
   return base;
 }
 
+/** The entries on the map that new cities say they are, by id. */
+const entriesOf = async (ids) => new Map((await getJson(`https://nominatim.openstreetmap.org/lookup?${new URLSearchParams({ osm_ids: ids.map((o) => o[0].toUpperCase() + o.split("/")[1]).join(","), format: "jsonv2", extratags: "1", addressdetails: "1", "accept-language": "en" })}`, { tries: 2, timeout: 20_000 })).map((r) => [`${r.osm_type}/${r.osm_id}`, r]));
+
+/** Adds a finding to each new city that is a whole district on the map, so that the site would show the district's people and names. When the map can't be asked, that says nothing against anyone. `cities` holds pairs of a place in the answer and its place.json. */
+export async function findDistricts(cities, ask = entriesOf) {
+  const list = cities.filter(([, { kind, osm }]) => kind === "city" && /^(node|way|relation)\/\d+$/.test(osm));
+  if (!list.length) return;
+  const found = await ask([...new Set(list.map(([, { osm }]) => osm))].slice(0, 50)).catch((e) => { console.error(`No look at the districts: ${e.message}`); return new Map(); });
+  for (const [about, { osm, name }] of list) if (found.has(osm) && isDistrict(found.get(osm))) about.findings.unshift({ kind: "district", severity: "error", id: null, name: String(name), at: null, numbers: {}, text: `points to a whole district in \`osm\` in place.json (https://www.openstreetmap.org/${osm}), and not to the town. So its population, its names in other languages and its Wikidata entry are the district's. Run \`npm run new\` again with the town or municipality itself. If the town and the district are one and the same, say so` });
+}
+
 /** Checks every place that a pull request changes, and returns what the JSON holds. */
 export async function sceneCheck({ pr = null, head, main, place }) {
   const full = (c) => say("rev-parse", "--verify", "--end-of-options", `${c}^{commit}`);
@@ -448,7 +461,7 @@ export async function sceneCheck({ pr = null, head, main, place }) {
   const base = await leftAt(main, head);
   if (base === head && !place) throw new Error("Main has everything of this pull request already. To check it as it was, add --main with the commit before its merge.");
   const changed = place ? [place] : [...new Set(say("diff", "--name-only", "--no-renames", "-z", base, head).split("\0").flatMap((f) => /^places\/[^/]+\/[^/]+(?=\/(place|scene)\.json$|\/(buildings|bridges|models)\/)/.exec(f)?.[0] ?? []))].sort();
-  const places = [];
+  const places = [], cities = [];
   for (const p of changed) {
     const about = { place: p, new: false, findings: [], problem: null };
     places.push(about);
@@ -457,10 +470,11 @@ export async function sceneCheck({ pr = null, head, main, place }) {
       const now = versionAt(head, p), was = versionAt(main, p), moved = was && drawnFrom(base, p) !== drawnFrom(main, p);
       about.new = !was;
       if (!now) throw new Error("it has no scene.json at the head of this pull request");
-      if (about.new && now.place.kind === "city" && /^(node|way|relation)\/\d+$/.test(now.place.osm)) about.osm = now.place.osm;
+      if (about.new) cities.push([about, now.place]);
       about.findings = await findingsIn({ head: now, main: was, base: moved ? versionAt(base, p) : null });
     } catch (e) { about.problem = plain(e?.message ?? e).trim() || "it can't be read"; }
   }
+  await findDistricts(cities);
   return { version: 1, pr, head, main, base, places };
 }
 

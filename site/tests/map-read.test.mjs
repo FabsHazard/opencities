@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { districtsIn, inTurn, mapRead, mayAddPlace, withMap } from "../scripts/map-read.mjs";
+import { inTurn, mapRead, mayAddPlace, withMap } from "../scripts/map-read.mjs";
 
 const ADDS = [{ filename: "places/us/boise/place.json", status: "added" }], ANSWER = { verdict: "pass", summary: "Fine", findings: [{ file: "a", problem: "b", change: "c" }] };
 const fault = (severity, i = 0) => ({ kind: "landmark", severity, id: `w${i}`, name: `Tower ${i}`, at: [43.6, -116.2], text: "is wholly under the ground" });
@@ -49,14 +49,4 @@ test("maps are looked at one after the other, and one that fails doesn't stop th
   const look = inTurn(async (n) => { most = Math.max(most, ++now); await new Promise((r) => setTimeout(r, 2)); now--; if (n === 2) throw new Error("no"); return n; });
   assert.deepEqual((await Promise.allSettled([1, 2, 3].map((n) => look(n)))).map((r) => r.value ?? r.reason.message), [1, "no", 3]);
   assert.equal(most, 1);
-});
-
-test("a new town that is a whole district on the map goes back to its author", async () => {
-  const entries = new Map([["relation/1", { addresstype: "county", address: { country_code: "np" } }], ["node/2", { addresstype: "town" }], ["relation/3", { addresstype: "county", address: { country_code: "gb" } }], ["relation/4", { addresstype: "province", extratags: { linked_place: "city" } }]]);
-  const towns = [...entries.keys(), "way/5"].map((osm, i) => place([], { place: `places/np/t${i}`, osm })), look = async () => ({ places: towns });
-  const { faults } = await mapRead(7, "abc", ADDS, true, look, (l) => districtsIn(l, async () => entries));
-  assert.deepEqual(faults.map((f) => f.file), ["places/np/t0/place.json"]); assert.match(faults[0].problem, /relation\/1, which is a whole district/);
-  assert.equal(withMap(ANSWER, { faults }).verdict, "stop");
-  assert.deepEqual(await districtsIn(towns, async () => { throw new Error("busy"); }), [], "a map that doesn't answer stops nobody");
-  assert.deepEqual(await districtsIn([place([])], () => assert.fail("nothing to ask")), []);
 });
