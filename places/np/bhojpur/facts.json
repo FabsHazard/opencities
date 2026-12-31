@@ -1,0 +1,24 @@
+{
+  "w506465161": {
+    "name": "Tourist House"
+  },
+  "w517732003": {
+    "name": "Pauwa Dunma Gaunpalika office",
+    "use": "house",
+    "website": "https://www.pauwadungmamun.gov.np/"
+  },
+  "w517732046": {
+    "name": "Pauwa Dunma Gaupalika Office",
+    "use": "government",
+    "website": "http://www.pauwadungamun.gov.np/"
+  },
+  "w745657472": {
+    "name": "Arun Municipal Office",
+    "use": "government",
+    "website": "https://www.arunmun.gov.np/"
+  },
+  "n2864061487": {
+    "name": "Rastriya Banijya Bank",
+    "use": "bank"
+  }
+}

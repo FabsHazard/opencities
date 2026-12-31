@@ -1,0 +1,118 @@
+{
+  "id": "np/bhojpur",
+  "name": "Bhojpur",
+  "region": "Koshi Province",
+  "country": "Nepal",
+  "names": {
+    "ja": {
+      "name": "ボージプル",
+      "region": "コシ州"
+    },
+    "hi": {
+      "name": "भोजपुर जिल्ला",
+      "region": "कोशी प्रदेश"
+    },
+    "pl": {
+      "name": "Bhojpur"
+    },
+    "ne": {
+      "name": "भोजपुर जिल्ला",
+      "region": "कोशी प्रदेश"
+    }
+  },
+  "kind": "city",
+  "center": [
+    27.1743,
+    87.09348
+  ],
+  "reach": 6000,
+  "population": 157923,
+  "populationSource": "https://www.wikidata.org/wiki/Q2284812",
+  "qualifies": "Bhojpur has about 157,923 people.",
+  "osm": "relation/4589467",
+  "wikidata": "Q2284812",
+  "style": "city",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 8149,
+    "drawn": 8149,
+    "recorded": 0,
+    "floors": 0,
+    "guessed": 8149,
+    "sections": 0,
+    "bridges": 0,
+    "trees": 44102,
+    "mappedTrees": 0
+  },
+  "relief": 1639,
+  "built": "2026-12-31",
+  "added": "2026-12-31",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "view": {
+    "at": [
+      27.1743,
+      87.09348
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w745657472",
+      "name": "Arun Municipal Office"
+    },
+    {
+      "id": "w517732046",
+      "name": "Pauwa Dunma Gaupalika Office"
+    },
+    {
+      "id": "w517732003",
+      "name": "Pauwa Dunma Gaunpalika office"
+    },
+    {
+      "id": "w506465161",
+      "name": "Tourist House"
+    },
+    {
+      "id": "n2864061487",
+      "name": "Rastriya Banijya Bank",
+      "shape": [
+        {
+          "ends": [
+            [
+              27.16765,
+              87.05072
+            ],
+            [
+              27.16779,
+              87.05072
+            ]
+          ],
+          "width": 16,
+          "low": 0,
+          "high": 20
+        }
+      ]
+    }
+  ],
+  "private": [
+    "w540116542"
+  ]
+}
