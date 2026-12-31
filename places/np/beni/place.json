@@ -4,16 +4,8 @@
   "region": "Gandaki Province",
   "country": "Nepal",
   "names": {
-    "ja": {
-      "name": "ミャグディ",
-      "region": "ガンダキ州"
-    },
-    "hi": {
-      "name": "म्याग्दी",
-      "region": "गण्डकी प्रदेश"
-    },
     "ne": {
-      "name": "म्याग्दी",
+      "name": "बेनी",
       "region": "गण्डकी प्रदेश"
     }
   },
@@ -23,11 +15,11 @@
     83.56664
   ],
   "reach": 6000,
-  "population": 107033,
-  "populationSource": "https://www.wikidata.org/wiki/Q28624",
-  "qualifies": "Beni has about 107,033 people.",
-  "osm": "relation/4588146",
-  "wikidata": "Q28624",
+  "population": 32697,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/myagdi/4302__beni/",
+  "qualifies": "Beni Municipality has about 32,697 people.",
+  "osm": "relation/10515349",
+  "wikidata": "Q2096921",
   "style": "city",
   "maintainers": [
     "meravi"
@@ -75,16 +67,16 @@
   },
   "landmarks": [
     {
-      "id": "w829945731",
-      "name": "Office of Ward no 5 Jaljala Municipality"
+      "id": "w237764283",
+      "name": "Ruchee Cinema Hall"
     },
     {
-      "id": "w348734225",
-      "name": "DHAULAGIRI HOTEL & LODGE,BASKHARKA"
+      "id": "w348158621",
+      "name": "Sherchan Guest House"
     },
     {
-      "id": "w348790364",
-      "name": "Banskharka community dining hall"
+      "id": "w348782245",
+      "name": "GC's Fast & Fresh Restaurant"
     },
     {
       "id": "w370234140",
