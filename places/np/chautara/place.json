@@ -3,17 +3,23 @@
   "name": "Chautara",
   "region": "Bagmati Province",
   "country": "Nepal",
+  "names": {
+    "ne": {
+      "name": "चौतारा",
+      "region": "बागमती प्रदेश"
+    }
+  },
   "kind": "city",
   "center": [
     27.75133,
     85.72678
   ],
   "reach": 6000,
-  "population": 287798,
-  "populationSource": "https://www.openstreetmap.org/relation/4583254",
-  "qualifies": "Chautara has about 287,798 people.",
-  "osm": "relation/4583254",
-  "wikidata": "Q28445",
+  "population": 42668,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/sindhupalchowk/2304__chautara_sangachokgadhi/",
+  "qualifies": "Chautara Sangachokgadhi Municipality has about 42,668 people.",
+  "osm": "relation/10534608",
+  "wikidata": "Q1847588",
   "style": "city",
   "maintainers": [
     "meravi"
