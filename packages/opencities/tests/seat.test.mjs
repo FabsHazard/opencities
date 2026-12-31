@@ -51,3 +51,11 @@ test("a place without tracks on the bridge keeps its file as it is", () => {
   const other = { tracks: rails.tracks.slice(3) };
   assert.equal(seatOn(other, spec, place, scene), other);
 });
+
+test("tracks far over their old height come down beyond the bridge without a drop", () => {
+  const low = { tracks: [[1, ...line([-1700, 12, 6], [-1620, 12, 6])], [2, ...line([-1620, 12, 6], [-1000, 12, 20], [-500, 12, 6], [500, 12, 6], [1620, 12, 6])], [1, ...line([1620, 12, 6], [1700, 12, 6])]] };
+  const up = seatOn(low, { ...spec, rails: 45 }, place, scene);
+  near(heightAt(up.tracks, 0)[1], 45, "on the bridge");
+  for (let x = -1690; x < 1690; x += 10) { const fall = Math.abs(heightAt(up.tracks, x + 10)[1] - heightAt(up.tracks, x)[1]) / 10; assert.ok(fall < 0.06, `${(fall * 100).toFixed(1)}% at ${x} m`); }
+  near(heightAt(up.tracks, -1000)[1], 30, "a track that rises toward them is met sooner");
+});

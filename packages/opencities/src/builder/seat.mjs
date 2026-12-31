@@ -30,7 +30,7 @@ const onto = (q, c, d) => { const x = d.x - c.x, y = d.y - c.y; return Math.max(
 const BESIDE = 6, STEP = 30, STATION = 15, BEYOND = 1500;
 /** How much of a bridge a track runs over when it is the bridge's own. */
 const MOST = 0.6;
-/** How many meters a moved track goes back toward its old height in each meter beyond the bridge, the steepest it leaves a spot that can't move, and how far apart in height two spots can be and still belong to one track. */
+/** How many meters a moved track goes back toward its old height in each meter beyond the bridge, and more where the old one comes to meet it, the steepest it leaves a spot that can't move, and how far apart in height two spots can be and still belong to one track. */
 const EASE = 0.03, STEEPEST = 0.05, SAME = 3;
 /** The kinds of track in `rails.json` that are a bridge: 2 and 3, and 4 and 5 are the same two without posts. */
 const RAISED = 2, HUNG = 4, raised = ([kind]) => kind >= RAISED && kind < HUNG + 2;
@@ -38,7 +38,7 @@ const RAISED = 2, HUNG = 4, raised = ([kind]) => kind >= RAISED && kind < HUNG +
 /** Goes along the tracks from some spots on, with what is left of a value after each piece, and keeps the best for every spot. */
 function spread(nodes, start, step, better) {
   const best = new Map(start), todo = [...best.keys()];
-  for (const i of todo) for (const [o, long] of nodes[i].next) { const v = step(best.get(i), long, o); if (v !== null && (!best.has(o) || better(v, best.get(o)))) { best.set(o, v); todo.push(o); } }
+  for (const i of todo) for (const [o, long] of nodes[i].next) { const v = step(best.get(i), long, o, i); if (v !== null && (!best.has(o) || better(v, best.get(o)))) { best.set(o, v); todo.push(o); } }
   return best;
 }
 
@@ -90,7 +90,7 @@ export function seatOn(rails, b, { center, reach }, scene) {
 
   const fixed = spread(nodes, nodes.flatMap((n, i) => (n.fixed ? [[i, { far: 0, up: n.up }]] : [])), ({ far, up }, d) => (far + d > BEYOND ? null : { far: far + d, up }), (v, w) => v.far < w.far - 0.01);
   const by = nodes.map((n, i) => { if (!n.held) return 0; const f = fixed.get(i), room = (f?.far ?? Infinity) * STEEPEST, want = wanted(n); return (f ? Math.max(f.up - room, Math.min(f.up + room, want)) : want) - n.up; });
-  const moves = spread(nodes, nodes.flatMap((n, i) => (n.held ? [[i, by[i]]] : [])), (v, d, o) => { const left = Math.min(Math.abs(v) - EASE * d, (fixed.get(o)?.far ?? Infinity) * EASE); return nodes[o].held || left <= 0 ? null : Math.sign(v) * left; }, (v, w) => Math.abs(v) > Math.abs(w) + 0.01);
+  const moves = spread(nodes, nodes.flatMap((n, i) => (n.held ? [[i, by[i]]] : [])), (v, d, o, n) => { const left = Math.min(Math.abs(v), Math.abs(v) + Math.sign(v) * (nodes[n].up - nodes[o].up)) - EASE * d, room = (fixed.get(o)?.far ?? Infinity) * STEEPEST; return nodes[o].held || Math.min(left, room) <= 0 ? null : Math.sign(v) * Math.min(left, room); }, (v, w) => Math.abs(v) > Math.abs(w) + 0.01);
   for (const [i, v] of moves) by[i] = v;
   const moved = ways.map((way) => way?.some((n) => Math.abs(by[n]) > 0.15)), posts = lines.map((line, i) => rails.tracks[i][0] < HUNG && line?.some((_, k) => own(i, k)));
   if (!moved.some(Boolean) && !posts.some(Boolean)) return rails;
