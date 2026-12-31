@@ -1,0 +1,146 @@
+{
+  "id": "w172106391",
+  "name": "Catedral de Punta Arenas",
+  "by": "FabsHazard",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/172106391",
+    "https://commons.wikimedia.org/wiki/File:Catedral_de_la_ciudad_de_Punta_Arenas%2C_Chile.JPG"
+  ],
+  "notes": "The front faces the plaza. Side aisles step down from the nave. Simple volumes based on the mapped outline. Heights, colors and roof profiles are estimates. Visual reference by Javier Mansilla G. (CC BY-SA 3.0). No image textures. Checked 2026-12-31.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -53.1624301,
+          -70.9099342
+        ],
+        [
+          -53.1626179,
+          -70.9094411
+        ],
+        [
+          -53.1624739,
+          -70.9092886
+        ],
+        [
+          -53.1622861,
+          -70.9097817
+        ]
+      ],
+      "base": 0,
+      "top": 1.4,
+      "wall": "#92857a",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          -53.1624605,
+          -70.9099663
+        ],
+        [
+          -53.1624894,
+          -70.9098905
+        ],
+        [
+          -53.162459,
+          -70.9098584
+        ],
+        [
+          -53.1624301,
+          -70.9099342
+        ]
+      ],
+      "base": 0,
+      "top": 7,
+      "wall": "#ebe3cf",
+      "windows": "separate",
+      "roof": "gable",
+      "roofHeight": 1.7,
+      "roofColor": "#97493f"
+    },
+    {
+      "outline": [
+        [
+          -53.1624301,
+          -70.9099342
+        ],
+        [
+          -53.1626179,
+          -70.9094411
+        ],
+        [
+          -53.1625876,
+          -70.909409
+        ],
+        [
+          -53.1623998,
+          -70.9099021
+        ]
+      ],
+      "base": 1.4,
+      "top": 9,
+      "wall": "#ebe3cf",
+      "windows": "separate",
+      "roof": "slope",
+      "roofHeight": 1.2,
+      "roofColor": "#97493f",
+      "slopeToward": 212
+    },
+    {
+      "outline": [
+        [
+          -53.1623164,
+          -70.9098138
+        ],
+        [
+          -53.1625042,
+          -70.9093207
+        ],
+        [
+          -53.1624739,
+          -70.9092886
+        ],
+        [
+          -53.1622861,
+          -70.9097817
+        ]
+      ],
+      "base": 1.4,
+      "top": 9,
+      "wall": "#ebe3cf",
+      "windows": "separate",
+      "roof": "slope",
+      "roofHeight": 1.2,
+      "roofColor": "#97493f",
+      "slopeToward": 32
+    },
+    {
+      "outline": [
+        [
+          -53.1623998,
+          -70.9099021
+        ],
+        [
+          -53.1625876,
+          -70.909409
+        ],
+        [
+          -53.1625042,
+          -70.9093207
+        ],
+        [
+          -53.1623164,
+          -70.9098138
+        ]
+      ],
+      "base": 1.4,
+      "top": 14,
+      "wall": "#ebe3cf",
+      "windows": "none",
+      "roof": "gable",
+      "roofHeight": 3,
+      "roofColor": "#97493f"
+    }
+  ]
+}
