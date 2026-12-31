@@ -4,6 +4,7 @@ import { trianglesOf } from "./engine/heavy.ts";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
+import { blockedRoads } from "./builder/blocked.mjs";
 import { area, inside, METERS, project } from "./builder/geo.mjs";
 import { KINDS as FURNITURE, mayFill, PAINTS } from "./builder/furniture.mjs";
 import { latin, signPlace, signStyle, twoLines } from "./builder/signs.mjs";
@@ -31,6 +32,7 @@ import { KINDS as BOXES, postOf } from "./engine/postbox-kinds.mjs";
 import { nameOnly, phoneIn } from "./private.mjs";
 import { checkWithin, placesIn } from "./within.mjs";
 import { CLOSED } from "./sources.mjs";
+import { inOrder } from "./side-by-side.mjs";
 import { adviseOn, allChangedSince, asBefore, baseOf, before, changedSince, checkContribution, citesWiki, OWNERS, placesTouched } from "./changed.mjs";
 
 const MB = 1024 * 1024, HEX = /^#[0-9a-f]{6}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[nwr]\d+$/, NAME = /^[a-z0-9-]+$/;
@@ -650,7 +652,10 @@ export function checkRails(rails) {
   return out;
 }
 
-/** Whether the tracks still lie on the ground, or were left where the ground was before it was read again. Only a map with over a kilometer of track on the ground can say. */
+/**
+ * Whether the tracks still lie on the ground, or were left where the ground was before it was read again. Only a map with over a kilometer of track on the ground can say.
+ * Tracks are too gentle for steep ground, so on a hilly map most of them may lie on banks. But they always touch the hilltops, unless the ground has gone down under all of them. So the lowest tenth says whether they are too high.
+ */
 export function checkRailGround({ tracks }, hills) {
   const ground = groundOf(hills), off = [];
   for (const [kind, ...line] of tracks) {
@@ -658,8 +663,9 @@ export function checkRailGround({ tracks }, hills) {
     let x = 0, y = 0, up = 0;
     for (let i = 0; i < line.length; i += 3) { const n = i ? Math.max(1, Math.ceil(Math.hypot(line[i], line[i + 1]) / 250)) : 1; for (let k = 1; k <= n; k++) off.push((up + (line[i + 2] * k) / n) / 10 - ground((x + (line[i] * k) / n) / 10, -(y + (line[i + 1] * k) / n) / 10)); x += line[i]; y += line[i + 1]; up += line[i + 2]; }
   }
-  const middle = off.sort((a, b) => a - b)[off.length >> 1];
-  return off.length >= 40 && (middle < -1.5 || middle > 4) ? [`most tracks lie ${Math.abs(middle).toFixed(0)} m ${middle < 0 ? "under" : "over"} the ground, because the ground has changed since. Run "npm run trains" for this place`] : [];
+  off.sort((a, b) => a - b);
+  const middle = off[off.length >> 1], low = off[Math.floor(off.length / 10)];
+  return off.length >= 40 && (middle < -1.5 || low > 2) ? [`${low > 2 ? `nearly all tracks lie at least ${low.toFixed(0)} m over` : `most tracks lie ${-middle.toFixed(0)} m under`} the ground, because the ground has changed since. Run "npm run trains" for this place`] : [];
 }
 
 /** `postboxes.json` is made by a command: [map id, latitude, longitude, kind, paint], with the last two only where the map says something. */
@@ -1037,8 +1043,11 @@ export function checkChanges(folder, base, files, author) {
   if (author && !old && ![author, ...OWNERS].some((n) => place.maintainers?.some((m) => m.toLowerCase() === n.toLowerCase()))) bad.push(`place.json: "maintainers" must list ${author}, who opened the pull request, so the contributors page credits them`);
   for (const f of mine) if (/\/(buildings|bridges|businesses|models)\/[^/]+\.json$/.test(f)) { const x = json(f); if (!x) continue; const was = before(base, f); if (citesWiki(x, was)) wiki.push(x.name ?? f); for (const m of checkContribution(x, was, { author, maintainers: place.maintainers })) bad.push(`${f.slice(path.length + 1)}: ${m}`); }
   const cited = wiki.length ? [`Wikipedia or Wikidata is a source for ${wiki.slice(0, 5).join(", ")}${wiki.length > 5 ? ` and ${wiki.length - 5} more` : ""}. That is fine, but if you know a better page, such as the building's own site, link that instead`] : [];
-  if (!mine.some((f) => /\/(place|scene|facts)\.json$/.test(f))) return { bad, look: cited, ideas: [] };
-  const scene = json(join(folder, "scene.json")), list = (kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => json(join(folder, kind, f))).filter(Boolean) : []);
+  const list = (kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => json(join(folder, kind, f))).filter(Boolean) : []);
+  const bridges = mine.some((f) => /\/(scene\.json|(bridges|buildings)\/[^/]+\.json)$/.test(f)) ? list("bridges").filter((b) => b.ends?.length === 2) : [], full = mine.some((f) => /\/(place|scene|facts)\.json$/.test(f)), scene = full || bridges.length ? json(join(folder, "scene.json")) : null;
+  const across = bridges.length ? blockedRoads(scene, bridges, place.center, list("buildings")) : [];
+  if (across.length) cited.push(`${across.slice(0, 5).join(", ")}${across.length > 5 ? ` and ${across.length - 5} more` : ""} stand${across.length > 1 ? "" : "s"} across the road of a bridge, so nobody can pass. End it below the road, or leave an opening`);
+  if (!full) return { bad, look: cited, ideas: [] };
   const shaped = new Set([...list("buildings").map((b) => b.id), ...list("models").flatMap((m) => [m.building, ...(m.replaces ?? [])])]);
   try { const { look, ideas } = adviseOn(place, scene, { facts: json(join(folder, "facts.json")) ?? {}, sights: json(join(folder, "sights.json"))?.sights ?? {}, outlines: outlinesOf(scene), shaped }); return { bad, look: [...cited, ...look], ideas }; } catch (e) { return { bad: [...bad, `can't be compared: ${e.message}`], look: cited, ideas: [] }; }
 }
@@ -1055,8 +1064,28 @@ export function sizeLine({ download, shapes }, old, limits) {
 /** On GitHub, each line also shows on the pull request. */
 const note = (kind, m) => { if (process.env.GITHUB_ACTIONS) console.log(`::${kind}::${m.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A")}`); };
 
+/** Checks one place, and gives what to say about it: lines for the log, whose kind is null, and those that GitHub shows on the pull request. `more` comes from `check`, and a thread can take it too. */
+export async function checkOne(folder, { base, files, touched }) {
+  const { MOST, weightOfPlace } = await import("./weight.mjs"), limits = { download: DOWNLOAD / MB, shapes: MOST / 1e6 }, said = [], say = (kind, m) => said.push([kind, m]);
+  let size;
+  const { bad, edits } = checkPlace(folder), { bad: newer, look, ideas } = base ? checkChanges(folder, base, files, process.env.AUTHOR) : { bad: [], look: [], ideas: [] };
+  if (!bad.length) {
+    const shapes = weightOfPlace(folder) / 1e6;
+    if (shapes > limits.shapes) bad.push(`size: its shapes take ${Math.round(shapes)} MB of graphics memory, over the ${limits.shapes} MB limit. Draw fewer buildings, or simplify the heaviest. See "Speed" in BUILDING.md`);
+    // Only on a pull request, and for a place that it changes itself, so a check of every place stays as quick as it was.
+    const download = (at) => downloadOfPlace(at) / MB;
+    if (touched) try { size = sizeLine({ download: download(folder), shapes }, asBefore(base, folder, (was) => ({ download: download(was), shapes: weightOfPlace(was) / 1e6 })), limits); } catch (e) { size = `How much larger it got can't be said: ${e.message.split("\n")[0]}`; }
+  }
+  bad.push(...newer);
+  say(null, `${bad.length ? "✗" : "✓"} ${folder}${edits ? ` (${edits} contributed)` : ""}`);
+  for (const m of bad) { say(null, `    ${m}`); say("error", `${folder}: ${m}`); }
+  for (const m of look) { say(null, `    ! ${m}`); say("warning", `${folder}: ${m}`); }
+  if (size) { say(null, `    ${size}`); say("notice", `${folder}: ${size}`); }
+  if (ideas.length) say(null, `    An idea for later, never required: give ${ideas.join(", ")} a shape of their own`);
+  return { said, ok: !bad.length };
+}
+
 export async function check(target) {
-  const { MOST, weightOfPlace } = await import("./weight.mjs"), limits = { download: DOWNLOAD / MB, shapes: MOST / 1e6 };
   let ok = true, base = null, files = [];
   try { base = baseOf(); if (base) files = changedSince(base); } catch (e) { if (process.env.BASE) throw e; }
   // On a pull request, places it can't have changed were checked when they reached main.
@@ -1069,24 +1098,10 @@ export async function check(target) {
     for (const m of checkOtherStyles(left.size ? placeFolders() : [], touched, left, Object.keys(STYLES))) { console.log(`${strict ? "✗" : "!"} ${m}`); note(strict ? "error" : "warning", m); if (strict) ok = false; }
   }
   for (const m of checkPlants()) { console.log(`✗ ${m}`); note("error", m); ok = false; }
-  for (const folder of folders) {
-    let size;
-    const { bad, edits } = checkPlace(folder), { bad: newer, look, ideas } = base ? checkChanges(folder, base, files, process.env.AUTHOR) : { bad: [], look: [], ideas: [] };
-    if (!bad.length) {
-      const shapes = weightOfPlace(folder) / 1e6;
-      if (shapes > limits.shapes) bad.push(`size: its shapes take ${Math.round(shapes)} MB of graphics memory, over the ${limits.shapes} MB limit. Draw fewer buildings, or simplify the heaviest. See "Speed" in BUILDING.md`);
-      // Only on a pull request, and for a place that it changes itself, so a check of every place stays as quick as it was.
-      const download = (at) => downloadOfPlace(at) / MB;
-      if (touched) try { size = sizeLine({ download: download(folder), shapes }, asBefore(base, folder, (was) => ({ download: download(was), shapes: weightOfPlace(was) / 1e6 })), limits); } catch (e) { size = `How much larger it got can't be said: ${e.message.split("\n")[0]}`; }
-    }
-    bad.push(...newer);
-    console.log(`${bad.length ? "✗" : "✓"} ${folder}${edits ? ` (${edits} contributed)` : ""}`);
-    for (const m of bad) { console.log(`    ${m}`); note("error", `${folder}: ${m}`); }
-    for (const m of look) { console.log(`    ! ${m}`); note("warning", `${folder}: ${m}`); }
-    if (size) { console.log(`    ${size}`); note("notice", `${folder}: ${size}`); }
-    if (ideas.length) console.log(`    An idea for later, never required: give ${ideas.join(", ")} a shape of their own`);
-    if (bad.length) ok = false;
-  }
+  await inOrder(folders, { base, files, touched: !!touched }, checkOne, ({ said, ok: fine }) => {
+    for (const [kind, m] of said) if (kind) note(kind, m); else console.log(m);
+    if (!fine) ok = false;
+  });
   console.log(ok ? "\nEverything passes. Next, look at it on the running site and run npm test." : "\nFix the lines above, then run it again.");
   return ok;
 }
