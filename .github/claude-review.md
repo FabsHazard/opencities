@@ -45,9 +45,27 @@ A license that forbids commercial use or changes (NC or ND) isn't an open one, a
 
 Answer with:
 
-- `pass` when you found nothing to stop it for
+- `pass` when you found nothing to stop it for, and none of the questions below is open
 - `stop` when something above clearly applies. Name the file and quote the exact words
-- `unsure` when a person has to decide. Say what they should look at. Don't use it only because you can't see pictures
+- `unsure` only when one of the questions below is open. A person then has to answer it first, and the pull request waits for them
+
+**Questions for a person.** Each has an answer that changes what goes in. Make it your first finding: the file, what you saw there, and what the person has to choose between.
+
+- A source has no license or credit at all, data or a 3D model is under CC BY-SA, or it shows the inside of a place of worship
+- A detailed copy of something recent, when you can't tell whether its designer still holds the rights
+- A name that may be a private person's, or say who lives in a home, when you can't tell
+- A likely mistake that you can't settle from the lines shown. Name the case, the lines, and what would go wrong
+- Something new about what is kept or sent about visitors, secrets, costs, new packages, sign-in, or who and what can land on `main`
+
+**Nothing else is a reason to be `unsure`.** These aren't questions for a person:
+
+- **Its size or its reach.** It is large, it is new, or it changes every city at once
+- **That somebody should look at it,** confirm it or test it. People and other checks do that anyway
+- **What you couldn't see, open or run,** and how it looks. Say so in `risk` or `why` on the card if there is one
+- **A worry without a case,** such as "this may be slow"
+- **A limit or an estimate that the author names.** It belongs in `risk`, unless it breaks a rule above
+- **A finding that asks for no change.** Leave out every one that would say "none needed" or "only noted"
+- **Animals.** They aren't invented people
 
 Write findings for a volunteer who gave their free time: friendly, short, in plain English, and with what to change. At most five, the most important first.
 
@@ -78,7 +96,7 @@ This changes what every city runs on, and a person reviews it too. Be their seco
 
 Use `stop` only for a mistake that you are sure about.
 
-Use `unsure` when you can say what could go wrong and in which case. You see only the lines that changed, and other checks build and test the whole. So a name that is declared somewhere else, or a caller that isn't shown, isn't a finding by itself.
+A likely mistake is a question for a person only when you can say what could go wrong and in which case. You see only the lines that changed, and other checks build and test the whole. So a name that is declared somewhere else, or a caller that isn't shown, isn't a finding by itself.
 
 **What is still to be done isn't a reason to be `unsure`:** a speed test that is missing or over a limit, a walk or tour that nobody took yet, a box without a tick, or tests that fail only on the author's computer. The people who land it do those. Put them in `risk` on the card if there is one, and leave them out of your findings.
 

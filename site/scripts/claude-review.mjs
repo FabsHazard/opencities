@@ -28,6 +28,8 @@ export const SECOND_CONTEXT = "claude-second-read";
 const SECOND_MARK = "<!-- claude-second-read -->";
 /** About 200,000 tokens. What doesn't fit is named, and then a person has to look. */
 const MOST = 600_000;
+/** One reading by the first Claude, about 85,000 tokens. Above 100,000 every token of a question costs five times as much (Haiku 5.5, December 2026), so a longer pull request is read in parts. */
+export const PART = 240_000;
 
 const SMALL = /^places\/[a-z]{2}\/[a-z0-9-]+\/((buildings|bridges|businesses)\/[a-z0-9-]+\.json|postboxes\.json|SOURCES\.md|LESSONS\.md)$/;
 const APP = [/^packages\/opencities\/src\/engine\/(?!styles\.ts$)/, /^packages\/opencities\/src\/[^/]+$/, /(^|\/)package(-lock)?\.json$/, /^site\/(?!public\/|scripts\/art\/|scripts\/check-regions\.mjs$|tests\/)/, /^live\//, /^\.github\//, /^(LICENSE|SECURITY\.md|CLAUDE\.md)$/];
@@ -112,10 +114,10 @@ function shown({ filename, patch, changes, whole }) {
   try { return `(GitHub doesn't show what changed, so this is the whole new file, with long lists of numbers left out. Only our notes are in ⟦ ⟧)\n${theirs(shorter(whole))}`; } catch { return undefined; }
 }
 /** The pull request as text. `unread` lists the files that Claude should have seen and couldn't. */
-export function textOf({ title, body, files }) {
+export function textOf({ title, body, files }, most = MOST) {
   const made = files.filter((f) => MADE.test(f.filename)), unread = [];
   const names = (list) => theirs(list.map((f) => JSON.stringify(f)).join("\n").slice(0, 20_000));
-  let text = `=== Title and description\n${theirs(JSON.stringify({ title, description: body ?? "" }))}`, room = MOST - text.length;
+  let text = `=== Title and description\n${theirs(JSON.stringify({ title, description: body ?? "" }))}`, room = most - text.length;
   // Code first, so data is what gets left out when it is too much.
   for (const f of [...files].sort((a, b) => a.filename.startsWith("places/") - b.filename.startsWith("places/"))) {
     if (made.includes(f)) continue;
@@ -126,6 +128,36 @@ export function textOf({ title, body, files }) {
   if (made.length) text += `\n\n=== Not shown, because a command made them from open map data or they aren't text. signs.json holds street names, never businesses. Other steps test the map data and scan it for private data, so a file in this list is no reason to be unsure\n${names(made.map((f) => f.filename))}`;
   if (unread.length) text += `\n\n=== Not shown, because they are too large\n${names(unread)}`;
   return { text, unread };
+}
+/**
+ * The text of `textOf` in parts that Claude reads one by one: nothing is left out, and one part when it is short. A cut comes before a file, or else after a line, or inside a line that is too long.
+ * Each later part begins with the title and description again, where they are short enough, and every line from the pull request keeps its "| ".
+ */
+export function inParts(text, most = PART) {
+  if (text.length <= most) return [text];
+  const START = "\n\n=== A file, ", first = text.indexOf(START), head = first > 0 && first < most / 4 ? text.slice(0, first) : "", parts = [];
+  let left = text, before = "";
+  while (left.length) {
+    const room = most - before.length;
+    let at = left.length;
+    if (at > room) {
+      at = left.lastIndexOf(START, room);
+      if (at < room / 2) at = left.lastIndexOf("\n", room);
+      if (at < room / 2) at = room - (/[\ud800-\udbff]/.test(left[room - 1]) ? 1 : 0);
+    }
+    parts.push(before + left.slice(0, at));
+    const inside = left[at] !== "\n", file = left.startsWith(START, at) ? null : text.slice(0, text.length - left.length + at).split(START).at(-1).split("\n")[1];
+    left = left.slice(at);
+    before = `${head}${file ? `\n\n=== The rest of a file that began in the part before: its name, then what is in it\n${file.slice(0, 1000)}\n${inside ? "| " : ""}` : ""}`;
+  }
+  return parts.map((part, i) => `=== Part ${i + 1} of ${parts.length} of this pull request. The others are read by themselves, so nothing is missing because you don't see it here\n${part}`);
+}
+/** One answer from those of all parts. The strictest one speaks for all, so it passes only when every part does, and its findings come first. */
+export function together(answers) {
+  if (answers.length === 1) return answers[0];
+  const strict = ["stop", "unsure", "pass"], sorted = [...answers].sort((a, b) => strict.indexOf(a.verdict) - strict.indexOf(b.verdict)), [worst] = sorted;
+  const does = answers.map((a) => a.card?.does).filter((d) => typeof d === "string").join(" ");
+  return { ...worst, findings: sorted.flatMap((a) => a.findings), headline: answers[0].headline, ...(worst.card && { card: { ...worst.card, does } }) };
 }
 /** Words from Claude may repeat words from a pull request, so they can't call anyone, link anywhere or hide anything. */
 export const plain = (s) => String(s).replace(/<!--|-->/g, "").replace(/[<>]/g, (c) => (c === "<" ? "&lt;" : "&gt;")).replace(/@/g, "@\u200b").replace(/https?:\/\//gi, "").replace(/[[\]!]/g, "\\$&").slice(0, 1200);
@@ -467,9 +499,9 @@ async function main(number, look, dry = false, tools, again = true) {
   const say = (state, says) => answerOnce({ status, last }, mine, state, says);
   const listed = await filesOf(pull, read), { files } = listed, { text, unread } = await textFor(pull, listed, blob);
   const kind = kindOf(pathsOf(files)), card = dry || process.env.DECISION_CARDS === "on", rules = rulesFor(kind, rulesPage(), card, await said());
-  if (look) return console.log(JSON.stringify({ number: pull.number, kind, model: MODELS[kind].model, files: files.length, characters: rules.length + text.length, unread }));
+  if (look) return console.log(JSON.stringify({ number: pull.number, kind, model: MODELS[kind].model, files: files.length, characters: rules.length + text.length, parts: inParts(text).length, unread }));
   let answer;
-  try { answer = await askClaude(kind, rules, text, card); } catch (e) {
+  try { answer = together(await Promise.all(inParts(text).map((part) => askClaude(kind, rules, part, card)))); } catch (e) {
     if (!dry) await say("error", "Claude couldn't review it, so a person decides");
     throw e;
   }
