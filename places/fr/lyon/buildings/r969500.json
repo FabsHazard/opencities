@@ -6,7 +6,7 @@
     "https://www.data.gouv.fr/datasets/mns-lidar-hd",
     "https://www.data.gouv.fr/datasets/mnt-lidar-hd"
   ],
-  "notes": "A plain shape. The aisles, the nave's roof and the towers are measured from IGN's laser scan by site/scripts/art/lyon-churches.mjs. Colors and the shape of the spires are estimated.",
+  "notes": "A plain shape. The aisles, the nave's roof and the towers are measured from IGN's laser scan by site/scripts/art/lyon-churches.mjs. Colors and the shape of the spires are estimated. The ends of the transept have narrow points 39.2 m up, about 1 m wide, which are left out.",
   "sections": [
     {
       "outline": [

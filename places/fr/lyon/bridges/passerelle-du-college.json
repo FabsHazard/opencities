@@ -3,7 +3,7 @@
   "name": "Passerelle du Collège",
   "by": "trxphxle",
   "type": "suspension",
-  "deck": 11.5,
+  "deck": 9,
   "width": 4.6,
   "ropes": 5,
   "towers": [
@@ -37,7 +37,7 @@
     21.8,
     20
   ],
-  "lowest": 1.2,
+  "lowest": 3.7,
   "color": "#5b6167",
   "towerColor": "#b5ab97",
   "legThickness": 1,
@@ -47,5 +47,5 @@
     "https://commons.wikimedia.org/wiki/File:Passerelle_du_Coll%C3%A8ge_(Lyon,_2025).jpg",
     "https://commons.wikimedia.org/wiki/File:Lyon_Passerelle_du_Coll%C3%A8ge_Rh%C3%B4ne.JPG"
   ],
-  "notes": "The road and the spots of the towers are measured from IGN's laser scan. The scan leaves out the towers and the cables, so the towers' tops are estimated from the photos, about 12 m above the road. Colors and thickness are estimated by eye. The real towers are stone arches, drawn here as two legs and a top."
+  "notes": "The road and the spots of the towers are measured from IGN's laser scan. The scan leaves out the towers and the cables, so the towers' tops are estimated from the photos, about 12 m above the road. The towers and cables count from the map's lowest ground, which is about 3 m under the river here, so \"lowest\" is 2.5 m more than the 1.2 m between the cable and the road. Colors and thickness are estimated by eye. The real towers are stone arches, drawn here as two legs and a top."
 }

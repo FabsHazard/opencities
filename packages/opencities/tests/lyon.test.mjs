@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -7,7 +7,7 @@ import { after, test } from "node:test";
 // Made-up answers go in a folder of their own, so no later build reads them.
 const cache = mkdtempSync(join(tmpdir(), "lyon-")), before = process.env.OPENCITIES_CACHE;
 process.env.OPENCITIES_CACHE = cache;
-const { default: lyon, others, standing, whole } = await import("../src/builder/cities/fr-lyon.mjs");
+const { default: lyon, others, standing, twice, whole } = await import("../src/builder/cities/fr-lyon.mjs");
 const { LIDAR } = await import("../src/builder/france.mjs"), { shapeOf } = await import("../src/builder/plants.mjs"), { groundCredit, needsCalm, wholeGround } = await import("../src/builder/records.mjs");
 if (before === undefined) delete process.env.OPENCITIES_CACHE; else process.env.OPENCITIES_CACHE = before;
 after(() => rmSync(cache, { recursive: true, force: true }));
@@ -36,6 +36,40 @@ test("a tree in the scan that the city lists already is drawn once", () => {
   // With little room, the middle of the map comes first, and then the tallest.
   assert.deepEqual(others([{ lat: 45.7501, lon: 4.8201, tall: 30 }, at(20, 5), at(40, 12)], [], box, 2).map((t) => t.tall), [12, 5]);
   assert.equal(others([at(20)], [], box, -5).length, 0);
+});
+
+test("Lyon's trees reach the corners of the map", () => {
+  const bytes = readFileSync(new URL("../../../places/fr/lyon/trees.bin", import.meta.url)), { reach } = JSON.parse(readFileSync(new URL("../../../places/fr/lyon/scene.json", import.meta.url), "utf8")), corners = [0, 0, 0, 0];
+  // The builder cuts what is over the limit from the edge inwards, so a full list has lost some.
+  assert.ok(bytes.length / 6 < lyon.mostTrees, `${bytes.length / 6} trees`);
+  // Positions are in half meters. A corner is what lies farther from the middle than any side does.
+  for (let i = 0; i < bytes.length; i += 6) { const x = bytes.readInt16LE(i) / 2, y = bytes.readInt16LE(i + 2) / 2; if (Math.hypot(x, y) > reach * 1.05) corners[(x > 0) + 2 * (y > 0)]++; }
+  for (const n of corners) assert.ok(n > 500, `${corners} trees in the corners`);
+});
+
+test("a building that is on the map twice is drawn once", () => {
+  // Squares and other boxes, in meters east and north of one spot.
+  const ring = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]].map(([e, n]) => ({ lat: 45.76 + n / 111320, lon: 4.85 + e / (111320 * Math.cos((45.76 * Math.PI) / 180)) }));
+  const way = (id, at, tags = {}, eaves) => ({ type: "way", id, geometry: ring(...at), tags: { building: "yes", ...tags }, ...(eaves && { official: { eaves } }) }), group = (id, tags, ...lines) => ({ type: "relation", id, members: lines.map(([role, ...at]) => ({ type: "way", role, geometry: ring(...at) })), tags: { building: "yes", ...tags } });
+  const gone = (...list) => twice(list).map((b) => b.id);
+  // The same outline: a Wikidata entry counts most, then a name.
+  assert.deepEqual(gone(way(1, [0, 0, 40, 40], { name: "Tour Part-Dieu", wikidata: "Q5270" }), way(2, [0, 0, 40, 41], { name: "La Tour Part-Dieu" }), way(3, [100, 0, 40, 40])), [2]);
+  assert.deepEqual(gone(way(1, [0, 0, 40, 40]), way(2, [0, 0, 40, 40], { name: "Patinoire" })), [1]);
+  // The one that leaves the courtyard open stays, and so do the pieces of an outline.
+  assert.deepEqual(gone(way(1, [0, 0, 40, 40]), group(2, { type: "multipolygon" }, ["outer", 0, 0, 40, 40], ["inner", 14, 14, 12, 12])), [1]);
+  assert.deepEqual(gone(way(1, [0, 0, 80, 40]), way(2, [0, 0, 40, 40]), way(3, [40, 0, 40, 40])), [1]);
+  // A relation that only groups buildings goes, even with a name.
+  assert.deepEqual(gone(way(1, [0, 0, 40, 40]), group(2, { type: "site", name: "Cité" }, ["outer", 0, 0, 40, 40])), [2]);
+  // A tower on a low hall is a building of its own. Without a name and with the hall's height, it is a piece of the hall.
+  assert.deepEqual(gone(way(1, [0, 0, 80, 80], {}, 10), way(2, [10, 10, 20, 20], {}, 45)), []);
+  assert.deepEqual(gone(way(1, [0, 0, 80, 80], {}, 10), way(2, [10, 10, 20, 20], {}, 10)), [2]);
+  assert.deepEqual(gone(way(1, [0, 0, 80, 80], {}, 10), way(2, [10, 10, 20, 20], { name: "Gare" }, 10)), []);
+  // Neighbors share a wall, and a bare roof covers nothing.
+  assert.deepEqual(gone(way(1, [0, 0, 40, 40]), way(2, [40, 0, 40, 40]), way(3, [0, 0, 40, 40], { building: "roof" })), []);
+  // The builder leaves out what is marked so.
+  const towers = [way(1, [0, 0, 40, 40]), way(2, [0, 0, 40, 40], { name: "Tour" })];
+  lyon.houseRoofs(towers);
+  assert.deepEqual(towers.map((b) => b.tags.building), ["no", "yes"]);
 });
 
 test("Lyon's trees can be read without a box, as the command for tree shapes does", async (t) => {

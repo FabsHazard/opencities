@@ -103,18 +103,18 @@
   ],
   "most": 44200,
   "counts": {
-    "mapped": 40434,
-    "drawn": 40434,
-    "recorded": 38167,
-    "floors": 153,
-    "guessed": 2114,
-    "sections": 24487,
+    "mapped": 40412,
+    "drawn": 40412,
+    "recorded": 38147,
+    "floors": 152,
+    "guessed": 2113,
+    "sections": 24475,
     "bridges": 871,
-    "trees": 50000,
-    "mappedTrees": 65638
+    "trees": 140975,
+    "mappedTrees": 140975
   },
   "relief": 135,
-  "built": "2026-12-30",
+  "built": "2026-12-31",
   "added": "2026-12-30",
   "view": {
     "at": [
@@ -134,10 +134,10 @@
   },
   "landmarks": [
     {"id":"w29179429","name":"Notre-Dame de Fourvière","names":{"zh":"富维耶圣母院","es":"Basílica Notre-Dame de Fourvière","fr":"Basilique Notre-Dame de Fourvière","ja":"ノートルダム大聖堂","de":"Notre-Dame de Fourvière","pt":"Basílica de Notre-Dame de Fourvière","it":"Basilica di Notre-Dame de Fourvière","hi":"फोरविएर की नोट्रे-डेम बेसिलिका","pl":"Bazylika Notre-Dame de Fourvière","ru":"Базилика Нотр-Дам-де-Фурвьер","fi":"Basilica Notre Dame de Fourvière","id":"Basilika Notre-Dame de Fourvière","tr":"Notre-Dame de Fourvière Bazilikası"}},
-    {"id":"w136200148","name":"Lyon Cathedral","names":{"zh":"里昂主教座堂","es":"Catedral de Lyon","fr":"Primatiale Saint-Jean de Lyon","ja":"ジャン大聖堂","de":"Kathedrale von Lyon","pt":"Catedral de Lyon","it":"Cattedrale di Saint-Jean","ko":"리옹 대성당","pl":"Katedra św. Jana Chrzciciela w Lyonie","ru":"Лионский собор","he":"קתדרלת ליון","id":"Katedral Lyon","tr":"Lyon Katedrali","th":"มหาวิหารลียง"}},
+    {"id":"w136200148","name":"Lyon Cathedral","names":{"zh":"里昂主教座堂","es":"Catedral de Lyon","fr":"Primatiale Saint-Jean de Lyon","ja":"サン・ジャン大聖堂","de":"Kathedrale von Lyon","pt":"Catedral de Lyon","it":"Cattedrale di Saint-Jean","ko":"리옹 대성당","pl":"Katedra św. Jana Chrzciciela w Lyonie","ru":"Лионский собор","he":"קתדרלת ליון","id":"Katedral Lyon","tr":"Lyon Katedrali","th":"มหาวิหารลียง"}},
     {"id":"n236376643","name":"Place Bellecour","wikidata":"Q614","names":{"zh":"贝勒库尔广场","es":"Plaza de Bellecour","fr":"Place Bellecour","de":"Place Bellecour","it":"Place Bellecour","pl":"Place Bellecour","ru":"Белькур","he":"פלאס בלקור","id":"Place Bellecour"}},
     {"id":"w10063012","name":"Hôtel de Ville","facing":80,"wikidata":"Q516","names":{"zh":"里昂市政厅","es":"Hôtel de ville de Lyon","fr":"Hôtel de ville de Lyon","de":"Hôtel de Ville","it":"Hôtel de Ville","ru":"Ратуша Лиона","ne":"लियोनको होटल दे भिल्ले"}},
-    {"id":"w250863538","name":"Tour Part-Dieu","wikidata":"Q5270","also":["w62337459"],"names":{"zh":"里昂信贷银行大厦","es":"Torre Crédit Lyonnais","fr":"Tour Part-Dieu","de":"Tour du Crédit Lyonnais","pt":"Tour Part-Dieu","it":"Tour du Crédit Lyonnais","pl":"Tour du Crédit Lyonnais","he":"Tour Part-Dieu","id":"Tour Part-Dieu","ne":"Tour Part-Dieu"}}
+    {"id":"w62337459","name":"Tour Part-Dieu","wikidata":"Q5270","names":{"zh":"里昂信贷银行大厦","es":"Torre Crédit Lyonnais","fr":"Tour Part-Dieu","de":"Tour du Crédit Lyonnais","pt":"Tour Part-Dieu","it":"Tour du Crédit Lyonnais","pl":"Tour du Crédit Lyonnais","he":"Tour Part-Dieu","id":"Tour Part-Dieu","ne":"Tour Part-Dieu"}}
   ],
   "private": [
     "n6329734322",
