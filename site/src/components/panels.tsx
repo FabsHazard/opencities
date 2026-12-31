@@ -2,18 +2,17 @@
 import { Fragment, useEffect, useState } from "react";
 import type { Picked } from "opencities/engine";
 import { nowIn, openNow, readHours } from "opencities/hours";
-import { type About, aboutBuilding, web } from "@/lib/about";
+import { type About, aboutBuilding, mapPage, web } from "@/lib/about";
 import { type Listed, SITE } from "@/lib/brand";
 import { T, useText } from "./text";
 import { type Key, localeOf, pathOf, unitsOf } from "@/lib/language";
+import { KINDS, kindOf } from "@/lib/kind";
 import { contributePrompt, usePrompt } from "@/lib/prompts";
-import WORDS from "@/i18n/en.json";
 import { Copy, CopyLine, Share } from "./copy";
 import { ReportedHere, ReportWrong, useReported } from "./report";
 import { Hours, useOpen } from "./hours";
 import { Exa, useFound } from "./more";
 import { ModelBy } from "./makers";
-import { KINDS } from "./walk";
 import { Challenge } from "./challenge";
 import { Claims, useClaims } from "./claims";
 import { StillOpen } from "./still-open";
@@ -67,7 +66,6 @@ const SERVER = `${SITE}/api/mcp`, Connect = () => {
 };
 
 const ORDER = ["year", "height", "floors", "renovated", "material"], HIDDEN = ["architect", "style"], FACTS = new Set([...ORDER, "use", "address", "elevation"]), SOME = 5;
-const words = (s: string) => s.replaceAll("_", " ");
 
 export function PickedPanel({ picked, place, onMakers, children }: { picked: Picked; place: Listed; /** Opens the list of everyone who built the place. */ onMakers?: () => void; /** How the tour is going, on the page of a landmark. */ children?: React.ReactNode }) {
   const text = useText(), { t } = text;
@@ -127,7 +125,7 @@ function Wild({ picked: { id, sight: s }, place }: { picked: Extract<Picked, { t
       <ReportWrong key={id} place={place.id} on={id} onSent={reported.add} />
       <Copy fold color="bg-[#f3c56b] text-black hover:brightness-110" label={t(reported.known.length ? "improve.sight.fix" : "improve.sight")} text={contributePrompt(text, { place, building: { id, name: s.name, at: s.at }, reported: reported.known.map((tag) => t(`report.${tag}`)) })} />
       <p className="-mt-2 text-[15px] text-muted">{t("paste.building")}</p>
-      <p className="text-[15px]"><Out href={`https://www.openstreetmap.org/node/${id.slice(1)}`}>OpenStreetMap</Out></p>
+      <p className="text-[15px]"><Out href={mapPage(id)}>OpenStreetMap</Out></p>
     </>
   );
 }
@@ -144,7 +142,7 @@ function Site({ picked: { facts, edit, id, at }, place }: { picked: Extract<Pick
       <p className="flex flex-wrap gap-2">
         <Go href={`https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: named ? `${named}, ${place.name}` : at.join(",") })}`}>{t("link.google")}</Go>
       </p>
-      <p className="text-[15px]"><Out href={`https://www.openstreetmap.org/${id[0] === "w" ? "way" : "relation"}/${id.slice(1)}`}>OpenStreetMap</Out></p>
+      <p className="text-[15px]"><Out href={mapPage(id)}>OpenStreetMap</Out></p>
     </>
   );
 }
@@ -157,7 +155,7 @@ function Building({ picked: { facts: f, edit, id, at }, place, onMakers }: { pic
   const text = useText(), { t, language } = text, [about, setAbout] = useState<About | null>(null), [all, setAll] = useState(false), open = useOpen(), found = useFound(place.id, id, Boolean(about && (f.name || about.address))), reported = useReported(place.id, id);
   useEffect(() => { let here = true; void aboutBuilding(place.id, id).then((a) => { if (here) setAbout(a); }); return () => { here = false; }; }, [place.id, id]);
   const a = about ?? {}, given = edit?.facts ?? {}, named = edit?.name ?? f.name, name = named ?? a.address ?? t("unnamed");
-  const use = f.use && f.use !== "yes" ? (`use.${f.use}` in WORDS ? t(`use.${f.use}` as Key) : KINDS.includes(f.use) ? t(`shop.kind.${f.use}` as Key) : words(f.use)) : undefined;
+  const use = kindOf(f.use, text);
   // Only what a contributor checked, with its source. Everything else about a building comes from Exa when someone opens it, in their language.
   const rows = [...new Set([...ORDER, ...Object.keys(given)])].filter((k) => k in given && !HIDDEN.includes(k)).map((k): Row => ({ k, v: `${given[k].value}${k === "height" ? ` ${unitsOf(language)[0]}` : ""}`, from: given[k] }));
   const said = found && found !== "busy" && (found.about || found.surprise || found.story || found.inside.length), week = readHours(a.hours), [today, minute] = a.zone ? nowIn(a.zone) : [0, 0], now = week && a.zone ? openNow(week, [today, minute]) : null, inside = a.inside ?? [], address = given.address ? undefined : a.address;
@@ -216,7 +214,7 @@ function Building({ picked: { facts: f, edit, id, at }, place, onMakers }: { pic
       <p className="-mt-2 text-[15px] text-muted">{t("paste.building")}</p>
       {edit?.notes && <p>{edit.notes}</p>}
       <p className="flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
-        <Out href={`https://www.openstreetmap.org/${id[0] === "w" ? "way" : "relation"}/${id.slice(1)}`}>OpenStreetMap</Out>
+        <Out href={mapPage(id)}>OpenStreetMap</Out>
         {edit?.shapeSources?.map((u) => <Out key={u} href={u}>{t("fact.shape", { site: new URL(u).hostname.replace("www.", "") })}</Out>)}
       </p>
     </>
