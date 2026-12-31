@@ -58,7 +58,11 @@ The order matters: when two of them pull against each other, the higher one wins
   - If the numbers are missing, or one is over a limit, ask the contributor to measure or to make the place lighter
   - If it also changes something shared, such as the engine or the builder, the next point counts
   - The check `places` says how large each changed place is, how much of that the change adds, and what is allowed. It fails when a place is over a limit. GitHub's computers have no graphics card, so they can't say how fast a place opens or whether it freezes. That comes from the contributor's table
-- [ ] A change to the whole site always gets a speed test of our own on a Mac, because a mistake there slows every city down. The contributor's numbers aren't enough. It covers a first visit too:
+- [ ] **The check "Speed test needed?" says whether a speed test of our own is needed, and in which places.** Test only those, on a Mac. Paris and London are among them only when the change can be seen everywhere. The contributor's numbers aren't enough there. When it says "No speed test needed", skip this point
+  - GitHub counts what each version draws. The counts are the same every time, but they can't see a slower shader, so a change to the drawing code always needs the test. `site/scripts/speed-plan.mjs` has the rules, and where each part of the viewer can be seen
+  - It says "on foot" or "after dark" when that is where the change shows. Then also run `node site/scripts/frames.mjs` with `WALK=1` or `NIGHT=1`
+  - If a place couldn't be counted, or the check failed, decide by hand: a change to the drawing code or to what every place is made of needs the test
+- [ ] A speed test covers a first visit too:
   - **No extra runs.** Of the two runs before, one is a normal visit and one a first visit, with `FIRST=1` in front of `npm run speed`. The same goes for the two runs after, in the same order
   - **Compare like with like:** the first visit before with the first visit after, and the normal one with the normal one. A first visit usually freezes for longer, so comparing it with a normal one says nothing. Measure before and after in one session on the Mac, one right after the other, because the same version can differ a lot from one hour to the next
   - **The longest freeze stays under 200 ms on a first visit too.** The other limits are for a normal visit. The command checks all of them every time, so on a first visit look only at the freeze
@@ -205,7 +209,7 @@ The report starts with what needs a person:
 - **Data lane:** the pull request changes only places and documents. Read the report, look at its pictures, and merge.
 - **Code lane:** it changes something that can run. The command stops before running anything and lists the files. Read them, then run it again with the `--read` it prints, which names the pull request's commit and the `main` you were shown. If `main` changed one of its files since, it shows them again and prints a new one. If the code would be useful without the place, suggest a pull request of its own next time.
 
-**Compare the map with main:** `node site/scripts/scene-check.mjs 31` reads the place's `scene.json` at the pull request's commit and on main, and lists buildings that are gone, drawn twice, in the air, in the ground, in water or on a road, models that never reached the map, and heights it doesn't draw. It needs no worktree and runs nothing from the pull request. Look at each error and warning on the map before you send one back. It can't see how a place looks, a floor less than 1 m off the ground, or the detailed models in `near/`, so nothing found doesn't mean nothing is wrong. For a merged pull request, add `--main` with the commit before the merge.
+**Compare the map with main:** `node site/scripts/scene-check.mjs 31` reads the place's `scene.json` at the pull request's commit and on main, and lists buildings that are gone, drawn twice, in the air, in the ground, in water or on a road, models that never reached the map, heights it doesn't draw, landmarks under the ground and bridges beside their road. It needs no worktree and runs nothing from the pull request. Look at each error and warning on the map before you send one back. It can't see how a place looks, a floor less than 1 m off the ground, or the detailed models in `near/`, so nothing found doesn't mean nothing is wrong. For a merged pull request, add `--main` with the commit before the merge.
 
 **Keep what the contributor chose.** If the checks pass and nothing is wrong on the map, merge it as it is. Don't add optional extras, such as a missing Wikidata number, and don't hold a merge for them.
 
@@ -289,7 +293,7 @@ While the repository variable `RULES` is `on`, more than small changes can land 
 - **With `RULES` on, only [merge trains](#merge-trains) land anything by itself,** so `TRAINS` has to be `land`
 - **Choices are kept as commit statuses** on the first commit of `main`, with who chose and when, because the site's app may write those and nothing else that fits. Nobody can edit or delete one. The newest counts, and one that isn't by a person, is by somebody who may not make it, or says anything unexpected means "ask". So do all of them when "Who can merge" can't be read, or when whoever chose is no longer in it
 
-**To turn it on,** set `RULES` to `on` in the repository's variables, and also in Vercel, which the page reads. Any other value turns it off: the box goes away, everything lands as it does without them, and the choices are kept. People who are signed in can still look at the page, which then says "Off for now" and lets nobody choose. `/api/rules` answers 404 to everybody else. A train that has already started keeps the value it started with, so to stop a kind at once, choose "asks" for it on the page. Trains read that again right before they land anything.
+**To turn it on,** set `RULES` to `on` in the repository's variables. Vercel needs nothing: the page works wherever the site has its sign-in with GitHub. Any other value turns it off: everything lands as it does without them, and the choices are kept. The page can't read that variable, so it goes on showing the choices, and whoever turns it off has to tell the others. A train that has already started keeps the value it started with, so to stop a kind at once, choose "asks" for it on the page. Trains read that again right before they land anything.
 
 ## Merge trains
 
@@ -364,7 +368,6 @@ A Go counts in spite of a conflict with `main` (Andy, December 30, 2026). Most a
 - **It only goes forward,** to a version that is on `main` and whose own checks there passed. A check that was skipped, stopped or gave no answer isn't a pass. Never push to `release` by hand
 - **Vercel never builds `release` itself.** It builds `slim`, a small copy, and `site/vercel.json` turns builds of `release` off. With `SLIM_RELEASE` on, the same job copies `release` to `slim` after moving it. [How to switch that on, and back](shared-map.md#publish-only-versions-that-passed). To make it move less often, set the repository variable `RELEASE_MINUTES` to the least number of minutes between two moves. With it set, nothing moves until GitHub's list of pushes shows the last move. A job that comes up to 8 minutes early waits and then looks again. Without it, or with `0`, nothing waits
 - **When a version fails,** `release` stays where it is until a newer one passes. If nothing passes for an hour after a failure, or no full check gives an answer twice, the job opens an issue that names the first version that failed. Fix or revert that one on `main`, unless the job [does it by itself](#when-a-change-breaks-main). The issue closes by itself once `release` has moved. A check that somebody stopped blames no version: start "Full check" again
-- **Speed is only advice for now.** The summary says what the benchmark machine measured, and whether it would have held the version back
 
 ## Watching the live site
 
@@ -418,6 +421,8 @@ When the checks of `main` fail, a job looks for the merge that broke it and take
 
 Every ten minutes and whenever `main` changes, a job on GitHub lets Claude read the new versions and shows the answer as the check `claude-review`. [.github/claude-review.md](../.github/claude-review.md) says what it looks for, with a part of its own for small changes, for cities and for the whole site. To change what it looks for, change that page. Haiku reads all of them, to keep the cost low. It only gives a first direction on changes to the whole site, because those also get a full review on William's Mac or by Andy.
 
+**The map of a new place is looked at too,** by `site/scripts/scene-check.mjs`, which costs nothing. What is most likely a fault, such as a landmark under the ground or a crane in the air, stops the pull request and goes back to the contributor. Its warnings stand in the same comment under "For the reviewer", because many good places have some. On the 75 places that merged from December 29 to 31, 2026, it found no such fault and gave warnings on about half. If it couldn't run, the comment says so, and you start it yourself.
+
 A second, deeper reader that also runs the code is a trial, and it is off. It changes nothing on GitHub. See [deep-reader.md](deep-reader.md).
 
 | What the check shows | What it means |
@@ -445,7 +450,7 @@ While the repository variable `SECOND_READ` is `on`, a stronger Claude, Sonnet, 
 
 - **It reads only what could land by itself:** site and map code by somebody who can merge everything, in a pull request that is open and no draft. It does so also while nobody has chosen that site and map code lands by itself, so turn it on only when you want that
 - **It costs up to about $0.72 for each version,** with at most 10 in one round. We expect about $50 to $100 a month
-- **It needs `on` in the repository's variables and in Vercel,** as `RULES` does. Without it, the page says that site and map code asks a person
+- **It needs `on` in the repository's variables and in Vercel,** where the page reads it. Without it, the page says that site and map code asks a person
 
 ### The names of homes
 
