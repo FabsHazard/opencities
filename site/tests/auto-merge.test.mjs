@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { UNSURE, resultOf } from "../scripts/claude-review.mjs";
+import { NOT_ITS_OWN, onlyPlaces } from "../scripts/clearing.mjs";
 import { clear, look, wordsOf } from "../scripts/decided.mjs";
 import { MARKER } from "../src/lib/decisions.ts";
 import { backWhy, clearWords, joinMain, openHeads, mayClear, onlyMissing, mergers, mergersOf, ownReview, ownRuns, placesAt, pullUrl, readOne, twinsFor, twinsNow, twinsOf, minutesLeft, readPull, reasonFor, broken, landed, smallOnes, still, stopped, toThank } from "../scripts/auto-merge.mjs";
@@ -145,7 +146,7 @@ test("they also clear a place's own build script and drawing scripts, when the p
   assert.equal(ok([krakow, art("krakow.mjs")], "cy"), false, "somebody in another row");
   assert.equal(ok([krakow, art("krakow.mjs")], "ann", "cat", []), false, "without the places on main nobody knows whose it is");
   // Another place's, shared code, and everything else.
-  for (const extra of [builder("us-bath"), art("bath.mjs"), builder("us-krakow"), art("krakowska.mjs"), art("car.mjs"), art("deep/krakow.mjs"), art("krakow.sh"), data("us-bath"), data("us-krakow"), data("pl-krakowska"), data("deep/pl-krakow"), "packages/opencities/src/builder/cities/data/pl-krakow.mjs", "packages/opencities/src/builder/cities/pl-krakow.json", "packages/opencities/src/builder/poland.mjs", "packages/opencities/src/engine/x.ts", "packages/opencities/tests/krakow.test.mjs", "site/tests/krakow.test.mjs", "BUILDING.md", "package.json", ".github/workflows/check.yml", "site/scripts/art/../krakow.mjs", "site/scripts/krakow.mjs"]) assert.equal(ok([krakow, builder("pl-krakow"), extra]), false, extra);
+  for (const extra of [builder("us-bath"), art("bath.mjs"), builder("us-krakow"), art("krakowska.mjs"), art("car.mjs"), art("deep/krakow.mjs"), art("krakow.sh"), data("us-bath"), data("us-krakow"), data("pl-krakowska"), data("deep/pl-krakow"), "packages/opencities/src/builder/cities/data/pl-krakow.mjs", "packages/opencities/src/builder/cities/pl-krakow.json", "packages/opencities/src/builder/poland.mjs", "packages/opencities/src/engine/x.ts", "packages/opencities/tests/krakow-trees.test.mjs", "packages/opencities/tests/bath.test.mjs", "packages/opencities/tests/trees.test.mjs", "packages/opencities/tests/fixtures/krakow.test.mjs", "packages/opencities/tests/krakow.mjs", "site/tests/krakow.test.mjs", "BUILDING.md", "package.json", ".github/workflows/check.yml", "site/scripts/art/../krakow.mjs", "site/scripts/krakow.mjs"]) assert.equal(ok([krakow, builder("pl-krakow"), extra]), false, extra);
   // Names that begin alike: the longest that fits decides.
   const jose = "places/us/san-jose/scene.json", cabo = "places/mx/san-jose-del-cabo/scene.json";
   assert.ok(ok([jose, art("san-jose-cathedral.mjs")])); assert.ok(ok([cabo, art("san-jose-del-cabo-church.mjs")]));
@@ -163,6 +164,27 @@ test("they also clear a place's own build script and drawing scripts, when the p
   assert.equal(ok(["places/us/car/x.json", art("car.mjs")]), false, "a lone file makes no place");
   assert.equal(ok(["places/gb/bath/place.json", art("bath-abbey.mjs")]), false);
   assert.ok(ok([krakow, "site/x.mjs"], "bo", "bo"), "those with everything still clear everything");
+});
+test("they also clear a place's own test, by its whole name", () => {
+  const main = ["pl/krakow", "es/granada", "ni/granada", "us/chicago", "hk/hong-kong"], ok = (files, places = main) => mayClear(people, "ann", "cat", files, places), own = (name) => `packages/opencities/tests/${name}.test.mjs`, map = (id) => `places/${id}/place.json`;
+  for (const name of ["krakow", "pl-krakow"]) assert.ok(ok([map("pl/krakow"), own(name)]), name);
+  assert.equal(ok([own("krakow")]), false, "a test alone");
+  assert.equal(ok([map("pl/krakow"), own("krakow")], []), false, "without the places on main nobody knows whose it is");
+  assert.equal(ok([map("us/chicago"), own("chicago-trains")]), false, "a name that only begins with the place's");
+  assert.equal(ok([map("hk/hong-kong"), own("hong-kong")]), false, "a test of shared code with a place's name");
+  assert.equal(ok([map("es/granada"), own("granada")]), false, "two places with that name"); assert.ok(ok([map("es/granada"), own("es-granada")]));
+  assert.ok(ok([map("fr/albi"), own("albi")]), "a new place");
+  assert.equal(ok([map("us/krakow"), own("krakow")]), false, "a new place never takes the test of one on main");
+});
+test("a test with a place's name tests that place's own file, or is on the list of those that don't", () => {
+  const root = new URL("../../", import.meta.url), tests = new URL("packages/opencities/tests/", root), dirs = (path) => readdirSync(new URL(path, root), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  const ids = dirs("places/").flatMap((c) => dirs(`places/${c}/`).map((n) => `${c}/${n}`)).filter((id) => existsSync(new URL(`places/${id}/place.json`, root)));
+  const whose = (f) => ids.find((id) => [id.slice(3), id.replace("/", "-")].includes(f.slice(0, -9)) && onlyPlaces([`places/${id}/place.json`, `packages/opencities/tests/${f}`], ids));
+  const found = readdirSync(tests).filter((f) => f.endsWith(".test.mjs")).map((f) => [f, whose(f)]).filter(([, id]) => id);
+  assert.ok(found.length > 30);
+  const odd = found.filter(([f, id]) => !readFileSync(new URL(f, tests), "utf8").includes(`/builder/cities/${id.replace("/", "-")}.mjs"`)).map(([f]) => f);
+  assert.deepEqual(odd, [], "These test other code. Name each after what it tests, or add its name to NOT_ITS_OWN in site/scripts/clearing.mjs");
+  for (const name of NOT_ITS_OWN) assert.ok(!found.some(([f]) => f === `${name}.test.mjs`), name);
 });
 test("a train reads the places from the main that it goes onto, and counts a mark on a place with its own scripts", async () => {
   const at = mkdtempSync(join(tmpdir(), "places-")), git = (...a) => execFileSync("git", a, { cwd: at, encoding: "utf8" }).trim();
