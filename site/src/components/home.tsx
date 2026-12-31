@@ -416,7 +416,12 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   }, [id]);
   const add = useCallback((name: string) => { setSubject(name); setTab("prompt"); show("contribute"); }, [show]);
   const close = useCallback(() => onGo(id), [id, onGo]);
-  const here = useMemo<Here>(() => ({ buildings: () => city.current?.facts ?? {}, sights: () => city.current?.sights ?? {}, streets: () => city.current?.namedStreets() ?? null, spot: () => city.current?.pass()?.at ?? city.current?.gaze().goal.at ?? null, at: (id) => city.current?.spotOf(id) ?? null }), []);
+  const here = useMemo<Here>(() => {
+    // Someone who flies to another city still has the old one around them, and its streets aren't the new one's.
+    const on = () => { const c = city.current; return c && (c.place.id === id || c.place.id === area?.id) ? c : null; };
+    return { buildings: () => on()?.facts ?? {}, sights: () => on()?.sights ?? {}, streets: () => on()?.namedStreets() ?? null, spot: () => { const c = on(); return c?.pass()?.at ?? c?.gaze().goal.at ?? null; }, at: (b) => on()?.spotOf(b) ?? null };
+    // Made again once a map is ready, so a list that is open already fills up.
+  }, [id, area?.id, load]);
   /** Goes to what someone searched for: on the map the view moves there, and whoever roams goes there themselves. */
   const reach = (to: Target) => {
     const c = city.current;

@@ -40,6 +40,12 @@ test("the city on the screen comes first, unless a name elsewhere is typed in fu
   // The same name here wins, and a long list here leaves the rest in sight.
   assert.deepEqual(order(["Lincoln"], ["Lincoln"], [], "lincoln")[0][0], "here");
   assert.equal(order(Array.from({ length: 12 }, (_, i) => `Cafe ${i}`), ["Cafe City"], [], "cafe")[0].length, 9);
+  // A city beats a shop with its name, but not a landmark.
+  const first = (here, there) => grouped({ title: "here", rows: [{ name: "Barcelona", look: here }] }, { title: "others", rows: [{ name: "Barcelona", look: there }] }, [], "barcelona")[0].title;
+  assert.equal(first("shop", "city"), "others"); assert.equal(first("landmark", "city"), "here"); assert.equal(first("city", "landmark"), "here"); assert.equal(first("shop", "landmark"), "here");
+  // Shops come last, and a long list keeps some of them.
+  const mixed = grouped({ rows: [["landmark", 1], ["street", 3], ["building", 4], ["shop", 4]].flatMap(([look, n]) => Array.from({ length: n }, (_, i) => ({ name: `Union ${look} ${i}`, look }))) }, { rows: [{ name: "Union City", look: "city" }] }, [], "union")[0].rows;
+  assert.deepEqual([mixed.length, mixed.filter((r) => r.look === "shop").length, mixed[0].look], [8, 2, "landmark"]);
   assert.deepEqual(order([], [], add, "atlantis"), [["others", "add"]]);
   assert.equal(titled("new york"), "New York");
 });
