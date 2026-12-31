@@ -1,0 +1,101 @@
+{
+  "id": "np/siraha",
+  "name": "Siraha",
+  "region": "Madhesh Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    26.74167,
+    86.34944
+  ],
+  "reach": 6000,
+  "population": 739953,
+  "populationSource": "https://www.wikidata.org/wiki/Q28088",
+  "qualifies": "Siraha has about 739,953 people.",
+  "osm": "relation/4589471",
+  "wikidata": "Q28088",
+  "style": "city",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 23152,
+    "drawn": 23152,
+    "recorded": 0,
+    "floors": 1,
+    "guessed": 23151,
+    "sections": 0,
+    "bridges": 7,
+    "trees": 6896,
+    "mappedTrees": 0
+  },
+  "relief": 75,
+  "built": "2026-12-31",
+  "added": "2026-12-31",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "private": [
+    "w1052658469"
+  ],
+  "view": {
+    "at": [
+      26.74167,
+      86.34944
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w916711477",
+      "name": "Dhangadhimai Municipality"
+    },
+    {
+      "id": "w916711479",
+      "name": "Golbazar Municipality"
+    },
+    {
+      "id": "w916711488",
+      "name": "Sukhipur Municipality"
+    },
+    {
+      "id": "w1136119702",
+      "name": "Shree Sungadha Education Academy"
+    },
+    {
+      "id": "n11969310355",
+      "name": "Siraha District Hospital",
+      "shape": [
+        {
+          "ends": [
+            [
+              26.65825,
+              86.21035
+            ],
+            [
+              26.65839,
+              86.21035
+            ]
+          ],
+          "width": 20,
+          "low": 0,
+          "high": 18
+        }
+      ]
+    }
+  ]
+}
