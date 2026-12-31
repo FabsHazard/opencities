@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { findDistricts, findingsIn, reportOf } from "../scripts/scene-check.mjs";
+import { findDistricts, findingsIn, placesToCheck, reportOf } from "../scripts/scene-check.mjs";
 
 // Small maps on flat ground, in meters from the center. The map itself counts in half meters, and in decimeters for models.
 const CENTER = [50, 10], M = 1 / 111320;
@@ -295,6 +295,18 @@ test("a bridge stands over the middle of its roadways", async () => {
   assert.deepEqual(brief(await found(bridge(6), bridge(6))), [], "main has it already");
 });
 
+test("two tracks that meet at different heights are a warning, unless main has that step already", async () => {
+  // In decimeters, each spot counted from the one before it.
+  const tracks = (up) => ({ tracks: [[0, 0, 0, 212, 500, 0, 0], [0, 500, 0, up, 500, 0, 0]] }), stepped = { rails: tracks(200) };
+  const [f, ...more] = await found(stepped);
+  assert.deepEqual([f.severity, f.kind, f.numbers.step, more.length], ["warning", "track", 1.2, 0]);
+  assert.deepEqual(await found({ rails: tracks(209) }), []);
+  assert.deepEqual(await found(stepped, stepped), []);
+  assert.equal((await found(stepped, { rails: tracks(212) })).length, 1);
+  // A switch joins three.
+  assert.deepEqual(await found({ rails: { tracks: [...tracks(200).tracks, [0, 500, 0, 230, 0, 500, 0]] } }), []);
+});
+
 test("the report keeps control characters in a name away from the terminal", () => {
   const f = { kind: "floating", severity: "error", id: "w1", name: "a\u001b[2Jb\nc", numbers: {}, text: "hangs", at: [1, 2] };
   const said = reportOf({ pr: 5, head: "a", main: "b", places: [{ place: "places/fi/turku", new: true, findings: [f], problem: null }] });
@@ -308,4 +320,10 @@ test("a new town that is a whole district on the map is an error, and a busy map
   assert.deepEqual([one.kind, one.severity, one.name, more.length], ["district", "error", "relation/1", 0]);
   assert.deepEqual(await look(cities(), async () => { throw new Error("busy"); }), []);
   assert.deepEqual(await look([[{ findings: [] }, { kind: "park", osm: "relation/1" }]], () => assert.fail("a park isn't asked about")), []);
+});
+
+test("a pull request that changes hundreds of places and adds one can be asked about the new one alone", () => {
+  const changed = ["places/aa/old", "places/bb/new"], onMain = (p) => p.endsWith("old");
+  assert.deepEqual(placesToCheck(changed, true, onMain), ["places/bb/new"]);
+  assert.deepEqual(placesToCheck(changed, false, onMain), changed);
 });
