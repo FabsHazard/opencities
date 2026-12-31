@@ -12,7 +12,7 @@ export function housesOf(folder, place) {
   const read = (f) => (existsSync(join(folder, f)) ? JSON.parse(readFileSync(join(folder, f), "utf8")) : undefined), houses = read("houses.json");
   if (!houses) return undefined;
   // A landmark keeps its own look, and a shop has no front steps.
-  const { years, fronts } = recordsOf(folder) ?? {}, known = { years, fronts, facts: read("facts.json"), shops: (read("street.json")?.shops ?? []).filter((s) => !s.level || `${s.level}`.split(/[;,]/).includes("0")).map((s) => s.at), streets: namesOf(read("road-facts.json")), keep: new Set((place.landmarks ?? []).flatMap((l) => [l.id, ...(l.also ?? [])])) };
+  const facts = read("facts.json"), { years, fronts } = recordsOf(folder, facts) ?? {}, known = { years, fronts, facts, shops: (read("street.json")?.shops ?? []).filter((s) => !s.level || `${s.level}`.split(/[;,]/).includes("0")).map((s) => s.at), streets: namesOf(read("road-facts.json")), keep: new Set((place.landmarks ?? []).flatMap((l) => [l.id, ...(l.also ?? [])])) };
   return (data, numbers) => styleHouses(data, place.center, houses, numbers, known);
 }
 
@@ -33,7 +33,7 @@ export function checkHouses(houses, center, roads, years = false) {
     if (r.streets !== undefined && !(Array.isArray(r.streets) && r.streets.length && r.streets.every((s) => typeof s === "string" && s))) say('has "streets" that isn\'t a list of names');
     else if (r.streets) { const known = new Set(roads?.names); for (const s of r.streets) if (!known.has(s)) say(`names the street "${s}", which road-facts.json doesn't have`); }
     if (r.years !== undefined && !(range(r.years) && r.years.every(Number.isInteger))) say('has "years" that aren\'t [first, last]');
-    else if ((r.years || r.front) && !years) say('has "years" or a "front", and this place has no years.json. For a city whose records we know, npm run years makes it');
+    else if ((r.years || r.front) && !years) say('has "years" or a "front", and neither the map nor a years.json says when buildings here were built. For a city whose records we know, npm run years makes it');
     if (r.front !== undefined && !(typeof r.front === "string" && r.front)) say('has a "front" that isn\'t a word from years.json, such as "brownstone"');
     for (const k of ["height", "size"]) if (r[k] !== undefined && !range(r[k])) say(`has a "${k}" that isn't [lowest, highest]`);
     if (r.share !== undefined && !(r.share > 0 && r.share <= 1)) say('has a "share" that isn\'t above 0 and at most 1');

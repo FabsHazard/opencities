@@ -22,6 +22,7 @@ import { drySummer, KINDS as PLANTS, LIMITS as SIZES, TALL, unpack } from "./eng
 import { isArea, KINDS as PIERS, WIDE as PIER_WIDE } from "./engine/pier-kinds.mjs";
 import { STYLES } from "./engine/styles.ts";
 import { checkHouses, checkYears } from "./houses.mjs";
+import { recordsOf } from "./builder/years-file.mjs";
 import { checkOtherStyles, checkStyle, checkStyleName } from "./look.mjs";
 import { FROM as STAIRS_FROM, KINDS as STAIRS, WIDE } from "./engine/stair-kinds.mjs";
 import { KINDS as BOXES, postOf } from "./engine/postbox-kinds.mjs";
@@ -865,7 +866,7 @@ export function checkPlace(folder) {
   const ownStyle = existsSync(join(folder, "style.json"));
   if (ownStyle) try { for (const m of checkStyle(read("style.json"))) say("style.json", m); } catch (e) { say("style.json", e.message); }
   for (const m of checkStyleName(place, ownStyle, Object.keys(STYLES), placeFolders().filter((f) => existsSync(join(f, "place.json")) && JSON.parse(readFileSync(join(f, "place.json"), "utf8")).style === place.style))) say("place.json", m);
-  if (existsSync(join(folder, "houses.json"))) try { for (const m of checkHouses(read("houses.json"), place.center, existsSync(join(folder, "road-facts.json")) ? read("road-facts.json") : undefined, existsSync(join(folder, "years.json")))) say("houses.json", m); } catch (e) { say("houses.json", e.message); }
+  if (existsSync(join(folder, "houses.json"))) try { for (const m of checkHouses(read("houses.json"), place.center, existsSync(join(folder, "road-facts.json")) ? read("road-facts.json") : undefined, recordsOf(folder) !== undefined)) say("houses.json", m); } catch (e) { say("houses.json", e.message); }
   if (!["city", "park"].includes(place.kind)) say("place.json", "\"kind\" must be city or park");
   if (place.tallGrass) for (const m of checkTallGrass(place.tallGrass, existsSync(join(folder, "gardens.json")) ? read("gardens.json").plants : [])) say("place.json", m);
   if (place.wildGrass) for (const m of checkWildGrass(place.wildGrass, place.center[0], existsSync(join(folder, "gardens.json")) ? read("gardens.json") : null, place.sources)) say("place.json", m);

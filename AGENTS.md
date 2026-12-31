@@ -209,7 +209,7 @@ When someone opens a building, Exa finds its history, facts and what to see insi
 | What | Where it comes from |
 | --- | --- |
 | Architect, style, history, stories, what is inside | **Exa only.** Never add them to a place, by hand or with a script |
-| Year | A city's own open records, where `npm run years` knows them, shown with a link to the record. Everywhere else, Exa only. Never add a year by hand |
+| Year | A city's own open records, where `npm run years` knows them, or else OpenStreetMap, shown with a link to the source. Everywhere else, Exa only. Never add a year by hand |
 | Name, kind of building, address, opening hours, website, shops inside | OpenStreetMap, read by `npm run new`. Exa needs the name and address to find the right building. To fix one, fix it on OpenStreetMap |
 | The shape and its height | You, with sources. See "Add a building, or improve one" |
 | Names in other languages | Only the place itself and its five landmarks, fetched by a command |
