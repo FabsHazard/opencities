@@ -114,9 +114,9 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
   pose.rotation.order = "YXZ";
   let time = 0, tick = 0, seen = 0, scares: readonly Scare[] = [], me: Spot = spot();
   const inView = (x: number, y: number, z: number, r = 1) => { ball.center.set(x, y, z); ball.radius = r; return frustum.intersectsSphere(ball); };
-  /** Which way someone looks, and how fast they go. */
   /** How far to a side the picture reaches: a phone held upright shows less. */
   const side = small ? 0.3 : 0.6;
+  /** Which way someone looks, and how fast they go. */
   let ahead = 0, pace = 0, calls = false;
   /** The meters left to whoever is nearest. Someone who comes fast counts as nearer, by up to 12 times `early` meters. */
   let from: Scare | null = null;
