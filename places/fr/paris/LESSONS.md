@@ -17,3 +17,15 @@
 - **The scan can show a building site.** A cover stood over the northeast wing, up to 6 m above its real roof. The aerial photo shows the roof itself, so compare the two.
 - **The scan misses thin spires.** It sees nothing of the dome above 94 m, but the cross is at 107 m.
 - **Look for a building's parts under other map ids.** The dome, the soldiers' church and the Hôtel are three buildings on the map, so each has its own model and page.
+
+## The Opéra Garnier
+
+- **Draw a roof once, facing up.** Drawn on both sides, the two faces lie on each other and the roof flickers in dark patches. `slope` in `site/scripts/art/opera-garnier.mjs` turns each piece the right way by itself.
+- **Compare the scan with the aerial photo before you draw a block.** Scaffolding beside the stage house looks like a wing of 47 m on the scan, and isn't in the photo.
+- **Draw the far shape apart from the start.** `opera(true)` leaves out the ornament, and takes 100 KB instead of the 550 KB that simplifying the detailed one can take.
+- **Look at the shape that phones get.** The pictures from `shots.mjs` show the one for computers. Simplifying the model for phones tore a window whose glass and mullions stood 5 to 35 cm out. More depth keeps them whole, and takes nothing from the shape for computers.
+
+## The Panthéon
+
+- **Its height is to the top of the cross.** The laser scan shows it at 91.3 m above the square. The 83 m that Wikidata gives is about where the lantern's roof begins.
+- **Close the back of a balustrade.** `block` in `masonry.mjs` has no back, because it stands against a wall. On a roof edge people look through it, so `solid` in `site/scripts/art/pantheon-paris.mjs` adds one.

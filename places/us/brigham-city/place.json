@@ -92,7 +92,7 @@
   "qualifies": "Brigham City has about 19,650 people.",
   "osm": "relation/198812",
   "wikidata": "Q482976",
-  "style": "city",
+  "style": "rockies",
   "maintainers": [
     "tbrecheisen"
   ],
@@ -163,6 +163,12 @@
       "license": "MIT",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/brigham-city-wheelchair.mjs",
       "used": "Shape of Wheelchair"
+    },
+    {
+      "name": "tbrecheisen",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/brigham-city-tabernacle.mjs",
+      "used": "Shape of Box Elder Tabernacle"
     }
   ],
   "view": {

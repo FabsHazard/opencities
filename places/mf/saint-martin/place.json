@@ -253,23 +253,6 @@
       "id": "n542412470",
       "name": "Fort Louis",
       "wikidata": "Q3077924",
-      "shape": [
-        {
-          "ends": [
-            [
-              18.0705,
-              -63.08545
-            ],
-            [
-              18.0712,
-              -63.0853
-            ]
-          ],
-          "width": 60,
-          "low": 42,
-          "high": 62
-        }
-      ],
       "names": {
         "es": "Fuerte Louis",
         "fr": "Fort Louis",
@@ -375,7 +358,7 @@
       "used": "Where wild trees stand"
     },
     {
-      "name": "IGN, BD ORTHO 2018, edited by OpenCities",
+      "name": "IGN, BD ORTHO 2018 and 2024, edited by OpenCities",
       "license": "Licence Ouverte 2.0",
       "url": "https://geoservices.ign.fr/bdortho",
       "used": "Aerial photos"

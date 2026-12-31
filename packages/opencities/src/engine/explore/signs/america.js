@@ -1,10 +1,12 @@
 import { drawing, panel, path, polygon, put, rect } from './drawing.js';
-import { bladeLabel as label } from './fonts.js';
+import { label } from './fonts.js';
 import { gothic } from './gothic.js';
 import { abbreviate, frenchNames, outerRight } from './names.js';
 const black = '#191a1c', white = '#f3f3ee', green = '#0c593c';
 export function arrow(d, x, y, right, color, scale = 1) {
-    const points = [[0, -3], [19, -3], [19, -7.5], [32, 0], [19, 7.5], [19, 3], [0, 3]];
+    const points = right === 'both'
+        ? [[0, 0], [13, -7.5], [13, -3], [27, -3], [27, -7.5], [40, 0], [27, 7.5], [27, 3], [13, 3], [13, 7.5]]
+        : [[0, -3], [19, -3], [19, -7.5], [32, 0], [19, 7.5], [19, 3], [0, 3]];
     polygon(d, points.map(([a, b]) => [x + (right ? a : 32 - a) * scale, y + b * scale]), color);
 }
 export function sanFrancisco(sign, chinatown = false) {
@@ -36,24 +38,24 @@ export function sanFrancisco(sign, chinatown = false) {
     put(d, run, w / 2, top + (92 + cap) / 2, black, 'center');
     return d;
 }
-export function newYork(sign, background = '#006b4d') {
+export function newYork(sign) {
+    return newYorkBlade(sign, '#006b4d');
+}
+/** `strip` leaves room above the blade, at least `least` wide. */
+export function newYorkBlade(sign, background, strip = 0, least = 0) {
     const { name, suffix } = abbreviate('new-york', sign.name);
     const decomposed = name.normalize('NFD');
     const cap = /\p{M}/u.test(decomposed) ? 46 : 54;
     const main = gothic(name, cap, .89, .132 * 54 / cap, .157);
     const small = gothic(suffix, 27, .9, .131, .16);
     const span = main.width + (suffix ? small.width + 10 : 0);
-    const w = Math.max(207, span + 38);
-    const d = drawing(w, 80, .23);
+    const w = Math.max(207, span + 38, least);
+    const d = drawing(w, 80, .23, strip);
     panel(d, '#e9ebe8', 2);
-    rect(d, 0, 6, w, 68, 0, background);
-    put(d, main, (w - span) / 2, decomposed.includes('\u0327') ? 63 : 67);
-    put(d, small, (w + span) / 2, 40, '#fff', 'right');
+    rect(d, 0, strip + 6, w, 68, 0, background);
+    put(d, main, (w - span) / 2, strip + (decomposed.includes('\u0327') ? 63 : 67));
+    put(d, small, (w + span) / 2, strip + 40, '#fff', 'right');
     return d;
-}
-// Reddish brown in historic districts: https://forgotten-ny.com/2014/04/the-perversity-of-street-sign-replacement/
-export function newYorkHistoric(sign) {
-    return newYork(sign, '#6e3226');
 }
 export function losAngeles(sign) {
     const { name, suffix } = abbreviate('los-angeles', sign.name);
@@ -118,10 +120,108 @@ export function chicago(sign) {
     put(d, end, w - 14, 48, '#fff', 'right');
     return d;
 }
+function massachusettsStreet(input) {
+    const { name, suffix } = abbreviate('boston', input);
+    const words = input.normalize('NFC').trim().split(/\s+/);
+    if (suffix)
+        words.pop();
+    const short = suffix === 'AV' ? 'AVE' : suffix;
+    // Mixed-case blades keep the spelling supplied; all-capital blades use upper.
+    return { name: words.join(' '), upper: name, suffix: short,
+        title: short.slice(0, 1) + short.slice(1).toLowerCase() };
+}
+function disc(d, x, y, r, color) {
+    rect(d, x - r, y - r, 2 * r, 2 * r, r, color);
+}
+function northAndoverSeal(d, x, y) {
+    disc(d, x, y, 29, white);
+    disc(d, x, y, 27, '#111b35');
+    disc(d, x, y, 20, '#b9cdea');
+    path(d, 'M-20 0L-13 -11L-4 -7L4 0L12 -4L20 0Z', '#587c4b', 0, x, y);
+    path(d, 'M-20 0H20C20 11 11 20 0 20S-20 11 -20 0Z', '#315fb5', 0, x, y);
+    path(d, 'M-12 5Q-2 10 10 7Q0 13 -12 5Z', '#e8c545', 0, x, y);
+    disc(d, x - 4, y + 4, 2, '#a5372d');
+    // Dashes and dots stand in for the ring lettering and stars.
+    path(d, 'M-20.5 -11.8A23.7 23.7 0 0 1 20.5 -11.8M19 14.2A23.7 23.7 0 0 1 -19 14.2', '#c9ced6', .8, x, y);
+    for (const side of [-1, 1])
+        disc(d, x + side * 23.6, y + 1, 1.6, white);
+}
+export function northAndover(sign) {
+    const { name, title } = massachusettsStreet(sign.name);
+    const [first = '', ...others] = Array.from(name);
+    const initial = gothic(first, 66, 1, .15, .15);
+    const rest = gothic(others.join(''), 48, 1.04, .16, .17);
+    const end = gothic(title, 36, 1.04, .16, .17);
+    const x = 92;
+    const restX = x + initial.width + 9;
+    const endX = restX + rest.width + (end.width ? 13 : 0);
+    const d = drawing(Math.max(264, endX + end.width + 17), 80, .23);
+    panel(d, white, 6);
+    rect(d, 3.5, 3.5, d.width - 7, 73, 4, '#111b35');
+    northAndoverSeal(d, 49, 40);
+    // The oversized initial drops below the baseline of the remaining letters.
+    put(d, initial, x, 73);
+    put(d, rest, restX, 60);
+    put(d, end, endX, 55);
+    return d;
+}
+function capitalBlade(input, color, badge) {
+    const { upper, suffix } = massachusettsStreet(input);
+    const main = gothic(upper, 44, 1, .15, .16);
+    const end = gothic(suffix, 23, 1, .16, .17);
+    const span = main.width + (end.width ? end.width + 14 : 0);
+    const d = drawing(Math.max(232, span + 76), 70, .23);
+    panel(d, white, 4);
+    rect(d, 2.5, 2.5, d.width - 5, 65, 2, color);
+    badge(d);
+    const x = 64 + (d.width - 76 - span) / 2;
+    put(d, main, x, 57);
+    put(d, end, x + span, 57, white, 'right');
+    return d;
+}
+export function melrose(sign) {
+    return capitalBlade(sign.name, '#771b27', d => {
+        // The city seal reads as a pale medallion from the street.
+        disc(d, 32, 35, 24, '#d9d8d2');
+        disc(d, 32, 35, 20, '#8f918f');
+        disc(d, 32, 35, 18.5, '#d9d8d2');
+        disc(d, 32, 35, 11, '#b4b6b2');
+    });
+}
+// Red capital blade from a Hanson Road photo whose town is not identified.
+export function massachusettsRed(sign) {
+    return capitalBlade(sign.name, '#d52b3e', d => {
+        disc(d, 33, 35, 24, white);
+        disc(d, 33, 35, 15, '#54c4cc');
+        path(d, 'M-8 13L-6 -6Q0 -17 6 -6L8 13Z', '#e8f5f2', 0, 33, 35);
+        path(d, 'M0 -7V6M-5 4L0 0L5 3M-5 7H6', '#365b55', 2, 33, 35);
+    });
+}
+// Maroon mixed-case blade from a South St / West St photo, town also unidentified.
+export function massachusettsMaroon(sign) {
+    const { name, title } = massachusettsStreet(sign.name);
+    const [first = '', ...others] = Array.from(name);
+    const initial = gothic(first, 42, 1, .145, .15);
+    const rest = gothic(others.join(''), 34, 1, .15, .17);
+    const end = gothic(title, 34, 1, .15, .17);
+    const span = initial.width + (rest.width ? rest.width + 6 : 0) + (end.width ? end.width + 16 : 0);
+    const d = drawing(Math.max(206, span + 76), 70, .23);
+    panel(d, white, 4);
+    rect(d, 2, 2, d.width - 4, 66, 2, '#702832');
+    disc(d, 30, 35, 18, '#e1ddd6');
+    disc(d, 30, 35, 14, '#8d6b6d');
+    disc(d, 30, 35, 12.5, '#e1ddd6');
+    path(d, 'M-7 7H7M0 7V-7M-6 -2Q0 -11 6 -2Z', '#76585b', 2, 30, 35);
+    const x = 58 + (d.width - 70 - span) / 2;
+    put(d, initial, x, 54);
+    put(d, rest, x + initial.width + 6, 54);
+    put(d, end, x + span, 54, white, 'right');
+    return d;
+}
 export function newOrleans(sign) {
     const { name } = abbreviate('new-orleans', sign.name);
     const french = sign.name2 ?? frenchNames.get(name.toLowerCase())?.name;
-    const main = label(name, 'Cinzel', 35, 1, .025);
+    const main = label(name, 'Cinzel', 35, .025);
     const tab = label(french ?? '', 'Libre Baskerville', 13);
     const w = Math.max(264, main.width + 58, tab.width + 152);
     const top = french ? 24 : 0;
@@ -190,7 +290,7 @@ export function honolulu(sign) {
 }
 export function waikiki(sign) {
     const { name, suffix } = abbreviate('waikiki', sign.name);
-    const main = label(name, 'Roboto Slab', 28, 1, .018);
+    const main = label(name, 'Roboto Slab', 28, .018);
     const end = label(suffix, 'Roboto Slab', 13);
     const number = label(String(sign.block ?? ''), 'Roboto Slab', 13);
     const pw = number.width + (sign.arrow ? 40 : 22);

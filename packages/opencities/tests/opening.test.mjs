@@ -44,3 +44,41 @@ test("closing before the first draw settles the stream without revealing it", as
   assert.equal(city.busy(), false);
   assert.equal(city.covered(), false);
 });
+
+test("a square that is still on its way holds up only its own part of the opening", async () => {
+  const spots = Array.from({ length: 7 }, (_, i) => ({ key: String(i), box: [0, 600 * i, 80, 600 * i + 80] })), order = [], here = {}, wait = () => new Promise((r) => setTimeout(r, 5));
+  let drawn;
+  const city = bringIn({
+    spots, focusFirst: [0, 0], firstDraw: new Promise((r) => { drawn = r; }), eye: () => ({ x: 0, z: 0, angle: 0, half: 1 }),
+    load: (key) => new Promise((done, fail) => { here[key] = (ok = true) => (ok ? done({ key }) : fail(new Error("gone"))); }),
+    steps: (spot) => [() => order.push(spot.key)],
+  });
+  await wait();
+  // A far one is here first, but the nearest four come before it.
+  here[5](); here[2](); await wait();
+  assert.deepEqual(order, ["2"]);
+  here[0](); here[3](); here[1](false);
+  await city.opening;
+  assert.deepEqual(order, ["2", "0", "3"]);
+  drawn(); await wait();
+  assert.deepEqual(order.slice(3), ["5"]);
+  here[4](); here[6]();
+  assert.deepEqual((await city.whole).map((s) => s.key), ["1"]);
+  assert.deepEqual(order, ["2", "0", "3", "5", "4", "6"]);
+});
+
+test("the first view isn't whole until what was built can be drawn", async () => {
+  let handedOver, waits = 0;
+  const ready = new Promise(resolve => { handedOver = resolve; });
+  const city = bringIn({
+    spots: [], eye: () => ({ x: 0, z: 0, angle: 0, half: 1 }),
+    firstDraw: Promise.resolve(), settled: () => { waits++; return ready; },
+  });
+  await city.opening;
+  await new Promise(resolve => setTimeout(resolve, 5));
+  assert.equal(city.covered(), false);
+  handedOver();
+  await city.whole;
+  assert.equal(city.covered(), true);
+  assert.equal(waits, 2, "and the whole map waits too");
+});
