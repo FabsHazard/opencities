@@ -545,7 +545,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
             <button onClick={() => setFolded(!folded)} aria-expanded={!folded} aria-controls="map-tools" aria-label={t(folded ? "tool.show" : "tool.hide")} data-tip={t(folded ? "tool.show" : "tool.hide")} className="relative grid size-11 place-items-center">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{folded !== false && <path className={folded === null ? "lg:hidden" : ""} d="M4 7h9M19 7h1M4 17h1M11 17h9M13 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M5 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0" />}{!folded && <path className={folded === null ? "max-lg:hidden" : ""} d="M5 15l7-7 7 7" />}</svg>
               {/* While the time button is folded away, its badge shows here. */}
-              {season.special && folded !== false && <span className={folded === null ? "lg:hidden" : ""}><Badge {...season.special} /></span>}
+              {season.special && folded !== false && <span className={folded === null ? "contents lg:hidden" : "contents"}><Badge {...season.special} /></span>}
             </button>
             {/* Hidden rather than removed, so the place for the VR button stays. On a phone they open under the button, so the row beside it keeps its room. */}
             <div id="map-tools" className={folded === null ? "contents max-lg:hidden" : folded ? "hidden" : "lg:contents max-lg:absolute max-lg:top-[calc(100%+.375rem)] max-lg:-right-px max-lg:grid max-lg:w-max max-lg:rounded-lg max-lg:glass short:grid-cols-2 landscape:max-lg:grid-flow-col landscape:max-lg:grid-cols-none"}>

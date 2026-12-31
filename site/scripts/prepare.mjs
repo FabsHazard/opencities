@@ -16,7 +16,7 @@ import { isLarge, sendMaps } from "./maps.mjs";
 import { codeOf, fingerprintOf, keeperOf, keptOrMade } from "./kept.mjs";
 import { makersOf, roomFor } from "./makers.mjs";
 import { joined } from "./joined.mjs";
-import { factsText, wholeSquare, withOther } from "./parts.mjs";
+import { factsText, merryOf, wholeSquare, withOther } from "./parts.mjs";
 import { sendCities } from "./cities.mjs";
 
 const site = join(dirname(fileURLToPath(import.meta.url)), ".."), root = join(site, ".."), from = join(root, "places");
@@ -61,7 +61,7 @@ cpSync(join(root, "packages/opencities/src/engine/surfaces.webp"), join(to, "sur
 // What makes one place, in one piece with the viewer's own code that it uses, so the site and the viewer always agree. Its text is also part of what a saved place is known by.
 const { outputFiles: [maker] } = await build({ entryPoints: [join(site, "scripts/place.mjs")], bundle: true, minify: true, format: "esm", platform: "node", write: false });
 // The preview hands in work of its own, which can't go to another thread, so it makes its few places right here.
-const makers = preview ? null : makersOf(maker.contents), { makePlace, merryOf } = preview ? await import(`data:text/javascript;base64,${Buffer.from(maker.contents).toString("base64")}`) : {};
+const makers = preview ? null : makersOf(maker.contents), { makePlace } = preview ? await import(`data:text/javascript;base64,${Buffer.from(maker.contents).toString("base64")}`) : {};
 const list = [], credits = {}, works = {}, slim = slimOf(root), came = slim ? slim.joined : joined(root), known = [];
 // GitHub usernames ignore capitals, so the same person always lands on one line.
 const credit = (user, place, kind) => { const u = (credits[user.toLowerCase()] ??= { user, places: {} }), p = (u.places[place] ??= {}); p[kind] = (p[kind] ?? 0) + 1; return p; };

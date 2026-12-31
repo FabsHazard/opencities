@@ -30,22 +30,11 @@ import { shareOf } from "../../packages/opencities/src/solar-shares.mjs";
 import { STREAMED } from "../../packages/opencities/src/streamed.mjs";
 import { sizeOf } from "../../packages/opencities/src/weight.mjs";
 import { shopList } from "../src/lib/shops.ts";
-import { spotsOf } from "./parts.mjs";
+import { merryOf, spotsOf } from "./parts.mjs";
 import { shareDecks } from "./shared-decks.mjs";
 
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
 const integrity = (data) => `sha256-${createHash("sha256").update(data).digest("base64")}`;
-
-/** When a place's Christmas lights are on, and around which spots, from its `christmas.json`. */
-export function merryOf(folder) {
-  const f = join(folder, "christmas.json");
-  if (!existsSync(f)) return undefined;
-  const { from, to, center, trees = [], strings = [] } = json(f);
-  // Strings that hang close together count as one spot.
-  const hung = new Map(strings.map(({ line: [[lat, lon]] }) => [`${lat.toFixed(3)},${lon.toFixed(3)}`, [lat, lon, 60]]));
-  const spots = [...(center ? [[...center.at, center.within]] : []), ...trees.map((t) => [...t.at, 60]), ...hung.values()];
-  return { from, to, ...(spots.length && { spots }) };
-}
 
 /** The water of a map lies level before anything is placed by it. `ships` are the models that float, by name. */
 const calmed = (data, place, ships) => { const away = flatten(place.center); return settleWater(data, (name) => ships.includes(name), place.hillsInWater?.map(({ at, radius }) => [...away(at).map((v) => v / 2), radius])); };
