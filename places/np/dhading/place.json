@@ -1,0 +1,118 @@
+{
+  "id": "np/dhading",
+  "name": "Dhading",
+  "region": "Bagmati Province",
+  "country": "Nepal",
+  "names": {
+    "ja": {
+      "name": "ダーディン",
+      "region": "バグマティ州"
+    },
+    "de": {
+      "name": "Dhading",
+      "region": "Provinz Bagmati"
+    },
+    "hi": {
+      "name": "धादिङ जिल्ला",
+      "region": "बागमती प्रदेश"
+    },
+    "pl": {
+      "name": "Dhading"
+    },
+    "ne": {
+      "name": "धादिङ जिल्ला",
+      "region": "बागमती प्रदेश"
+    }
+  },
+  "kind": "city",
+  "center": [
+    27.9116,
+    84.89312
+  ],
+  "reach": 6000,
+  "population": 325710,
+  "populationSource": "https://www.wikidata.org/wiki/Q28454",
+  "qualifies": "Dhading has about 325,710 people.",
+  "osm": "relation/4583249",
+  "wikidata": "Q28454",
+  "style": "city",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 19359,
+    "drawn": 19359,
+    "recorded": 3,
+    "floors": 6,
+    "guessed": 19350,
+    "sections": 4,
+    "bridges": 3,
+    "trees": 45469,
+    "mappedTrees": 11
+  },
+  "relief": 903,
+  "built": "2026-12-31",
+  "added": "2026-12-31",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "private": [
+    "w344845461",
+    "w361656801",
+    "w516278671",
+    "w519886061",
+    "w519892092",
+    "w521222260",
+    "w521458499",
+    "w521458503",
+    "w532943349",
+    "w740629763",
+    "w910777926",
+    "w910777931",
+    "w1001614679",
+    "w1001966264"
+  ],
+  "view": {
+    "at": [
+      27.9116,
+      84.89312
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w361656700",
+      "name": "Sahid Memorial Hospital"
+    },
+    {
+      "id": "w534189592",
+      "name": "Nilkantha Municipality Office"
+    },
+    {
+      "id": "w343329092",
+      "name": "District Medicine Store House"
+    },
+    {
+      "id": "w520202385",
+      "name": "IME Bank"
+    },
+    {
+      "id": "w512433353",
+      "name": "Om Shanti Film Hall"
+    }
+  ]
+}
