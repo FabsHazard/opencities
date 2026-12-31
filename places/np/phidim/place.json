@@ -9,11 +9,10 @@
     87.7661
   ],
   "reach": 6000,
-  "population": 172400,
-  "populationSource": "https://www.wikidata.org/wiki/Q28155",
-  "qualifies": "Phidim has about 172,400 people.",
+  "population": 48495,
+  "populationSource": "https://citypopulation.de/en/nepal/mun/admin/panchthar/0206__phidim/",
+  "qualifies": "Phidim has about 48,495 people.",
   "osm": "relation/4589479",
-  "wikidata": "Q28155",
   "style": "city",
   "maintainers": [
     "meravi"
