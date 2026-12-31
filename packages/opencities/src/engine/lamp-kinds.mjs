@@ -4,7 +4,7 @@
 // spots still come from the street layout, so a registry entry cannot invent a position or a count.
 
 /** What a street lamp is. "generic" is the ordinary arm-over-the-road lamp every place gets. */
-export const KINDS = ["generic", "falques-lluis-companys"];
+export const KINDS = ["generic", "falques-lluis-companys", "falques-passeig-de-gracia"];
 
 /** Places with a lamp of their own, by the street it stands on. `street` must match the whole name the map gives the road.
  * @type {Record<string, { kind: string, street: RegExp, source: string }[]>} */
