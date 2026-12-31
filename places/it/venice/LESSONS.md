@@ -47,7 +47,7 @@ To rebuild, download the [north-east extract](https://download.geofabrik.de/euro
 ## Look
 
 - **Start the walk well clear of walls.** The first spot was 2.8 m inside the library, and the view was only a dark wall. The camera also needs about 5 m behind the person.
-- **Salt marshes, thickets and fields are green, without trees.** They have the map's own outlines. Mud that the tide covers stays bare.
+- **Salt marshes, thickets and fields are green, without trees.** They have the map's own outlines. Mud that the tide covers stays bare, and so do places that the map calls a wetland without a kind, because most of those are shallow water. The cemetery island of San Michele is bare too, like every cemetery that the builder takes for stone.
 - **There is no ground photo.** The region's own air photos may only be looked at in its viewer, so nothing here was taken or traced from them. Satellite photos with an open license are too coarse for alleys of 2 m.
 - **Row houses have several faded plaster and clay tile colors.** They are typical of the city, not recorded for each house.
 - **Tall old houses looked like offices.** The viewer gives some houses over 18 m long bands of glass. The survey's houses now say `separate`, so each has ordinary windows.
