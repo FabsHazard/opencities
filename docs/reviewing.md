@@ -18,7 +18,7 @@ Every pull request is merged under the newest rules. Main moves quickly, so if t
 
 **When it doesn't meet a requirement, ask the contributor to fix it,** such as a logo or a source without an open license. Say in one comment what to change and why, and let them handle it. Bringing it up to date with `main` stays your job.
 
-**The exception is a small privacy issue in a city or a building: fix it yourself, then merge** (William, December 31, 2026). It means a home that says who lives there, or a phone number or an email address that a mapper typed into the open data. Don't send the work back for it. [Fix a small privacy issue](#fix-a-small-privacy-issue) has the steps.
+**The exception is a small privacy issue in a city or a building,** which the reviewer fixes instead of sending the work back. It means a home that says who lives there, or a phone number or an email address that a mapper typed into the open data. [Fix a small privacy issue](#fix-a-small-privacy-issue) has the steps. Every other check of the review stays as it is.
 
 ## Our six principles
 
@@ -460,14 +460,14 @@ Claude doesn't look for private homes, because it can't tell a family's name fro
 
 ### Fix a small privacy issue
 
-You may do this in every city or building that you may merge. If the contributor doesn't allow maintainers to edit the branch, or you aren't sure whether something is private, ask the contributor instead.
+This is for cities and buildings, by reviewers who may merge them under [Who can merge](#who-can-merge). If the contributor doesn't allow maintainers to edit the branch, or you aren't sure whether something is private, ask the contributor instead.
 
 1. **See whether the contributor has already fixed it,** and start from the newest version.
 2. **Take it out of the files.** For a home, follow "Keep private homes out" in [AGENTS.md](../AGENTS.md#keep-private-homes-out), its map id under `private` included. For a phone number or an email address, take out only that and keep the rest of the address.
 3. **Look at the older commits of the branch too.** If one of them holds it, a merge would keep it in the project for good. Then make the branch one new commit on the newest `main`, with the contributor as its author. Compare it with the version before: only your fix and what is new on `main` may differ. Keep the old commit on your own computer until the merge, and push with `--force-with-lease`, never with `--force`.
 4. **Never write the name, number or address** in a commit message or a comment. Use the map id.
 5. **Tell the contributor in a kind comment** what you changed, and that they should fetch the branch again before they go on working on it.
-6. **Wait for the checks on the new version,** then merge it if the rest is good.
+6. **The new version needs its own checks and Claude's review,** like any other new commit. It merges only when the whole review is good.
 
 This is only for private details. A license, a copyright doubt or data that we turned down still goes back to the contributor.
 
