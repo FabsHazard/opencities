@@ -356,7 +356,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     await rest();
     // The sharper picture of the middle also has sidewalks, as wide as those that someone sees on foot.
     const WALK = "#b9b1a2", close = look.close ? { half: look.close, walk: WALK, paint: [...paint.slice(0, -2), { geometry: roadGeometry(data.roads, true, data.walks), color: WALK, over: true }, ...paint.slice(-2)] } : undefined;
-    hills = buildHills(data.hills, paint, { ...sun, ...extra.uniforms, uTime: time, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), extras.stream, look.rock, close, detail.small);
+    hills = buildHills(data.hills, paint, { ...sun, ...extra.uniforms, uTime: time, uRoadColor: { value: new THREE.Color(look.road) }, uGroundColor: { value: new THREE.Color(look.ground) } }, Boolean(data.beyond), Boolean(look.country), extras.stream, look.rock, close, detail.small);
     scene.add(hills.mesh);
     // From low down, a rim of the flat land shows between the hills and the water. On a beach it is sand too.
     if (shore && hills.beaches) { shore.defines.SHORE = 1; Object.assign(shore.uniforms, hills.beaches); }
@@ -979,17 +979,20 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
         ...(data.tapers || data.beams ? [() => void stand(() => landmarkGeometry(data.tapers ?? [], data.beams ?? [], ground), { PAINT: 1 })] : []),
       ];
     },
-    /** Steps that build one square. Each is short, so the page can answer in between. With `hold`, it shows once `release` gives it to the graphics chip. */
-    square(spot: Spot, rows: Rows, fresh: boolean, hold = false) {
+    /** Steps that build one square. Each is short, so the page can answer in between. With `hold`, it shows once `release` gives it to the graphics chip. What is built goes into `kept`, for `takeAway`. */
+    square(spot: Spot, rows: Rows, fresh: boolean, hold = false, kept?: Standing[]) {
       return squareSteps(spot, rows, (make, defines, model) => {
         const own = stand(make, defines, fresh, model, hold);
+        kept?.push(own);
         if (castTo.y) spread(own);
       });
     },
     /** Steps that add a square's small pieces to what `square` built. */
-    small(rows: Rows, small: Rows, fresh: boolean, hold = false) {
-      return inTurn(small.p).map((some) => { const own = new Set(some.map((p) => p[8])), beside = rows.p.filter((p) => own.has(p[8])); return () => { const added = stand(() => partGeometry(some, (id) => rows.k?.[id] ?? 0, ground, look, beside), { PAINT: 1, SURFACES: 1 }, fresh, undefined, hold); if (castTo.y) spread(added); }; });
+    small(rows: Rows, small: Rows, fresh: boolean, hold = false, kept?: Standing[]) {
+      return inTurn(small.p).map((some) => { const own = new Set(some.map((p) => p[8])), beside = rows.p.filter((p) => own.has(p[8])); return () => { const added = stand(() => partGeometry(some, (id) => rows.k?.[id] ?? 0, ground, look, beside), { PAINT: 1, SURFACES: 1 }, fresh, undefined, hold); kept?.push(added); if (castTo.y) spread(added); }; });
     },
+    /** Takes down what `square` and `small` kept, with the lights on the homes in `rows`, and frees its memory. */
+    takeAway(kept: Standing[], rows: Rows[] = []) { for (const own of kept.splice(0)) takeDown(own); for (const r of rows) { const i = homes.indexOf(r); if (i >= 0) homes.splice(i, 1); } },
     /** Mounts all of one square together and lets the caller release it again. */
     mountSquare(spot: Spot, rows: Rows, fresh: boolean) {
       if (closed) throw new Error("The city is closed");
