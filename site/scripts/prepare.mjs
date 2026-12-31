@@ -14,7 +14,7 @@ import { prepareScenery } from "./scenery.mjs";
 import { bring, slimOf } from "./bring.mjs";
 import { isLarge, sendMaps } from "./maps.mjs";
 import { codeOf, fingerprintOf, keeperOf, keptOrMade } from "./kept.mjs";
-import { makersOf } from "./makers.mjs";
+import { makersOf, roomFor } from "./makers.mjs";
 import { joined } from "./joined.mjs";
 import { factsText, wholeSquare, withOther } from "./parts.mjs";
 import { sendCities } from "./cities.mjs";
@@ -214,4 +214,4 @@ if (preview) {
   await writeProfile(output);
   writeFileSync(join(output, "region.json"), JSON.stringify({ areas, route }));
   console.log(`${areas.length} Bay preview areas ready in ${output}`);
-} else console.log(`${list.length} places ready`);
+} else console.log(`${list.length} places ready in ${Math.round(performance.now() / 1000)} seconds, up to ${roomFor()} at once`);
