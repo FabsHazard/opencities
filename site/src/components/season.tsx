@@ -81,13 +81,13 @@ export function Moments({ place, day, onPick }: { place: Listed; day: string | n
   const said = new Intl.DateTimeFormat(localeOf(language), { month: "long", day: "numeric", timeZone: "UTC" }), date = (d: string) => said.format(new Date(`2024-${d}T12:00Z`));
   const row = "flex items-center gap-2.5 ps-3 pe-4 text-start", gold = "bg-[#f3c56b]! text-black";
   return (
-    <div role="group" aria-label={t("season")} className="grid border-t border-white/15 landscape:short:col-span-2 landscape:short:grid-cols-2">
+    <div role="group" aria-label={t("season")} className="grid border-t border-line landscape:short:col-span-2 landscape:short:grid-cols-2">
       <button onClick={() => onPick(null)} aria-pressed={!day} className={`${row} h-10 max-lg:h-11 short:h-10! ${day ? "" : gold}`}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={CALENDAR} /></svg>{t("season.today")}
       </button>
       {all.map((m) => (
         <button key={m.kind} onClick={() => onPick(m.kind)} aria-pressed={m === chosen} className={`${row} h-13 ${m === chosen ? gold : ""}`}>
-          <Art kind={m.kind} size={20} /><span className="leading-tight">{t(NAMES[m.kind])}<small className={`block text-[12.5px] ${m === chosen ? "text-black/75" : "text-white/75"}`}>{date(m.from)} – {date(m.to)}</small></span>
+          <Art kind={m.kind} size={20} /><span className="leading-tight">{t(NAMES[m.kind])}<small className={`block text-[12.5px] ${m === chosen ? "text-black/75" : "text-muted"}`}>{date(m.from)} – {date(m.to)}</small></span>
         </button>
       ))}
     </div>
