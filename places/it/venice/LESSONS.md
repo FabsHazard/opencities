@@ -51,7 +51,7 @@ To rebuild, download the [north-east extract](https://download.geofabrik.de/euro
 - **There is no ground photo.** The region's own air photos may only be looked at in its viewer, so nothing here was taken or traced from them. Satellite photos with an open license are too coarse for alleys of 2 m.
 - **Row houses have several faded plaster and clay tile colors.** They are typical of the city, not recorded for each house.
 - **Tall old houses looked like offices.** The viewer gives some houses over 18 m long bands of glass. The survey's houses now say `separate`, so each has ordinary windows.
-- **Four homes stay unnamed.** The map names them after people, so `private` keeps those names away.
+- **Five homes stay unnamed.** The map names them after people, or may, so `private` keeps those names away.
 
 ## Photos
 
