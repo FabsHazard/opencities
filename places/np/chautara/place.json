@@ -3,20 +3,6 @@
   "name": "Chautara",
   "region": "Bagmati Province",
   "country": "Nepal",
-  "names": {
-    "ja": {
-      "name": "シンドゥ・パルチョーク",
-      "region": "バグマティ州"
-    },
-    "hi": {
-      "name": "सिन्धुपाल्चोक जिल्ला",
-      "region": "बागमती प्रदेश"
-    },
-    "ne": {
-      "name": "सिन्धुपाल्चोक जिल्ला",
-      "region": "बागमती प्रदेश"
-    }
-  },
   "kind": "city",
   "center": [
     27.75133,
