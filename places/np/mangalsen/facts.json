@@ -11,12 +11,11 @@
     "name": "Achham District Hospital",
     "use": "hospital"
   },
-  "n10538870209": {
-    "name": "Mangalsen Municipality Office, Achham",
-    "use": "government"
-  },
   "n990365928": {
     "name": "Mangalsen Bazaar",
     "use": "commercial"
+  },
+  "w328673823": {
+    "name": "Kailash Khola"
   }
 }
