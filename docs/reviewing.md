@@ -237,10 +237,27 @@ For cities and buildings, by reviewers who may merge them under [Who can merge](
 1. **Look whether the contributor has already fixed it,** and start from the newest version.
 2. **Change only what is needed.** Take a part out rather than make a new one.
 3. **What may not be in the project may not be in its history either,** such as private details or something without an open license. If an older commit of the branch holds it, make one new commit, as in step 3 of [Fix a small privacy issue](#fix-a-small-privacy-issue). For anything else, add an ordinary commit.
-4. **Tell the contributor in one kind comment** what you changed and why, how they can add it back, and that they should fetch the branch again before they go on.
+4. **Don't comment on an ordinary fix.** The thank-you says what you changed and why, and how they can add it back. Only [a replaced branch](#when-you-replace-the-branch) gets a note before that.
 5. **The new version needs its own checks and Claude's review.** Then clear it. Never merge over a failed check or another maintainer's open "changes requested". When you did what that maintainer asked for, show it to them, or to somebody with "Everything", to settle it.
 
 **After every merge, of any kind:** check that the contributor is on https://opencities.dev/contributors, and that the thank-you comment is on the pull request. `npm run finish` posts it. Neither is ever skipped. The page updates itself, usually within an hour.
+
+**A city or a building gets only these comments from a reviewer** (William, December 31, 2026):
+
+- a clear rejection, with everything that is wrong in one comment
+- the note about a replaced branch, below
+- the thank-you with the certificate
+- a short reason where this page or GitHub asks for one, such as for a license decision, or before you clear one that Claude wasn't sure about
+
+#### When you replace the branch
+
+This is for a branch whose older commits hold something that may not be in the project, so that it becomes one new commit.
+
+- **Leave it alone while the contributor is still working on it,** such as when they pushed or wrote today that more is coming.
+- **Keep them as the author, and keep their own pull request open.** Never close it and open one of yours instead: their certificate and their place on the contributors page come from the merged pull request.
+- **Post this note once,** after the push and before you clear it, because a maintainer's comment afterwards takes the clearing back. Name only the kind of detail, never the detail itself:
+
+> Hi @USERNAME, PLACE is nearly ready to merge. An older version on this branch still held KIND OF DETAIL, so we replaced the branch with one clean version. You're still the author, and this is still your pull request, so you'll get your certificate once it's merged and live. There's nothing you need to do. Please don't push your old copy. If you'd like to change more, start from the new version here.
 
 ## Start with one command
 
@@ -510,7 +527,7 @@ This is for cities and buildings, by reviewers who may merge them under [Who can
 2. **Take it out of the files.** For a home, follow "Keep private homes out" in [AGENTS.md](../AGENTS.md#keep-private-homes-out), its map id under `private` included. For a phone number or an email address, take out only that and keep the rest of the address.
 3. **Look at the older commits of the branch too.** If one of them holds it, a merge would keep it in the project for good. Then make the branch one new commit on the newest `main`, with the contributor as its author. Compare it with the version before: only your fix and what is new on `main` may differ. Keep the old commit on your own computer until the merge, and push with `--force-with-lease`, never with `--force`.
 4. **Never write the name, number or address** in a commit message or a comment. Use the map id.
-5. **Tell the contributor in a kind comment** what you changed, and that they should fetch the branch again before they go on working on it.
+5. **Say in the thank-you what you changed.** If you made the branch one new commit, post [the note about a replaced branch](#when-you-replace-the-branch) before you clear it.
 6. **The new version needs its own checks and Claude's review,** like any other new commit. It merges only when the whole review is good.
 
 [Fix it and merge it](#fix-it-and-merge-it) says what to do about a license, a copyright doubt or anything else.
