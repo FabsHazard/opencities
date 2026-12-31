@@ -45,7 +45,9 @@ export function useFinds(query: string, open: boolean, places: Listed[], place: 
   useEffect(() => { if (!longer || asked) return; let on = true; here.streets()?.then((all) => { if (on) setStreets({ of: place.id, list: all.map((s) => entry(s, [s.name, s.also])) }); }, () => {}); return () => { on = false; }; }, [longer, asked, place.id, here]);
   const landmarks = useMemo(() => [place, ...places.filter((p) => p.id !== place.id)].flatMap((p) => (stops[p.id] ?? []).map(([id, name, own]) => entry<Stop>({ place: p, id, name: own ?? name }, [own, name]))), [stops, places, place]);
 
-  return useMemo(() => {
+  // Some landmarks stand on the map only a moment after it opens, and get their distance then.
+  const [tries, setTries] = useState(0);
+  const all = useMemo(() => {
     const at = here.spot() ?? place.center, away = (spot: [number, number] | null | undefined) => (spot ? metersTo(spot, at) : undefined);
     const landmark = (s: Stop): Find => { const mine = s.place.id === place.id; return { key: `${s.place.id} ${s.id}`, name: s.name, note: mine ? t("search.landmark") : fullName(s.place), look: "landmark", far: mine ? away(here.at(s.id)) : undefined, target: { place: s.place.id, kind: "page", id: s.id, name: s.name } }; };
     const first = open && !q ? landmarks.filter((e) => e.it.place.id === place.id).map((e) => landmark(e.it)).sort((a, b) => (a.far ?? Infinity) - (b.far ?? Infinity)) : [];
@@ -69,5 +71,8 @@ export function useFinds(query: string, open: boolean, places: Listed[], place: 
     const whole = (f: Find) => Number(plain(f.name) !== q && !f.whole && !(f.look === "landmark" && f.target.place === place.id)), sure = look(false).sort((a, b) => whole(a) - whole(b));
     if (sure.length) { const { found, exact } = find(landmarks, q); return { first, sure, maybe: exact ? [] : found.slice(0, 2).map(landmark), busy }; }
     return { first, sure, maybe: look(true).slice(0, 6), busy };
-  }, [q, open, here, place, stops, landmarks, streets, shops, text, t, language, busy]);
+  }, [q, open, here, place, stops, landmarks, streets, shops, text, t, language, busy, tries]);
+  const short = all.first.some((f) => f.far === undefined) && tries < 10;
+  useEffect(() => { if (!open) return setTries(0); if (!short) return; const again = setTimeout(() => setTries((n) => n + 1), 1000); return () => clearTimeout(again); }, [open, short, tries]);
+  return all;
 }
