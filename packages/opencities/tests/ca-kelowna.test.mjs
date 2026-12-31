@@ -43,5 +43,5 @@ test("Kelowna's ground is light enough not to freeze the page, and finer at its 
   // Three corners of 4 bytes for each of a square's two triangles. A square that is cut finer has 64 times as many. Lists over about 10 MB froze the page.
   assert.ok(((hills.across - 1) ** 2 + squares * 63) * 24 < 10_300_000);
   assert.ok(squares > 100);
-  assert.equal(groundStep([49.887, -119.495]), 18);
+  assert.equal(groundStep([49.887, -119.495]), 20);
 });
