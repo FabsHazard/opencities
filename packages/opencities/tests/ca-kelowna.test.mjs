@@ -40,8 +40,8 @@ test("the boxes over the scan's holes cover the whole hole", () => {
 
 test("Kelowna's ground is light enough not to freeze the page, and finer at its bridges, streets and houses", () => {
   const { hills } = JSON.parse(readFileSync(new URL("../../../places/ca/kelowna/scene.json", import.meta.url), "utf8")), squares = hills.fine.squares.length;
-  // Three corners of 4 bytes for each of a square's two triangles. A square that is cut finer has 64 times as many. Lists over about 10 MB froze the page.
-  assert.ok(((hills.across - 1) ** 2 + squares * 63) * 24 < 10_300_000);
+  // Three corners of 4 bytes for each of a square's two triangles. A square that is cut finer has 64 times as many. At 10.1 MB, some first visits still froze.
+  assert.ok(((hills.across - 1) ** 2 + squares * 63) * 24 < 9_800_000);
   assert.ok(squares > 100);
   assert.equal(groundStep([49.887, -119.495]), 20);
 });
