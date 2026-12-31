@@ -3,38 +3,16 @@
   "name": "Salleri",
   "region": "Koshi Province",
   "country": "Nepal",
-  "names": {
-    "fr": {
-      "name": "Solukhumbu",
-      "region": "Province n°1"
-    },
-    "ja": {
-      "name": "ソルクンブ",
-      "region": "コシ州"
-    },
-    "hi": {
-      "name": "सोलुखुम्बु जिल्ला",
-      "region": "कोशी प्रदेश"
-    },
-    "pl": {
-      "name": "Solukhumbu"
-    },
-    "ne": {
-      "name": "सोलुखुम्बु जिल्ला",
-      "region": "कोशी प्रदेश"
-    }
-  },
   "kind": "city",
   "center": [
     27.5034,
     86.58604
   ],
   "reach": 5900,
-  "population": 104851,
-  "populationSource": "https://www.wikidata.org/wiki/Q28363",
-  "qualifies": "Salleri has about 104,851 people.",
-  "osm": "relation/4589473",
-  "wikidata": "Q28363",
+  "population": 25678,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/11__solukhumbu/",
+  "qualifies": "Salleri has about 25,678 people.",
+  "osm": "relation/10420457",
   "style": "city",
   "maintainers": [
     "meravi"
