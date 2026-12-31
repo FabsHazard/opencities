@@ -68,6 +68,19 @@ test("mounts the same flat pieces as the square steps and counts compact geometr
   assert.ok(materials.every(count => count() === 1));
 });
 
+test("a train tap stops at a raised road's surface, side or post, not in the space below", async t => {
+  const city = await cityOf(t), square = city.mountSquare(spot, rows, false);
+  const down = new THREE.Ray(new THREE.Vector3(75, 50, -50), new THREE.Vector3(0, -1, 0));
+  const across = (x, y) => city.behindDeck(new THREE.Ray(new THREE.Vector3(x, y, -65), new THREE.Vector3(0, 0, 1)), 30);
+  assert.equal(city.behindDeck(down, 40), true);
+  assert.equal(city.behindDeck(down, 25), false);
+  assert.equal(across(75, 19), true);
+  assert.equal(across(75, 15), false);
+  assert.equal(across(50, 15), true);
+  square.dispose();
+  assert.equal(across(75, 19), false);
+});
+
 test("plain blocks, painted parts and decks share one warmed program through the fade without padding blocks", async t => {
   const city = await cityOf(t), before = [...city.scene.children];
   const square = city.mountSquare(spot, rows, true);
@@ -94,6 +107,13 @@ test("plain blocks, painted parts and decks share one warmed program through the
   city.settle(10);
   check();
   square.dispose();
+});
+
+test("a landmark that people walk through is never the roof of the building beside it", async t => {
+  const city = await cityOf(t), slab = { foot: 0, corners: [0, 5, 0, 200, 0, 0, 0, 0, 200], faces: [["#4c6a34", "plain", 0, 1, 2]] };
+  const drawn = open => { const square = city.mountSquare(spot, { b: [], p: [], t: [], m: [[0, { ...slab, id: "w4", name: "lawn", ...(open && { open }) }]] }, true), n = city.pieces().length; square.dispose(); return n; };
+  const solid = drawn(false);
+  assert.equal(drawn(true), solid - 1);
 });
 
 test("unloads settled geometry without disposing paint used by another square", async t => {
