@@ -1,0 +1,120 @@
+{
+  "id": "w231993095",
+  "name": "Santuario María Auxiliadora",
+  "by": "FabsHazard",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/231993095",
+    "https://commons.wikimedia.org/wiki/File:Santuario_Maria_Auxiliadora%2C_Punta_Arenas.jpg",
+    "https://commons.wikimedia.org/wiki/File:Maria_Auxiliadora_%26_Museo_Salesiano_Punta_Arenas.jpg"
+  ],
+  "notes": "The sanctuary stands immediately beside the Salesian museum. The three portals face the street. Simple volumes based on the mapped outline. Heights, colors and roof profiles are estimates. Visual reference by Robert Cutts (CC BY-SA 4.0) and Dreizung (CC BY-SA 4.0). No image textures. Checked 2026-12-31.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -53.1557276,
+          -70.9032551
+        ],
+        [
+          -53.1560069,
+          -70.9025217
+        ],
+        [
+          -53.1558098,
+          -70.902313
+        ],
+        [
+          -53.1555305,
+          -70.9030463
+        ]
+      ],
+      "base": 0,
+      "top": 1.5,
+      "wall": "#92857a",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          -53.1557276,
+          -70.9032551
+        ],
+        [
+          -53.1560069,
+          -70.9025217
+        ],
+        [
+          -53.1559614,
+          -70.9024736
+        ],
+        [
+          -53.1556821,
+          -70.9032069
+        ]
+      ],
+      "base": 1.5,
+      "top": 13,
+      "wall": "#c9bba4",
+      "windows": "separate",
+      "roof": "slope",
+      "roofHeight": 2,
+      "roofColor": "#434548",
+      "slopeToward": 212
+    },
+    {
+      "outline": [
+        [
+          -53.155576,
+          -70.9030945
+        ],
+        [
+          -53.1558553,
+          -70.9023611
+        ],
+        [
+          -53.1558098,
+          -70.902313
+        ],
+        [
+          -53.1555305,
+          -70.9030463
+        ]
+      ],
+      "base": 1.5,
+      "top": 13,
+      "wall": "#c9bba4",
+      "windows": "separate",
+      "roof": "slope",
+      "roofHeight": 2,
+      "roofColor": "#434548",
+      "slopeToward": 32
+    },
+    {
+      "outline": [
+        [
+          -53.1556821,
+          -70.9032069
+        ],
+        [
+          -53.1559614,
+          -70.9024736
+        ],
+        [
+          -53.1558553,
+          -70.9023611
+        ],
+        [
+          -53.155576,
+          -70.9030945
+        ]
+      ],
+      "base": 1.5,
+      "top": 19,
+      "wall": "#c9bba4",
+      "windows": "none",
+      "roof": "gable",
+      "roofHeight": 3,
+      "roofColor": "#434548"
+    }
+  ]
+}
