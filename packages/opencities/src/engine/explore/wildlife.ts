@@ -27,7 +27,7 @@ type Bird = Spot & {
   id: string; how: "stand" | "fly" | "wheel"; yaw: number; pitch: number; bank: number; fold: number; beat: number; look: number; down: number; hop: number; seed: number; /** How far it rests on its belly, from 0 to 1, and how high the grass under it lifts it. */ sits: number; lift: number;
   /** Where it came down and what that is. */ home: Place; seat: Seat;
   /** Where it is walking to, and the seconds until it does something else. */ aim: Spot | null; rest: number; eats: boolean;
-  /** Its way through the air: from, to, the speeds at both ends, how long and how far along. */ from: Spot; to: Spot; out: Spot; in: Spot; secs: number; t: number;
+  /** Its way through the air: from, to, the speeds at both ends, how long and how far along. */ from: Spot; to: Spot; out: Spot; in: Spot; secs: number; t: number; /** How far it has gone around somebody in its way, to the east and the south. */ dx: number; dz: number;
   /** Its speed while circling. */ vx: number; vy: number; vz: number;
 };
 type Flock = { id: string; habit: Habit; birds: Bird[]; on: boolean; wait: number; /** Seconds until it moves on by itself. */ stay: number; /** The circle it flies, while `left` seconds remain. */ ring: { x: number; y: number; z: number; r: number; way: number; at: number }; left: number; /** Flies off for good. */ gone: boolean; /** When it was last frightened, for birds that would rather run. */ fled: number; slot: "land" | "sky" | "night" };
@@ -153,7 +153,7 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
     const d = Math.hypot(to.x - b.x, to.z - b.z) || 1, ax = away ? b.x - away.x : to.x - b.x, az = away ? b.z - away.z : to.z - b.z, a = Math.hypot(ax, az) || 1;
     return spot((ax / a) * 3.5 + ((to.x - b.x) / d) * 4, up, (az / a) * 3.5 + ((to.z - b.z) / d) * 4);
   };
-  const send = (b: Bird, plan: Pick<Bird, "from" | "to" | "out" | "in" | "secs">, late: number) => { const standing = b.how === "stand"; Object.assign(b, plan, { how: "fly", t: standing ? -late / plan.secs : 0, aim: null }); };
+  const send = (b: Bird, plan: Pick<Bird, "from" | "to" | "out" | "in" | "secs">, late: number) => { const standing = b.how === "stand"; Object.assign(b, plan, { how: "fly", t: standing ? -late / plan.secs : 0, dx: 0, dz: 0, aim: null }); };
   /** Sends a bird off to a place. */
   const go = (b: Bird, to: Place, seat: Seat, fast: number, away: Spot | null, late: number) => {
     const d = Math.hypot(to.x - b.x, to.z - b.z), rise = to.y - b.y, u = 1 / (d || 1), v = Math.min(3, fast * 0.3);
@@ -234,7 +234,7 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
     }
   };
 
-  const hatch = (id: string, count: number) => membersOf(id, count).map((look): Bird => ({ ...spot(), id: look, how: "stand", yaw: Math.random() * TAU, pitch: 0, bank: 0, fold: 1, beat: Math.random() * TAU, look: 0, down: 0, hop: 0, seed: Math.random(), sits: 0, lift: 0, home: spot(), seat: "ground", aim: null, rest: 0, eats: false, from: spot(), to: spot(), out: spot(), in: spot(), secs: 1, t: 0, vx: 0, vy: 0, vz: 0 }));
+  const hatch = (id: string, count: number) => membersOf(id, count).map((look): Bird => ({ ...spot(), id: look, how: "stand", yaw: Math.random() * TAU, pitch: 0, bank: 0, fold: 1, beat: Math.random() * TAU, look: 0, down: 0, hop: 0, seed: Math.random(), sits: 0, lift: 0, home: spot(), seat: "ground", aim: null, rest: 0, eats: false, from: spot(), to: spot(), out: spot(), in: spot(), secs: 1, t: 0, dx: 0, dz: 0, vx: 0, vy: 0, vz: 0 }));
   /** A new flock, already there at first, and later only where nobody sees it appear. */
   const appear = (l: Flock, night: boolean) => {
     const early = seen < 5;
@@ -316,9 +316,22 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
       wing(b, l, b.vx, b.vy, b.vz, false, dt);
     }
   };
+  /** Around whoever runs into its way, never through them, and back onto its way by the time it lands. */
+  const around = (b: Bird, dt: number) => {
+    const back = Math.max(0, 1 - 1.5 * dt), left = Math.min(1, (1 - b.t) / 0.25); b.dx *= back; b.dz *= back;
+    const x = b.x, z = b.z; b.x += b.dx * left; b.z += b.dz * left;
+    if (left === 1) for (const s of scares) {
+      const far = (s.r ?? 0.3) + 0.35, ex = b.x - s.x, ez = b.z - s.z, d = Math.hypot(ex, ez);
+      if (d >= far || b.y < s.y - 0.5 || b.y > s.y + 2.1) continue;
+      // A little to one side as well, so it doesn't stay in front of someone who runs.
+      const a = Math.atan2(ex, ez) + (b.seed < 0.5 ? 0.35 : -0.35), nx = s.x + Math.sin(a) * far, nz = s.z + Math.cos(a) * far;
+      if (seats.under(nx, b.y + 400, nz) > b.y + 0.2) continue;
+      b.x = nx; b.z = nz; b.dx = nx - x; b.dz = nz - z;
+    }
+  };
   const glide = (b: Bird, l: Flock, dt: number) => {
     const { x, y, z } = b;
-    b.t = Math.min(1, b.t + dt / b.secs); along(b, b.t, b);
+    b.t = Math.min(1, b.t + dt / b.secs); along(b, b.t, b); around(b, dt);
     if (dt > 0) { const vx = (b.x - x) / dt, vy = (b.y - y) / dt, vz = (b.z - z) / dt; wing(b, l, vx, vy, vz, l.left <= 0 && !l.gone && (1 - b.t) * b.secs < 0.45, dt); if (b.t >= 1 && l.left > 0) { b.how = "wheel"; b.vx = vx; b.vy = vy; b.vz = vz; } }
     if (b.t >= 1 && l.left <= 0) { b.how = "stand"; b.rest = between(0.3, 2); }
   };

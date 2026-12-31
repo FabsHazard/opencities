@@ -71,21 +71,23 @@ test("a flock flees from whoever comes close, also from others, and comes down e
   }
 });
 test("nobody runs through a hen, also when they keep after her", () => {
-  let hits = 0;
+  let hits = 0, through = 0;
   for (let n = 0; n < 40; n++) {
     const { run, me, life } = here({ birds: [["chicken", 1]] }), l = run(3)[0], hen = l.birds[0], a = Math.random() * 6.28, camera = new THREE.PerspectiveCamera();
     l.birds.length = 1; l.wait = 0; for (const o of life.flocks) if (o !== l) { o.on = false; o.birds = []; o.wait = 1e9; }
     Object.assign(hen, { how: "stand", x: -12, y: 0, z: 0, aim: null, seat: "lawn", home: { x: -12, y: 0, z: 0 } });
-    let dx = Math.sin(a), dz = Math.cos(a), under = 0; Object.assign(me, { x: -12 - dx * 14, z: -dz * 14 });
+    let dx = Math.sin(a), dz = Math.cos(a), under = 0, least = 9; Object.assign(me, { x: -12 - dx * 14, z: -dz * 14 });
     // As fast as an avatar walks, and always toward her.
     for (let t = 0; t < 3; t += 1 / 60) {
       const x = hen.x - me.x, z = hen.z - me.z, d = Math.hypot(x, z) || 1; dx += (x / d - dx) * 0.06; dz += (z / d - dz) * 0.06;
       me.x += (dx * 16) / 60; me.z += (dz * 16) / 60; life.follow(1 / 60, me, 16, camera);
       if (Math.hypot(hen.x - me.x, hen.z - me.z) < 0.45 && hen.y < 1) under += 1 / 60;
+      if (hen.y < 1.7) least = Math.min(least, Math.hypot(hen.x - me.x, hen.z - me.z));
     }
     if (under > 0.2) hits++;
+    if (least < 0.35) through++;
   }
-  assert.ok(hits < 4, `${hits} of 40 times under someone's feet`);
+  assert.ok(hits < 4, `${hits} of 40 times under someone's feet`); assert.equal(through, 0, "she flew through someone");
 });
 test("birds stay on top of a path that is laid under them", () => {
   let laid = 0; const floor = world.floor; world.floor = (x, y, z) => Math.max(floor(x, y, z), laid);
