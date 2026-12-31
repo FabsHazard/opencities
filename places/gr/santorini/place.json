@@ -126,7 +126,7 @@
     "rise": 0.3
   },
   "rock": {
-    "kind": "beds",
+    "kind": "caldera",
     "color": "#6d5549",
     "source": "https://en.wikipedia.org/wiki/Santorini",
     "checked": "2026-12-30"
