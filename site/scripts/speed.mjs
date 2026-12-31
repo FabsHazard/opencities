@@ -79,6 +79,8 @@ for (const place of process.argv.slice(2)) {
   await page.evaluate(async ([place, tour]) => {
     document.body.innerHTML = '<div id="city" style="position:fixed;inset:0"></div>';
     const { mountCity } = await import("/opencities.js"), m = window.measured;
+    // Chrome cleans up after the page before this one about a second later. That can stop the page for half a second, which isn't the map's doing.
+    await new Promise((r) => setTimeout(r, 2000));
     m.from = performance.now();
     await new Promise((done, fail) => mountCity("#city", { place, base: "/places", onReady: (c) => { m.city = c; done(); if (tour) c.tour(c.place.landmarks ?? []); }, onError: fail }));
     m.ready = performance.now() - m.from;
