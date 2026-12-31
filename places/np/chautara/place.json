@@ -1,0 +1,189 @@
+{
+  "id": "np/chautara",
+  "name": "Chautara",
+  "region": "Bagmati Province",
+  "country": "Nepal",
+  "names": {
+    "ja": {
+      "name": "シンドゥ・パルチョーク",
+      "region": "バグマティ州"
+    },
+    "hi": {
+      "name": "सिन्धुपाल्चोक जिल्ला",
+      "region": "बागमती प्रदेश"
+    },
+    "ne": {
+      "name": "सिन्धुपाल्चोक जिल्ला",
+      "region": "बागमती प्रदेश"
+    }
+  },
+  "kind": "city",
+  "center": [
+    27.75133,
+    85.72678
+  ],
+  "reach": 6000,
+  "population": 287798,
+  "populationSource": "https://www.openstreetmap.org/relation/4583254",
+  "qualifies": "Chautara has about 287,798 people.",
+  "osm": "relation/4583254",
+  "wikidata": "Q28445",
+  "style": "city",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 13728,
+    "drawn": 13728,
+    "recorded": 0,
+    "floors": 1,
+    "guessed": 13727,
+    "sections": 1,
+    "bridges": 2,
+    "trees": 44327,
+    "mappedTrees": 2
+  },
+  "relief": 941,
+  "built": "2026-12-31",
+  "added": "2026-12-31",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "private": [
+    "w341338770",
+    "w341340344",
+    "w341463647",
+    "w1034082115",
+    "w1034082133",
+    "w1034081990",
+    "w1086880170"
+  ],
+  "view": {
+    "at": [
+      27.75133,
+      85.72678
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "n9783639250",
+      "name": "Daduwa Saving and Credit Cooperative Ltd",
+      "shape": [
+        {
+          "ends": [
+            [
+              27.71734,
+              85.69315
+            ],
+            [
+              27.71748,
+              85.69315
+            ]
+          ],
+          "width": 16,
+          "low": 0,
+          "high": 20
+        }
+      ]
+    },
+    {
+      "id": "n9783639251",
+      "name": "Gaaule Community Forest Saving and Credit Cooperative Ltd",
+      "shape": [
+        {
+          "ends": [
+            [
+              27.71754,
+              85.69313
+            ],
+            [
+              27.71768,
+              85.69313
+            ]
+          ],
+          "width": 16,
+          "low": 0,
+          "high": 20
+        }
+      ]
+    },
+    {
+      "id": "n9783639252",
+      "name": "Batase United Saving and Credit Cooperative Ltd",
+      "shape": [
+        {
+          "ends": [
+            [
+              27.80399,
+              85.74445
+            ],
+            [
+              27.80413,
+              85.74445
+            ]
+          ],
+          "width": 16,
+          "low": 0,
+          "high": 20
+        }
+      ]
+    },
+    {
+      "id": "n9783639266",
+      "name": "Rastriya Banijya Bank",
+      "shape": [
+        {
+          "ends": [
+            [
+              27.772,
+              85.71938
+            ],
+            [
+              27.77214,
+              85.71938
+            ]
+          ],
+          "width": 16,
+          "low": 0,
+          "high": 20
+        }
+      ]
+    },
+    {
+      "id": "n9783639271",
+      "name": "Nepal Bank Ltd",
+      "shape": [
+        {
+          "ends": [
+            [
+              27.77477,
+              85.71435
+            ],
+            [
+              27.77491,
+              85.71435
+            ]
+          ],
+          "width": 16,
+          "low": 0,
+          "high": 20
+        }
+      ]
+    }
+  ]
+}
