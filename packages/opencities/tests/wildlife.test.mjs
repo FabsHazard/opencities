@@ -24,8 +24,8 @@ const trees = Array.from({ length: 40 }, (_, i) => ({ x: -40 + (i % 8) * 6, z: -
 const things = { clear: (x, z, half = 0) => trees.every((t) => Math.hypot(t.x - x, t.z - z) > 1.2 + half), treesNear: (x, z) => trees.filter((t) => Math.hypot(t.x - x, t.z - z) < 32), standing: Array.from({ length: 10 }, (_, i) => ({ x: -4.5, z: i * 20 - 100, r: 0.1, tall: 8 })) };
 const land = { green: [square(0, 0, 200)], water: [square(-50, 0, 20)], land: [], islands: [], inland: true };
 const uniforms = (night = 0) => Object.fromEntries(["uSun", "uBeam", "uShade", "uHorizon", "uStorm", "uFar", "uNight"].map((k) => [k, { value: k === "uNight" ? night : 1 }]));
-function here(animals, night = 0, scene = new THREE.Scene()) {
-  const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1000), life = wildlifeOf(scene, world, { edge: (x) => Math.abs(x) - 4 }, things, uniforms(night), land, false, animals);
+function here(animals, night = 0, scene = new THREE.Scene(), { small = false, on = world, at = land } = {}) {
+  const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1000), life = wildlifeOf(scene, on, { edge: (x) => Math.abs(x) - 4 }, things, uniforms(night), at, small, animals);
   camera.position.set(0, 2, 0); camera.updateMatrixWorld();
   const me = { x: -10, y: 0, z: 0 };
   return { life, me, run(seconds, each, others) { for (let i = 0; i < seconds * 30; i++) { life.follow(1 / 30, me, 0, camera, others); each?.(life.flocks.filter((l) => l.on)); } return life.flocks.filter((l) => l.on); } };
@@ -101,6 +101,24 @@ test("chickens run first, and owls come out only at night", () => {
   const animals = { birds: [["tawny-owl", 1], ["pigeon", 9]] };
   assert.ok(here(animals).run(20).every(({ id }) => id === "pigeon"));
   const night = here(animals, 1).run(20); assert.ok(night.length && night.every(({ id, birds: [o] }) => id === "tawny-owl" && ["tree", "roof", "lamp"].includes(o.seat)));
+});
+test("ducks swim in the sea where it is drawn, also where the ground's coarse heights say more", () => {
+  // Land from 20 m west of the middle eastward, and a slope that goes on under the sea.
+  const slope = (x) => (x < -20 ? 1.7 : 0), on = { ...world, ground: slope, floor: (x, y, z) => Math.max(slope(x), world.floor(x, y, z)) };
+  const at = { green: [], water: [], land: [square(180, 0, 200)], islands: [], piers: [square(-60, 0, 8)] }, scene = new THREE.Scene(), { run } = here({ birds: [["mallard", 1]] }, 0, scene, { on, at }); let swam = 0, landed = 0; const flew = new Set();
+  run(120, (all) => { for (const b of all.flatMap((l) => l.birds)) {
+    if (b.how === "fly") flew.add(b);
+    if (b.how !== "stand" || b.seat !== "water") continue;
+    swam++; if (flew.has(b)) landed++; assert.equal(b.y, 0); assert.ok(b.x < -20 && !(Math.abs(b.x + 60) < 8 && Math.abs(b.z) < 8), "on land or a pier");
+  } });
+  const lines = scene.children.filter((m) => m.count && m.geometry.attributes.aWater && m.geometry.attributes.aBend).flatMap((m) => [...m.geometry.attributes.aWater.array].slice(0, m.count));
+  assert.ok(lines.includes(0), "nothing hides their feet"); assert.ok(lines.every((y) => y === 0 || y < -1e4));
+  assert.ok(swam > 1000); assert.ok(landed > 0, "none came down on the sea");
+});
+test("a phone also shows hens where they walk the streets", () => {
+  let met = 0;
+  for (let k = 0; k < 20; k++) if (here(animalsOf("us/honolulu"), 0, undefined, { small: true }).run(10).some((l) => l.id === "chicken")) met++;
+  assert.ok(met > 14, `${met} of 20 times`);
 });
 test("birds on a roof sit in small groups with gaps between them, and look different ways", () => {
   for (let k = 0; k < 200; k++) {

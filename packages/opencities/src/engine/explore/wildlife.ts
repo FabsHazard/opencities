@@ -46,9 +46,11 @@ export function along({ from: a, to: b, out: u, in: v, secs: s }: Pick<Bird, "fr
   return into;
 }
 
+/** Lower than any animal, for one that isn't in the water. */
+const DRY = -1e5;
 /** Many of one animal, drawn at once. */
 function many(scene: THREE.Scene, geometry: THREE.BufferGeometry, material: THREE.Material, most: number, order = 10) {
-  const go = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4), mesh = new THREE.InstancedMesh(geometry.setAttribute("aGo", go), material, most);
+  const go = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4), water = new THREE.InstancedBufferAttribute(new Float32Array(most), 1), mesh = new THREE.InstancedMesh(geometry.setAttribute("aGo", go).setAttribute("aWater", water), material, most);
   mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(most * 3).fill(1), 3);
   mesh.frustumCulled = false; mesh.renderOrder = order; mesh.count = 0; mesh.visible = false;
   scene.add(mesh);
@@ -56,13 +58,13 @@ function many(scene: THREE.Scene, geometry: THREE.BufferGeometry, material: THRE
     /** False while the stage still gets it ready, out of sight. */
     get ready() { return mesh.parent?.visible !== false; },
     begin() { mesh.count = 0; },
-    add(matrix: THREE.Matrix4, x: number, y: number, z: number, w: number, coat?: number[]) {
+    add(matrix: THREE.Matrix4, x: number, y: number, z: number, w: number, coat?: number[], /** The height of the water it swims in. */ swims = DRY) {
       if (mesh.count >= most) return;
-      mesh.setMatrixAt(mesh.count, matrix); go.setXYZW(mesh.count, x, y, z, w);
+      mesh.setMatrixAt(mesh.count, matrix); go.setXYZW(mesh.count, x, y, z, w); water.setX(mesh.count, swims);
       if (coat) mesh.instanceColor!.setXYZ(mesh.count, coat[0], coat[1], coat[2]);
       mesh.count++;
     },
-    done() { mesh.visible = mesh.count > 0; if (mesh.visible) for (const a of [mesh.instanceMatrix, go, mesh.instanceColor!]) a.needsUpdate = true; },
+    done() { mesh.visible = mesh.count > 0; if (mesh.visible) for (const a of [mesh.instanceMatrix, go, water, mesh.instanceColor!]) a.needsUpdate = true; },
     dispose() { mesh.removeFromParent(); geometry.dispose(); mesh.dispose(); },
   };
 }
@@ -142,7 +144,7 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
   const open = (b: Pick<Bird, "from" | "to" | "out" | "in" | "secs">) => {
     // At both ends it may brush the roof that it sits on.
     const n = clamp(Math.ceil(Math.hypot(b.to.x - b.from.x, b.to.z - b.from.z) / 1.5), 12, 48);
-    for (let i = 1; i < n; i++) { along(b, i / n, test); if (world.floor(test.x, test.y + 400, test.z) > test.y - (Math.min(Math.hypot(test.x - b.from.x, test.z - b.from.z), Math.hypot(test.x - b.to.x, test.z - b.to.z)) < 1.2 ? -0.3 : 0.2)) return false; }
+    for (let i = 1; i < n; i++) { along(b, i / n, test); if (seats.under(test.x, test.y + 400, test.z) > test.y - (Math.min(Math.hypot(test.x - b.from.x, test.z - b.from.z), Math.hypot(test.x - b.to.x, test.z - b.to.z)) < 1.2 ? -0.3 : 0.2)) return false; }
     return true;
   };
   const speedOf = (b: Bird) => { if (b.how === "wheel") return spot(b.vx, b.vy, b.vz); if (b.how !== "fly" || b.t <= 0) return spot(); const e = 0.02, a = along(b, Math.max(0, b.t - e), spot()), c = along(b, b.t, spot()), s = Math.min(b.t, e) * b.secs || 1; return spot((c.x - a.x) / s, (c.y - a.y) / s, (c.z - a.z) / s); };
@@ -239,7 +241,9 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
     l.wait = early ? 0.08 : 0.5;
     if (!l.birds.length) {
       const n = night ? 1 : 0, turn = flocks.indexOf(l) % 4, fit = l.slot !== "land" ? [] : turn === 1 && wetNear() ? swimmers[n] : turn < 3 ? crowds[n] : [];
-      const id = pick(fit.length ? fit : lists[n][l.slot]);
+      // Where hens walk the streets, one flock is nearly always theirs. By chance alone, a phone with its few flocks often had none.
+      const hens = flocks.indexOf(l) === 3 && lists[n].land.some(([id, seen]) => id === "chicken" && seen >= 25) && !flocks.some((o) => o !== l && o.id === "chicken" && o.birds.length) && (early || Math.random() < 0.8);
+      const id = hens ? "chicken" : pick(fit.length ? fit : lists[n][l.slot]);
       // A second flock of the same kind is common, and a third looks odd.
       if (id && flocks.filter((o) => o !== l && o.id === id && o.birds.length).length > 1 && Math.random() < 0.8) return;
       if (!id) { l.wait = 3; return; }
@@ -432,13 +436,13 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
     for (const l of flocks) if (l.on) for (const b of l.birds) {
       const row = rows.get(b.id); if (!row || !inView(b.x, b.y, b.z, 1.2)) continue;
       const away = Math.hypot(b.x - me.x, b.y - me.y, b.z - me.z), { tip, belly } = row.measures, stands = b.how === "stand", swims = b.seat === "water" && (stands || (b.how === "fly" && b.t < 0)), high = stands && (b.seat === "lawn" || b.seat === "ground" || b.seat === "shore") ? turf(b.x, b.z) : 0;
-      if (away < 45 && !swims && b.how !== "wheel" && b.seat !== "tree" && b.seat !== "lamp" && b.seat !== "stem") shade(b.x, b.y, b.z, (stands ? b.y : world.floor(b.x, b.y, b.z)) + high * 0.5, 0.12 + tip * 0.65);
+      if (away < 45 && !swims && b.how !== "wheel" && b.seat !== "tree" && b.seat !== "lamp" && b.seat !== "stem") shade(b.x, b.y, b.z, (stands ? b.y : seats.under(b.x, b.y, b.z)) + high * 0.5, 0.12 + tip * 0.65);
       // A small bird would drown in the blades, so it stands higher in them, up to its belly.
       b.lift += (Math.max(0, high * 0.9 - belly) - b.lift) * Math.min(1, dt * 6);
       const hops = stands && b.hop > 0 && (l.habit.step === "hop" || (tip < 0.13 && l.habit.step === "walk")) ? Math.sin(b.hop * Math.PI) * tip * 0.35 : 0;
       // A swimmer sits in the water up to a third of its body, and rocks with it.
       pose.position.set(b.x, b.y + b.lift + hops - b.sits * belly * LOW - (swims ? belly + tip * (0.04 + 0.06 * tip) - Math.sin(time * 1.7 + b.seed * 30) * 0.012 : 0), b.z); pose.rotation.set(b.pitch, b.yaw, b.bank); pose.scale.setScalar(0.95 + 0.1 * ((b.seed * 13.7) % 1)); pose.updateMatrix(); pose.scale.setScalar(1);
-      (away < CLOSE * (0.7 + tip) ? nearOf(b.id, row) : row.far).add(pose.matrix, b.fold + b.sits, b.beat, b.look, b.down);
+      (away < CLOSE * (0.7 + tip) ? nearOf(b.id, row) : row.far).add(pose.matrix, b.fold + b.sits, b.beat, b.look, b.down, undefined, swims ? b.y : DRY);
     }
     for (const { near, far } of rows.values()) { near?.done(); far.done(); }
     if (nuts) {
